@@ -2,7 +2,7 @@
 
 > **Status:** Planning document only. No application code, packages, or backend files were created or modified while producing this plan.
 > **Source of truth used:** `RAWAYA_DOMYAT_BACKEND_API_DOCUMENTATION.md` (backend source-audit, verified against real behavior), `schema.prisma`, and `rawayie-domyat-backend-plan.md`, all supplied by the user on 2026‑08‑21.
-> **Repository inspection note:** No frontend directory, `package.json`, `tsconfig.json`, Tailwind/shadcn config, or existing components were present in the materials made available for this planning pass — only the backend `package.json` (NestJS) was supplied, and no frontend source was found. This plan therefore assumes a **greenfield Next.js build**. Before implementation starts, re-run Step 1 (repository inspection) directly inside the actual repo to confirm nothing already exists that should be reused instead of re-planned — if a frontend already exists, reconcile this plan against it rather than discarding either.
+> **Repository inspection note (updated 2026‑08‑24):** A real `globals.css` has since been supplied and shows a frontend scaffold already exists — Tailwind v4, shadcn/ui, `@radix-ui/themes`, `tw-animate-css`, `next-themes`-driven dark mode, and `--font-cairo` already wired as the sans font. This plan has been **revised from "greenfield" to "reconcile with existing scaffold."** The design tokens in §13 now mirror the supplied `globals.css` exactly instead of the earlier invented Damietta palette. No `package.json`, `tsconfig.json`, route files, or components beyond this stylesheet have been supplied yet, so the architecture/structure/routing sections (§4–§12, §14 onward) still describe target-state recommendations to be verified against the real repo before Phase 1 work starts.
 
 ---
 
@@ -23,7 +23,7 @@
 13. [Design System](#13-design-system)
 14. [shadcn/ui Component Usage](#14-shadcnui-component-usage)
 15. [Typography](#15-typography)
-16. [RTL Strategy](#16-rtl-strategy)
+16. [RTL & Localization Strategy](#16-rtl--localization-i18n-strategy)
 17. [Animation Plan](#17-animation-plan)
 18. [Homepage Plan](#18-homepage-plan)
 19. [Article Experience](#19-article-experience)
@@ -45,11 +45,11 @@
 35. [Page-by-Page Plan](#35-page-by-page-plan)
 36. [Component Architecture](#36-component-architecture)
 37. [Implementation Phases](#37-implementation-phases)
-37.1 [Milestones](#371-milestones)
 38. [Testing Plan](#38-testing-plan)
 39. [Backend Integration Concerns](#39-backend-integration-concerns)
 40. [Architecture Diagrams](#40-architecture-diagrams)
 41. [Final Check](#41-final-check)
+42. [Milestones](#42-milestones)
 
 ---
 
@@ -58,20 +58,21 @@
 | Item | Finding |
 |---|---|
 | Backend directory | NestJS 11 backend, present (per `package.json` and API doc). Not modified. |
-| Frontend directory | **Not found** in supplied materials. Treat as greenfield. |
+| Frontend directory | Partially confirmed: a real `src/app/globals.css` exists (supplied 2026‑08‑24). No other frontend files supplied yet — treat everything except the color/theme tokens as still-to-verify against the real repo. |
+| `globals.css` | **Present — used as the actual design-token source of truth for §13**, superseding the earlier invented palette. Confirms: Tailwind v4 (`@import "tailwindcss"`), shadcn/ui (`@import "shadcn/tailwind.css"`), `@radix-ui/themes` also imported (worth flagging — see note below), `tw-animate-css`, a `next-themes`-style `.dark` class strategy, `--font-cairo` already mapped to `--font-sans`, and RTL already assumed at the CSS level (`[contenteditable] blockquote` uses `border-right`/`padding-right`, not logical properties — see §16 note). |
 | API documentation | `RAWAYA_DOMYAT_BACKEND_API_DOCUMENTATION.md` — present, 935 lines, verified against source (per its own header). Used as primary reference. |
 | Prisma schema | `schema.prisma` — present, Prisma ORM 7, PostgreSQL/Supabase, driver-adapter pattern (`@prisma/adapter-pg`). Used to cross-check the API doc's data shapes. |
 | Backend plan doc | `rawayie-domyat-backend-plan.md` — present; confirms intended frontend stack: **Next.js, TypeScript, Tailwind, shadcn/ui**, and that the backend expects **HttpOnly cookie auth exclusively** for the browser client (no `localStorage` tokens). |
-| package.json (frontend) | Not found — no dependencies, scripts, or animation library to inspect. |
-| tsconfig / Next config / Tailwind config / shadcn config | Not found. |
-| Existing components/pages/layouts | Not found. |
-| Existing assets/fonts | Not found. Cairo font is not yet wired in anywhere. |
-| Existing auth frontend code | Not found. |
-| Existing API client/hooks/state mgmt | Not found. |
+| package.json (frontend) | Not yet supplied — dependencies (React/Next version, `next-themes`, `@radix-ui/themes`, animation library) still unconfirmed. `@radix-ui/themes` importing its own `styles.css` alongside shadcn/ui (which is itself built on bare Radix primitives, not `@radix-ui/themes`) is worth double-checking at Phase 1 — the two can visually conflict since `@radix-ui/themes` ships its own component styling layer. |
+| tsconfig / Next config / shadcn config (`components.json`) | Not yet supplied. |
+| Existing components/pages/layouts | Not yet supplied. |
+| Existing assets/fonts | `--font-cairo` is referenced as a CSS variable but its `next/font/local`/`next/font/google` loader declaration was not supplied — confirm at Phase 1 that it's actually loaded somewhere (e.g. `app/layout.tsx`) with Arabic + Latin subsets per §15. |
+| Existing auth frontend code | Not yet supplied. |
+| Existing API client/hooks/state mgmt | Not yet supplied. |
 
-**Animation library resolution (per task instructions):** No frontend `package.json` exists to confirm whether GSAP or another library ("jasp" was likely a typo for **GSAP**, and no other animation library is referenced anywhere in the backend plan) is already selected. Since nothing is installed yet, this plan **recommends GSAP** exactly as the original brief specifies, to be added at Phase 2 (see §37). If, when this plan is executed inside the real repo, a `package.json` is found with a different animation library already installed, follow that instead and update this plan rather than installing a second library.
+**Animation library resolution (per task instructions):** the supplied `globals.css` shows decorative CSS-only keyframe animations (`lamp-flicker`, `lamp-glow`, `lamp-shine`) but nothing that confirms or rules out GSAP at the dependency level. Still **recommend GSAP** per the brief for orchestrated/scroll-driven work (§17); keep the existing CSS-keyframe approach for simple, self-contained decorative effects like the lamp text treatment rather than porting those into GSAP unnecessarily.
 
-**Action before implementation begins:** re-run repository inspection against the actual repo (not just these docs) to confirm this greenfield assumption still holds.
+**Action before implementation begins:** supply/inspect `package.json`, `app/layout.tsx`, and `components.json` directly from the repo to close the remaining gaps in the table above before Phase 1 starts (see Milestone M0 in §42).
 
 ---
 
@@ -194,49 +195,54 @@ No feature above was invented beyond what an endpoint in §11 supports — every
 
 ```
 app/
-├── layout.tsx                 # Root layout: <html dir="rtl" lang="ar">, fonts, providers
+├── layout.tsx                 # Minimal root layout: fonts, top-level providers only (no <html dir/lang> here — see §16.1)
 ├── globals.css
-├── (public)/                  # Route group: public marketing/content site
-│   ├── layout.tsx             # Public header/footer
-│   ├── page.tsx                # Homepage
-│   ├── articles/
-│   │   ├── page.tsx            # Listing
-│   │   └── [slug]/page.tsx     # Detail
-│   ├── categories/[slug]/page.tsx
-│   ├── search/page.tsx
-│   ├── verify-email/page.tsx
-│   └── reset-password/page.tsx
-├── (auth)/                    # Route group: auth screens, minimal chrome
-│   ├── layout.tsx
-│   ├── login/page.tsx
-│   ├── register/page.tsx
-│   └── forgot-password/page.tsx
-├── (account)/                 # Route group: authenticated user area
-│   ├── layout.tsx              # Requires session (server-side check)
-│   ├── profile/page.tsx
-│   ├── bookmarks/page.tsx
-│   └── notifications/page.tsx
-├── (studio)/                  # Route group: author authoring area
-│   ├── layout.tsx               # Requires AUTHOR+
-│   ├── articles/page.tsx        # "My Articles"
-│   ├── articles/new/page.tsx
-│   └── articles/[id]/edit/page.tsx
-├── (admin)/                   # Route group: dashboard/back-office
-│   ├── layout.tsx               # Requires EDITOR+ (finer per-page checks inside)
-│   ├── dashboard/page.tsx
-│   ├── articles/page.tsx
-│   ├── comments/page.tsx
-│   ├── categories/page.tsx
-│   ├── tags/page.tsx
-│   ├── media/page.tsx
-│   ├── users/page.tsx           # ADMIN+
-│   ├── users/[id]/page.tsx      # ADMIN+
-│   └── audit-log/page.tsx       # SUPER_ADMIN only
-├── loading.tsx
-├── error.tsx
-├── not-found.tsx
+├── middleware.ts               # next-intl locale middleware composed with the auth pre-check (§8.3, §16.1)
+├── [locale]/                  # 'ar' (default, unprefixed) | 'en' (prefixed /en) — see §16.1
+│   ├── layout.tsx               # Sets <html lang={locale} dir={...}>, loads messages, session bootstrap
+│   ├── (public)/                # Route group: public marketing/content site
+│   │   ├── layout.tsx             # Public header/footer
+│   │   ├── page.tsx                # Homepage
+│   │   ├── articles/
+│   │   │   ├── page.tsx            # Listing
+│   │   │   └── [slug]/page.tsx     # Detail
+│   │   ├── categories/[slug]/page.tsx
+│   │   ├── search/page.tsx
+│   │   ├── verify-email/page.tsx
+│   │   └── reset-password/page.tsx
+│   ├── (auth)/                  # Route group: auth screens, minimal chrome
+│   │   ├── layout.tsx
+│   │   ├── login/page.tsx
+│   │   ├── register/page.tsx
+│   │   └── forgot-password/page.tsx
+│   ├── (account)/               # Route group: authenticated user area
+│   │   ├── layout.tsx              # Requires session (server-side check)
+│   │   ├── profile/page.tsx
+│   │   ├── bookmarks/page.tsx
+│   │   └── notifications/page.tsx
+│   ├── (studio)/                # Route group: author authoring area
+│   │   ├── layout.tsx               # Requires AUTHOR+
+│   │   ├── articles/page.tsx        # "My Articles"
+│   │   ├── articles/new/page.tsx
+│   │   └── articles/[id]/edit/page.tsx
+│   ├── (admin)/                 # Route group: dashboard/back-office
+│   │   ├── layout.tsx               # Requires EDITOR+ (finer per-page checks inside)
+│   │   ├── dashboard/page.tsx
+│   │   ├── articles/page.tsx
+│   │   ├── comments/page.tsx
+│   │   ├── categories/page.tsx
+│   │   ├── tags/page.tsx
+│   │   ├── media/page.tsx
+│   │   ├── users/page.tsx           # ADMIN+
+│   │   ├── users/[id]/page.tsx      # ADMIN+
+│   │   └── audit-log/page.tsx       # SUPER_ADMIN only
+│   ├── loading.tsx
+│   ├── error.tsx
+│   └── not-found.tsx
 └── api/                        # Only if a same-origin proxy/BFF route is needed (see §8.4)
 ```
+
+Every route from §6 now resolves under both `/` (Arabic, unprefixed) and `/en` (English) — e.g. `/articles/my-slug` and `/en/articles/my-slug` — via the single `[locale]` segment; no route is duplicated in code.
 
 Each route group gets its own `layout.tsx`, `loading.tsx`, and `error.tsx` where behavior diverges (e.g., the admin shell needs a sidebar; the public site doesn't).
 
@@ -328,6 +334,8 @@ src/
 ## 6. Routes
 
 Legend: 🔓 Public · 🔒 Any authenticated user · Author = AUTHOR+ · Editor = EDITOR+ · Admin = ADMIN+ · SuperAdmin = SUPER_ADMIN only.
+
+**Locale prefix (§16.1):** every route below is shown unprefixed (Arabic, default) — the same route also exists at `/en/...` for English (e.g. `/articles` ⇄ `/en/articles`), served by the same `app/[locale]/...` files, not duplicated code.
 
 | Route | Access | Purpose | Main API |
 |---|---|---|---|
@@ -710,75 +718,48 @@ export interface AuditLogEntry {
 
 ## 13. Design System
 
-### 13.1 Direction
+> **Superseded 2026‑08‑24:** the palette below now mirrors the real `src/app/globals.css` supplied by the team, replacing the earlier proposed Damietta palette. This is a **token audit and application plan** for the existing file, not a proposal to redesign it — treat §13.1's colors as fixed inputs and build everything else (badges, charts, RTL rules) on top of them.
 
-The identity should read as **editorial and coastal-Egyptian**, not "generic AI SaaS dashboard." Damietta (Domyat) is a Nile-delta port city known for furniture craftsmanship, its waterfront corniche, and a distinct blend of Mediterranean and Nile-delta light — the palette and type pairing below draw from that rather than a stock "Arabic news site" template.
+### 13.1 Actual tokens (from `globals.css`)
 
-**Token system (brainstormed, to be validated visually before build — see `frontend-design` skill process):**
+**Light mode (`:root`):**
 
-- **Color:**
-  - `--ink` `#1C1A17` — near-black warm ink for headings/body on light surfaces (not pure black; keeps the editorial warmth).
-  - `--paper` `#FAF7F1` — warm off-white page background (soft, print-like, not the generic `#F4F1EA` cream-default — lean slightly warmer/lighter to differentiate).
-  - `--nile` `#0F5C63` — deep teal, the primary accent (river/Mediterranean water, not a generic blue or terracotta), used for links, active states, primary buttons.
-  - `--damietta-clay` `#B5652B` — a muted, burnt ochre secondary accent (referencing Damietta's furniture-wood craft), used sparingly for highlights/badges (featured tag, "new" indicators) — never as the dominant color.
-  - `--reed` `#8A9A5B` — a muted sage-green tertiary, for success/positive states (softer than a generic bright green).
-  - `--stone` `#6B655C` — warm neutral gray for secondary text/borders.
-  - Status colors mapped semantically, not decoratively: `PUBLISHED` → `--reed`, `PENDING_REVIEW` → `--damietta-clay`, `REJECTED`/banned → a muted brick red `#A34430`, `DRAFT`/`ARCHIVED` → `--stone`.
+| Token | Value | Role |
+|---|---|---|
+| `--background` | `#F8F9FD` | Page background — cool, near-white |
+| `--foreground` | `#1e1e2e` | Body/heading text |
+| `--card` / `--popover` | `#ffffff` | Elevated surfaces |
+| `--primary` | `#0075FF` | Primary actions, links, active states — a saturated blue, not the earlier teal proposal |
+| `--secondary` | `#66CDAA` (medium aquamarine) | Secondary accent/success-adjacent tone |
+| `--muted` | `#f1f3f9` / `--muted-foreground` `#6b7280` | De-emphasized backgrounds/text |
+| `--accent` | `#eef2ff` | Subtle highlight backgrounds (hover states, selected rows) |
+| `--destructive` | `oklch(0.577 0.245 27.325)` (a saturated red) | Errors, destructive actions, `REJECTED`/banned states |
+| `--border` / `--input` | `#e2e8f0` | Hairlines, form borders |
+| `--ring` | `#93c5fd` | Focus rings |
+| `--chart-1..5` | `oklch(...)` categorical palette | Dashboard charts (§25, registrations chart, top-articles) |
+| `--sidebar*` | Mirrors `background`/`primary`/`accent` | Admin sidebar theming |
 
-- **Type:**
-  - Display/headings: **Cairo** (Bold/SemiBold) — required by the brief, and it genuinely suits an Arabic-first editorial identity (geometric, highly legible at large sizes in both scripts).
-  - Body: **Cairo** (Regular/Medium) for Arabic; for the Latin fallback and any English-heavy admin surfaces, pair with a humanist sans with strong Arabic-adjacent metrics (e.g., **IBM Plex Sans** or **Inter**) so English text in a mostly-Arabic layout doesn't feel like an afterthought.
-  - Utility/data (tables, timestamps, counters in the dashboard): a monospaced-leaning tabular-figure font stack for numeric alignment (`font-variant-numeric: tabular-nums` on Cairo is sufficient — avoid introducing a third typeface just for this).
+**Dark mode (`.dark`)** swaps to a near-black `#0f1117` background, `#e8eaf0` foreground, a brighter `#3d9bff` primary (kept accessible against the dark surface), and `oklch(1 0 0 / …%)` alpha-based borders/inputs so they scale correctly with Tailwind's opacity modifiers. Dark mode is switched via a `.dark` class on `<html>`, implying **`next-themes`** (or an equivalent class-toggling approach) is the intended mechanism — confirm this dependency exists once `package.json` is available (§1).
 
-- **Layout concept:** editorial grid, generous vertical rhythm, hairline dividers (`--stone` at low opacity) between article list items rather than heavy cards everywhere — cards reserved for featured/hero content so they carry weight instead of being the default unit. Admin/dashboard surfaces are allowed to be denser and more "tool-like" (data-first), deliberately contrasting with the airier public site, signaling "you're in the back office now."
+**Radius scale:** a single `--radius: 0.625rem` base, with `sm`/`md`/`lg`/`xl`/`2xl`/`3xl`/`4xl` all derived from it via `calc()` in `@theme inline` — components should reach for the semantic Tailwind radius utility (`rounded-md`, `rounded-lg`, …) rather than hardcoding a pixel value, so the whole app's roundedness stays tunable from one variable.
 
-- **Signature element:** a **corniche rule** — a single hairline horizontal rule under the site header and above the footer, rendered as a subtle wave-pattern SVG (referencing the Nile corniche) rather than a plain line. Used exactly once per page (header + footer), not repeated as a decorative motif everywhere, so it stays a signature rather than noise.
+### 13.2 Frontend-plan implications
 
-**Explicitly avoided per the brief:** generic dashboard-template look, excess gradients, excess glassmorphism, more than the 6 named colors above, decorative animation without purpose.
+- **Drop the Damietta-specific hex tokens (`--ink`/`--paper`/`--nile`/`--damietta-clay`/`--reed`/`--stone`) from every earlier section that referenced them.** Wherever this plan (§18 Homepage, §25 Admin Dashboard, `StatusBadge`, chart components) mentioned those names, read them as the equivalent real token instead: `--foreground`/`--background` for ink/paper, `--primary` for the old `--nile` accent, `--secondary` for the old `--reed`, `--destructive` for the old brick-red, `--muted-foreground` for `--stone`.
+- **Status colors (`StatusBadge`, referenced in §14/§19/§20/§25):** map semantically onto the existing palette rather than inventing new hexes —
+  - `PUBLISHED` / `APPROVED` → `--secondary` (aquamarine reads as a calm "good" state)
+  - `PENDING_REVIEW` / `PENDING` → `--primary` at reduced opacity or `--accent` background with `--primary` text (needs an "in progress," not alarming, treatment)
+  - `REJECTED` / `SPAM` / banned/deactivated → `--destructive`
+  - `DRAFT` / `ARCHIVED` → `--muted-foreground` on `--muted` background
+  - `SCHEDULED` → `--primary` (kept distinct from `PUBLISHED` via an outline/border variant rather than a new color, so the palette doesn't grow past what's already defined)
+- **Editorial identity is carried by typography and layout, not a bespoke palette** — since the color system is a standard shadcn/Radix-derived set (blue primary, aquamarine secondary) rather than the earlier Damietta-specific proposal, lean more heavily on §15 (Cairo typography), generous editorial spacing, and restrained card usage to keep the site from reading as a generic dashboard template — the "premium/editorial" feel now has to come from layout and type discipline, since the color palette itself is fairly conventional.
+- **`--title-color`** is a bespoke token (not part of shadcn's standard set) used specifically by the `.heading` utility (gradient `h2` + bold `p` pattern already defined in `@layer base`). Reuse this exact `.heading` class for section headers across the public site (homepage section titles, category page headers) instead of hand-rolling new heading treatments, so the gradient-heading motif stays consistent and doesn't multiply into several competing "hero text" styles.
+- **`text-lamp` / `text-lamp-glow` utilities** (existing decorative text-shadow/shine animations) are a good fit for a single hero moment (e.g., the homepage hero headline or a "Featured" label) per §17/§18 — use sparingly (one instance per page) exactly as the corniche-rule concept intended, not as a repeated decorative motif.
+- **`@radix-ui/themes` import alongside shadcn/ui:** flag this explicitly for Phase 1 (§37/§42 M0) — shadcn/ui components are built directly on Radix primitives with Tailwind classes, while `@radix-ui/themes` is a separate, fully-styled component library with its own CSS custom properties and visual defaults. Importing both risks specificity conflicts (e.g., `@radix-ui/themes`'s own button/card styles competing with shadcn's). Confirm with whoever set this up whether `@radix-ui/themes` components are actually being used anywhere, or whether this import is leftover/unused and safe to remove — don't silently build new UI against both systems.
 
-### 13.2 Global color source — `globals.css`
+### 13.3 RTL note carried from the existing CSS
 
-The supplied `globals(1).css` is now the **authoritative global color source for the frontend**. Do not recreate the palette from hard-coded hex values inside components, feature files, Tailwind classes, or page-specific styles.
-
-Use the CSS variables already defined in `globals.css` and consume them through the Tailwind/shadcn semantic tokens. The current supplied file defines both light `:root` and dark `.dark` values, including:
-
-| Semantic token | Light | Dark | Usage |
-|---|---|---|---|
-| `--background` | `#F8F9FD` | `#0f1117` | App/page background |
-| `--foreground` | `#1e1e2e` | `#e8eaf0` | Default text |
-| `--card` | `#ffffff` | `#1a1d27` | Cards/panels |
-| `--card-foreground` | `#1e1e2e` | `#e8eaf0` | Card text |
-| `--popover` | `#ffffff` | `#1e2130` | Popovers/dialog surfaces |
-| `--popover-foreground` | `#1e1e2e` | `#e8eaf0` | Popover text |
-| `--primary` | `#0075FF` | `#3d9bff` | Primary actions, links, active states |
-| `--primary-foreground` | `#ffffff` | `#ffffff` | Text/icons on primary |
-| `--secondary` | `#66CDAA` | `#2a7a5c` | Secondary actions/highlights |
-| `--secondary-foreground` | `#0f2e24` | `#d1fae5` | Text/icons on secondary |
-| `--muted` | `#f1f3f9` | `#232636` | Muted surfaces |
-| `--muted-foreground` | `#6b7280` | `#9ca3af` | Secondary text |
-| `--accent` | `#eef2ff` | `#252840` | Hover/selected accents |
-| `--accent-foreground` | `#1e1e2e` | `#e8eaf0` | Accent text |
-| `--destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.704 0.191 22.216)` | Destructive/error actions |
-| `--border` | `#e2e8f0` | `oklch(1 0 0 / 9%)` | Borders/dividers |
-| `--input` | `#e2e8f0` | `oklch(1 0 0 / 13%)` | Form controls |
-| `--ring` | `#93c5fd` | `#3d9bff` | Focus rings |
-| `--title-color` | `#1e1e2e` | `#e8eaf0` | Existing heading/subtitle styling |
-
-The supplied file also maps these variables into Tailwind v4 semantic color names such as `bg-background`, `text-foreground`, `bg-card`, `text-card-foreground`, `bg-primary`, `text-primary-foreground`, `border-border`, `ring-ring`, etc. fileciteturn1file3L243-L279 fileciteturn1file0L11-L39
-
-**Implementation rule:**
-- `globals.css` owns the actual color values.
-- Components use semantic tokens (`bg-background`, `text-foreground`, `bg-card`, `bg-primary`, `border-border`, etc.).
-- Do not introduce a second `--ink/--paper/--nile/--clay/--reed/--stone` palette unless the design is explicitly revised later.
-- Do not hard-code colors such as `#0075FF` in JSX/TSX/CSS when an existing semantic variable covers the use case.
-- Preserve the existing light/dark variable structure and let `next-themes`/the `.dark` class switch themes. The supplied file already contains the dark-mode values. fileciteturn1file2L162-L219
-- Status colors remain semantic UI decisions. If a dedicated status token is needed, add it to `globals.css` and map it through the Tailwind theme rather than hard-coding status colors inside `StatusBadge`.
-- The existing `.heading`, lamp animation, contenteditable, and scrollbar styles should continue to consume CSS variables where they already do. fileciteturn1file4L338-L417
-
-### 13.3 Logical spacing/radius scale
-
-- Border radius: small, consistent scale (`--radius-sm` 6px / `--radius-md` 10px / `--radius-lg` 16px) — avoid the "everything is `rounded-2xl`" generic look; article cards and buttons use `md`, modals/sheets use `lg`, pills/badges use `sm` or full.
-- Spacing: standard Tailwind scale, but article/body copy gets a deliberately wider measure control (`max-w-prose`-equivalent tuned for Arabic line length, which reads differently than Latin) rather than reusing the site's generic container width for reading content.
+The supplied `[contenteditable] blockquote`/`ul`/`ol` rules already use `border-right`/`padding-right` (physical, not logical properties) — consistent with an RTL-first assumption, but **not** using the logical-property approach recommended in §16 for the rest of the app. Leave these specific rules as-is (they're scoped to the rich-text editor and already correct for RTL), but do not copy this physical-property pattern into new components going forward — new code should use `ps-*`/`pe-*`/`border-inline-end` etc. so the app doesn't silently break if an LTR (English UI chrome) mode is ever added per the open question in §16.
 
 ---
 
@@ -820,16 +801,57 @@ Rule: reach for a shadcn primitive first; only build a custom component when the
 
 ---
 
-## 16. RTL Strategy
+## 16. RTL & Localization (i18n) Strategy
 
-- **`dir="rtl"` and `lang="ar"`** set on `<html>` in the root layout by default (Arabic-first per the brief). If/when an English UI-language toggle is added (separate from *content* locale — see note below), flip both `dir` and `lang` together based on the selected UI language, not the content locale being viewed.
-- **Distinguish UI language from content locale.** The backend's `locale` param controls which **article/category/tag translation** is shown — it does not control which language the *interface chrome* (buttons, labels, nav) is in. Decide explicitly: is the admin/public UI Arabic-only chrome with bilingual content, or fully bilingual chrome too? The brief says "RTL-first Arabic interface," which this plan reads as: **UI chrome is Arabic/RTL by default**, with `?locale=` independently controlling which article translation renders — flag this as a product decision to confirm before Phase 5.
-- **Logical CSS properties throughout:** `margin-inline-start/end`, `padding-inline-start/end`, `inset-inline-start/end`, `text-align: start/end` instead of hardcoded `left`/`right`/`ml-`/`mr-` Tailwind utilities. Tailwind's logical-property utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) are used exclusively in shared components; a lint rule (`eslint-plugin-tailwindcss` config or a custom rule) should flag any `ml-`/`mr-`/`left-`/`right-` usage in `components/`/`features/` to prevent RTL regressions creeping in.
-- **Icons:** directional icons (arrows, chevrons for "next/back," breadcrumb separators) must be mirrored in RTL (`transform: scaleX(-1)` conditionally, or swap icon direction via a small `DirectionalIcon` wrapper) — non-directional icons (bell, heart/bookmark, trash) are left as-is.
-- **Breadcrumbs/navigation:** rendered with logical order (first crumb = "start" = right edge in RTL) — build with `flex-row` and let `dir="rtl"` handle the visual flip naturally rather than manually reversing arrays.
-- **Forms:** label/input alignment follows `text-align: start`; validation icons/error text sit at the logical "end."
-- **Tables (admin):** column order follows document order (don't manually reverse column arrays — RTL flips them visually via the browser); numeric columns (counts, views) are typically kept LTR-aligned internally for scanability even in an RTL table — a common, acceptable exception, applied consistently.
-- **Numbers/dates:** render dates via `Intl.DateTimeFormat('ar-EG', ...)` when the UI language is Arabic (produces correct Hijri-adjacent Gregorian formatting conventions and RTL-safe date strings) and `en-US`/`en-GB` for the English fallback — centralize in a single `formatDate()` util so the choice is made once.
+> **Resolved 2026‑08‑24:** the open question in the earlier draft of this section ("Arabic-only chrome vs. fully bilingual chrome") is settled — **the UI chrome itself must be localized** (AR/EN), not just the content. This section replaces the earlier "flag as a product decision" framing with a concrete plan, and the corresponding open item has been removed from §42.
+
+### 16.1 Library and routing
+
+- **Library: [`next-intl`](https://next-intl.dev/).** It's the standard App-Router-native i18n solution (unlike `next-i18next`, which targets the Pages Router), supports locale-prefixed routing via middleware, server- and client-side message access, and — critically for this project — ICU MessageFormat, which handles **Arabic's plural rules correctly** (`zero`/`one`/`two`/`few`/`many`/`other`, not just singular/plural like English). This matters for real strings in this app: comment counts, "X minutes ago," "N articles in this category," etc.
+- **Routing structure:** wrap the entire route tree from §4.1 in a `[locale]` dynamic segment:
+
+```
+app/
+├── [locale]/                  # 'ar' | 'en'
+│   ├── layout.tsx              # reads `locale`, sets <html lang dir>, loads messages
+│   ├── (public)/…
+│   ├── (auth)/…
+│   ├── (account)/…
+│   ├── (studio)/…
+│   └── (admin)/…
+├── layout.tsx                  # minimal root layout (fonts, top-level providers only)
+└── middleware.ts                # next-intl locale middleware, composed with the auth pre-check (§8.3)
+```
+
+- **Locale prefix strategy:** `localePrefix: 'as-needed'` with **`ar` as the default, unprefixed locale** and `en` requiring an explicit `/en` prefix — i.e. `/articles/my-slug` serves Arabic, `/en/articles/my-slug` serves English. This matches "RTL-first Arabic interface" from the original brief while still giving English a real, crawlable, bookmarkable URL rather than a client-only toggle.
+- **`middleware.ts` composition:** `next-intl`'s middleware handles locale detection (cookie-persisted preference → `Accept-Language` fallback → default `ar`) and redirects/rewrites to the prefixed path. Because Next.js only supports a single `middleware.ts`, the existing coarse auth pre-check from §8.3 (checking for the presence of the auth cookie on protected path prefixes) must be **composed into the same file**, run after locale resolution so redirect targets (`/login`, `/en/login`) are already locale-correct.
+
+### 16.2 UI locale vs. content locale — how they relate
+
+- **Public site:** the UI locale (from the `[locale]` route segment) **drives** the content locale sent to the backend (`?locale=` on `GET /articles`, `/categories`, `/tags`) — a reader on `/en/articles/my-slug` sees the English UI chrome *and* requests the English article translation by default. This is the natural behavior for a public reader and needs no extra UI.
+- **Author/Editor/Admin surfaces:** UI locale and content locale are **decoupled**. An editor whose own interface is set to Arabic still needs to review/edit an article's English translation without switching their entire back-office language. The article editor's existing AR/EN `Tabs` (§20) remain independent of the admin's UI locale — the tabs are a content-locale selector, not a UI-language switcher, and this must be visually distinct in the editor (e.g., the UI-locale switcher lives in the account menu; the AR/EN tabs live inside the article form).
+- **Locale switcher component:** a single shared `LocaleSwitcher` (header, and account menu) that swaps only the `[locale]` segment of the current path (via `next-intl`'s `useRouter`/`usePathname`, which are locale-aware), preserving the rest of the route (e.g., switching from `/en/articles/my-slug` to `/articles/my-slug`, not back to the homepage).
+
+### 16.3 Message catalogs
+
+- `messages/ar.json` and `messages/en.json`, structured by feature to mirror `features/<name>/` (`auth.*`, `articles.*`, `comments.*`, `dashboard.*`, `common.*` for shared strings like button labels/status names). Keep **backend-driven content** (article titles, category names — already translated server-side per §2.1) entirely separate from **UI-string catalogs** — never duplicate backend content translation logic on the frontend.
+- `StatusBadge` and other enum-driven labels (`ArticleStatus`, `CommentStatus`, `Role`) resolve their display text from `common.status.*`/`common.role.*` message keys, not hardcoded strings, so both language versions of "Pending Review"/"قيد المراجعة" etc. stay in one place.
+- Pluralization/interpolation via ICU syntax (e.g., `"commentCount": "{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}"` for Arabic, with a simpler English equivalent) — translators need to be briefed that Arabic requires all six ICU plural categories, not just one/other.
+- **Translation ownership:** UI-string catalogs are static JSON maintained by the frontend team/translators as part of the codebase (versioned, reviewed in PRs) — this is different from the backend's per-entity `translations[]` content, which is authored through the article/category/tag editors at runtime. Don't conflate the two workflows.
+
+### 16.4 `dir`/`lang` now derived from locale, not hardcoded
+
+- The `[locale]/layout.tsx` sets `<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>` — **dynamic**, not the earlier hardcoded `dir="rtl"`. Every other rule in this section (logical properties, icon mirroring, breadcrumb order, table column order) now needs to work correctly in **both** directions, not just RTL, since `/en/*` genuinely renders LTR.
+- **Logical CSS properties throughout:** `margin-inline-start/end`, `padding-inline-start/end`, `inset-inline-start/end`, `text-align: start/end` instead of hardcoded `left`/`right`/`ml-`/`mr-` Tailwind utilities. Tailwind's logical-property utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) are used exclusively in shared components; a lint rule (`eslint-plugin-tailwindcss` config or a custom rule) should flag any `ml-`/`mr-`/`left-`/`right-` usage in `components/`/`features/` — this check now matters even more, since it's the only thing that makes the `/en/*` tree render correctly without a second, duplicated set of LTR-specific styles.
+- **Icons:** directional icons (arrows, chevrons for "next/back," breadcrumb separators) must be mirrored based on the resolved `dir`, not a fixed assumption (`transform: scaleX(-1)` conditionally via a small `DirectionalIcon` wrapper reading `dir` from context) — non-directional icons (bell, heart/bookmark, trash) are left as-is in both directions.
+- **Breadcrumbs/navigation:** rendered with logical order (first crumb = "start") — build with `flex-row` and let the ambient `dir` handle the visual flip naturally in both languages, rather than manually reversing arrays or branching layout code per locale.
+- **Forms:** label/input alignment follows `text-align: start`; validation icons/error text sit at the logical "end" — verified in both `/ar/*` and `/en/*` during QA (§38 adds an explicit bilingual pass).
+- **Tables (admin):** column order follows document order (don't manually reverse column arrays); numeric columns (counts, views) are typically kept LTR-aligned internally for scanability in both directions — a common, acceptable exception, applied consistently regardless of UI locale.
+- **Numbers/dates:** render dates via `Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-US', ...)`, driven by the resolved `[locale]` segment — centralize in a single `formatDate()` util that takes the active locale as a parameter (via `next-intl`'s `useLocale()`/`getLocale()`) so the choice is never hardcoded per component.
+
+### 16.5 Admin/back-office scope decision
+
+Confirm explicitly (recommended default: **yes**) whether the admin/back-office (`(admin)`, `(studio)`) gets the same full `[locale]` treatment as the public site, or ships Arabic-only chrome first with English added later. Given the brief's "RTL-first Arabic interface" framing was about the *public-facing* product, it's reasonable to sequence **public site bilingual first (Milestone M5), admin bilingual as a fast-follow (folded into M11)** rather than blocking the whole rebuild on translating every back-office string on day one — see §42.
 
 ---
 
@@ -1059,10 +1081,10 @@ All breakpoints designed mobile-first in Tailwind (`sm:`/`md:`/`lg:`/`xl:` progr
 - **Metadata:** Next.js `generateMetadata()` per route. Article detail: `title` from the resolved translation, `description` from `excerpt`, `og:image` from `coverImage.url` if present (fetch via `coverImageId` → need a lightweight resolve, or thread the cover image URL through if the API ever adds it to `ArticleDetailView` — currently ArticleFlatView/DetailView do **not** include a resolved cover image URL, only `ArticleAdminView` has `coverImageId`; **flag this as a real gap** — see §39.15 — and fall back to a site-default OG image for public article pages until resolved).
 - **Open Graph / Twitter cards:** `og:type=article`, `og:locale` set from the resolved content locale, `article:published_time` from `publishedAt`.
 - **Canonical:** `<link rel="canonical">` per article/category page using the slug-based URL (slugs are stable/locale-independent per §8 of the API doc, which makes this straightforward).
-- **Sitemap:** `app/sitemap.ts` generated by paginating `GET /articles` (published only, which is the public default) and `GET /categories` at build/revalidate time — respect the documented `limit` cap of 100 per page and page through fully rather than truncating.
-- **robots.txt:** `app/robots.ts` — allow public routes, disallow `/studio/*`, `/admin/*`, `/profile`, `/bookmarks`, `/notifications` (all authenticated-only, no SEO value, and shouldn't be crawlable).
+- **Sitemap:** `app/sitemap.ts` generated by paginating `GET /articles` (published only, which is the public default) and `GET /categories` at build/revalidate time, emitting **both** the `/` (ar) and `/en` entries for every URL — respect the documented `limit` cap of 100 per page and page through fully rather than truncating.
+- **robots.txt:** `app/robots.ts` — allow public routes under both locale prefixes, disallow `/studio/*`, `/admin/*`, `/profile`, `/bookmarks`, `/notifications` (and their `/en/` equivalents) — all authenticated-only, no SEO value, and shouldn't be crawlable.
 - **Structured data:** `NewsArticle`/`Article` JSON-LD on article detail pages (headline, datePublished, author name, articleBody excerpt) — only fields actually available from `ArticleDetailView` are used; no fabricated fields (e.g., no `aggregateRating`, since there's no rating system in this backend).
-- **hreflang:** since content locale is a query param (`?locale=`) rather than a distinct URL path per locale, decide explicitly whether AR/EN get separate crawlable URLs (e.g., `/articles/[slug]?locale=en`) with `hreflang` alternates, or whether the public site is single-locale-URL with a client toggle — flagging as a decision point since the current API doesn't give locale-specific slugs, only translation content within one slug.
+- **hreflang:** **resolved by the §16 routing plan** — since content pages now live at genuinely distinct, crawlable URLs per UI locale (`/articles/[slug]` for Arabic, `/en/articles/[slug]` for English, both driven by the same stable slug per §8 of the API doc), `generateMetadata()` emits `<link rel="alternate" hreflang="ar">`/`hreflang="en"` pairs pointing at each locale's URL for the same slug, plus an `x-default` pointing at the Arabic (default) URL.
 
 ---
 
@@ -1212,7 +1234,7 @@ UI primitives (components/ui)
 | Phase | Tasks | Dependencies | Expected result | Files/folders eventually created | What to test |
 |---|---|---|---|---|---|
 | 1 — Project foundation | Re-run repo inspection inside the real project; scaffold Next.js (App Router, TS); configure Tailwind, shadcn/ui, ESLint/Prettier, path aliases; add GSAP (or confirm existing lib per §1); set up `env.ts` typed env access | None | Runnable empty Next.js app matching §5 structure | `app/layout.tsx`, `tailwind.config.ts`, `components.json`, `lib/utils/env.ts` | Build passes, lints clean, dev server boots |
-| 2 — Design system | Use the supplied `globals.css` as the global color source; wire its semantic tokens into the app; load Cairo + Latin fallback fonts (§15), base `components/ui` primitives via shadcn CLI, `EmptyState`/`ErrorState`/`Skeleton`/`StatusBadge`/`Pagination` shared components | Phase 1 | A themed, empty shell that already "feels" like Rawaya Domyat | `styles/globals.css`, `styles/fonts.css`, `components/ui/*`, `components/shared/*` | Visual QA against §13 tokens; contrast check (§32) |
+| 2 — Design system | Implement §13 tokens, load Cairo + Latin fallback fonts (§15), base `components/ui` primitives via shadcn CLI, `EmptyState`/`ErrorState`/`Skeleton`/`StatusBadge`/`Pagination` shared components | Phase 1 | A themed, empty shell that already "feels" like Rawaya Domyat | `styles/globals.css`, `styles/fonts.css`, `components/ui/*`, `components/shared/*` | Visual QA against §13 tokens; contrast check (§32) |
 | 3 — API client | Build `lib/api/client.ts` + one resource module at a time as needed by later phases; build `types/api/*` from §12 | Phase 1 | Typed, tested fetch layer with 401/refresh/CSRF handling | `lib/api/*`, `types/api/*` | Unit tests for envelope unwrapping, error parsing, refresh-retry logic, CSRF header attach/exempt rules |
 | 4 — Authentication | Login/Register/Forgot/Reset/Verify pages, `SessionProvider`, route-group gating, logout/logout-all | Phase 3 | Full auth loop working end-to-end against the real backend | `app/(auth)/*`, `lib/auth/*`, `providers/SessionProvider.tsx` | Login/logout/refresh/banned-account/CSRF-mismatch flows; role-gate redirects |
 | 5 — Public website | Homepage, article listing, article detail, category pages, search | Phases 2–4 | Fully browsable public site, no auth required | `app/(public)/*`, `features/articles/*` (read parts) | SEO metadata present; RTL layout correct; pagination/filter URL-state round-trips |
@@ -1224,102 +1246,6 @@ UI primitives (components/ui)
 | 11 — Admin dashboard & users | Overview, top articles, user stats, users CRUD-ish, audit log | Phases 4, 6 | Full back-office operable end-to-end | `app/(admin)/dashboard/*`, `app/(admin)/users/*`, `app/(admin)/audit-log/*`, `features/dashboard/*`, `features/users/*` | Role-ceiling enforcement on role-assign UI, self-action-blocked cases, audit-log manual pagination |
 | 12 — SEO & performance | Sitemap, robots, JSON-LD, image optimization pass, streaming/Suspense pass, bundle analysis | Phases 5–11 substantially done | Production-ready performance/SEO posture | `app/sitemap.ts`, `app/robots.ts` | Lighthouse pass, sitemap validity, OG image fallback behavior |
 | 13 — Testing & accessibility hardening | Fill remaining gaps in §38, full a11y pass (§32), reduced-motion audit | All prior phases | Ship-ready app | test suites per §38 | See §38 |
-
----
-
-## 37.1 Milestones
-
-Milestones are the **delivery checkpoints** for the phases above. A milestone is complete only when its acceptance criteria pass; finishing the code for a phase alone does not count as completion.
-
-### Milestone 1 — Foundation Ready
-**Covers:** Phase 1
-
-**Acceptance criteria**
-- [ ] Real repository inspection completed and the greenfield assumption is confirmed/reconciled.
-- [ ] Next.js App Router + TypeScript project boots successfully.
-- [ ] Tailwind, shadcn/ui, ESLint/Prettier, path aliases, GSAP, and typed environment access are configured.
-- [ ] Required project structure from §5 exists without premature feature implementation.
-- [ ] Production build and lint pass.
-
-**Gate:** No feature work starts until the foundation is stable.
-
-### Milestone 2 — Rawaya Domyat Design System Ready
-**Covers:** Phase 2
-
-**Acceptance criteria**
-- [ ] The supplied `globals.css` is used as the single source of truth for global colors.
-- [ ] Light/dark semantic tokens work through Tailwind/shadcn without hard-coded component colors.
-- [ ] Cairo and the selected Latin fallback are loaded correctly.
-- [ ] Core shadcn primitives and shared states (`EmptyState`, `ErrorState`, `Skeleton`, `StatusBadge`, `Pagination`) are available.
-- [ ] RTL, radius, spacing, typography, focus states, and contrast are visually checked against §13–§16.
-- [ ] The public shell visually matches the intended Rawaya Domyat editorial identity.
-
-**Gate:** No feature-specific visual language may bypass the global design tokens.
-
-### Milestone 3 — API & Authentication Contract Ready
-**Covers:** Phases 3–4
-
-**Acceptance criteria**
-- [ ] All API resource functions are typed from §12.
-- [ ] Both pagination envelope styles and bare-array endpoints are normalized correctly.
-- [ ] CSRF attachment/exempt rules work.
-- [ ] 401 refresh/retry is implemented once and concurrent refreshes are de-duplicated.
-- [ ] Login, register, logout, refresh, password reset, email verification, and session bootstrap work against the real backend.
-- [ ] Protected route groups enforce authentication/roles server-side.
-
-**Gate:** Public authenticated UI should not be built on ad-hoc fetch/auth logic.
-
-### Milestone 4 — Public Website Ready
-**Covers:** Phase 5
-
-**Acceptance criteria**
-- [ ] Homepage, articles, article detail, categories, and search are usable.
-- [ ] SEO metadata is present on public content pages.
-- [ ] RTL and responsive behavior work across the planned breakpoints.
-- [ ] Loading, empty, error, and not-found states are complete.
-- [ ] Article detail does not create unnecessary refetches that inflate backend view counts.
-
-### Milestone 5 — Editorial Workflow Ready
-**Covers:** Phase 6
-
-**Acceptance criteria**
-- [ ] Author can create, edit, and submit a DRAFT.
-- [ ] Editor+ can publish, reject, and archive according to the documented state machine.
-- [ ] Invalid transitions surface backend errors cleanly.
-- [ ] Reject reason is collected without implying that it is persisted or shown to the author.
-- [ ] No article-delete UI is implemented because `DELETE /articles/:id` is documented as always returning `501`. fileciteturn3file1L124-L128
-
-### Milestone 6 — Community & Media Ready
-**Covers:** Phases 7–10
-
-**Acceptance criteria**
-- [ ] Comments, moderation, bookmarks, notifications, media upload/library/picker, categories, and tags work end-to-end.
-- [ ] Comment edit-window and `[deleted]` placeholder behavior are correct.
-- [ ] Media validation prevents malformed uploads before the request is sent.
-- [ ] Notification unread state is refreshed conservatively.
-- [ ] Shared components remain reusable instead of being duplicated across features.
-
-### Milestone 7 — Back Office Ready
-**Covers:** Phase 11
-
-**Acceptance criteria**
-- [ ] Dashboard overview/top-articles/user-stats surfaces are operational for the correct roles.
-- [ ] User list/detail, role assignment, ban/unban, and SuperAdmin-only actions respect the role matrix.
-- [ ] Audit log works with its backend's bare-array pagination limitation.
-- [ ] Admin UI is denser/data-first while still using the same global design tokens.
-
-### Milestone 8 — Production Readiness
-**Covers:** Phases 12–13
-
-**Acceptance criteria**
-- [ ] SEO, sitemap, robots, JSON-LD, image optimization, streaming/Suspense, and bundle/performance pass are complete.
-- [ ] Unit, component, integration, E2E, responsive, and accessibility coverage from §38 is complete.
-- [ ] Keyboard-only and reduced-motion checks pass.
-- [ ] Lighthouse/performance checks are acceptable.
-- [ ] Final §41 checklist is fully satisfied.
-- [ ] Known backend integration gaps from §39 are documented and either accepted or resolved.
-
-**Final gate:** The frontend is considered ready to ship only after all milestone acceptance criteria are checked, not merely when all implementation phases have been coded.
 
 ---
 
@@ -1499,9 +1425,6 @@ stateDiagram-v2
 - [x] Error handling planned — §27.
 - [x] Loading states planned — §28.
 - [x] API endpoint coverage complete — §11, cross-checked against API doc §10 in full.
-- [x] Global color source defined — supplied `globals.css` is authoritative for frontend color tokens; components must consume semantic tokens instead of hard-coded colors.
-- [x] Milestones and acceptance gates defined — §37.1.
-
 
 ### Final safety verification
 
@@ -1513,5 +1436,35 @@ stateDiagram-v2
 | Dependencies modified/installed | NO |
 | Configuration modified | NO |
 | Files created | **Only** `RAWAYA_DOMYAT_FRONTEND_PLAN.md` |
+
+---
+
+## 42. Milestones
+
+A trackable, sequential milestone list to actually execute this plan — each one is a checkpoint with a clear Definition of Done, not just a phase label. Maps onto §37's phases but adds concrete exit criteria and the open decisions that must close before the milestone can be marked done. Check items off as they land; don't start a milestone's implementation work until its **Depends on** column is satisfied.
+
+| # | Milestone | Depends on | Deliverables | Definition of Done |
+|---|---|---|---|---|
+| M0 | **Close remaining discovery gaps** | — | Confirm `package.json` (Next/React versions, `next-themes`, `@radix-ui/themes` usage, animation lib), `app/layout.tsx` (Cairo font loader), `components.json`, resolve the `@radix-ui/themes` + shadcn overlap question (§13.2) | All rows in §1's inspection table read "confirmed," not "not yet supplied"; §13.2's Radix conflict question has a written answer |
+| M1 | **Foundation, design tokens & localization scaffolding** | M0 | Next.js App Router scaffold with the `[locale]` segment (§4.1, §16.1) and `middleware.ts` (next-intl + auth pre-check composed), Tailwind v4 + shadcn wired to the **existing** `globals.css` unchanged, Cairo + Latin fallback fonts loaded per §15, `messages/ar.json`/`messages/en.json` scaffolded with `common.*` keys, path aliases, ESLint/Prettier | `pnpm build`/`npm run build` succeeds; `/` (ar) and `/en` both resolve with correct `dir`/`lang` on `<html>`; a blank page renders in both light/dark theme and both locales using only the existing tokens; Cairo visibly applied to Arabic text |
+| M2 | **Shared UI kit** | M1 | `components/ui/*` via shadcn CLI, `components/shared/*` (`EmptyState`, `ErrorState`, `Skeleton`-based loaders, `StatusBadge` mapped per §13.2, `Pagination`) | Each shared component has a quick visual check (Storybook, a `/dev/components` route, or equivalent) in both themes; `StatusBadge` covers every `ArticleStatus`/`CommentStatus` value from §12 |
+| M3 | **API client & types** | M1 | `lib/api/client.ts` (401/refresh/CSRF per §8–§10), one resource module per domain, `types/api/*` per §12 | Unit tests green for envelope unwrapping (both pagination styles + the two bare-array endpoints), CSRF attach/exempt rules, and refresh-retry/de-dup logic (§38) |
+| M4 | **Authentication** | M3 | Login/Register/Forgot/Reset/Verify pages, `SessionProvider`, route-group gating, logout/logout-all | Full auth loop works against the real backend, including banned-account messaging and forced-logout-on-refresh-failure |
+| M5 | **Public site (read-only), bilingual** | M2, M4 | Homepage, article listing, article detail, category pages, search — fully localized UI chrome (§16.3) at both `/` and `/en`, `LocaleSwitcher` in the header | All public routes render with real backend data, correct `dir`/layout in **both** locales, `generateMetadata` + `hreflang` per §30; Lighthouse SEO/accessibility pass ≥ 90 on both `/` and `/en` |
+| M6 | **Author workflow** | M3, M4 | Studio create/edit/submit, `WorkflowStatusStepper`, tag/category pickers, cover-image upload | An AUTHOR can create → edit → submit an article end-to-end; every invalid transition surfaces the backend's `409` cleanly instead of a broken UI state |
+| M7 | **Editorial workflow** | M6 | Admin publish/reject/archive, moderation queue, categories/tags CRUD | An EDITOR can publish/reject/archive any article and moderate comments end-to-end; delete-article button confirmed absent (§39.2) |
+| M8 | **Reader engagement** | M5 | Comment thread + form, bookmark button + `/bookmarks` page | Edit-window logic correct, `[deleted]` placeholder renders correctly, bookmark `200`-not-`204` handled (§39.4) |
+| M9 | **Media library** | M3 | Uploader, library grid, picker, delete-with-cascade-warning | Upload validates type/size client-side before submit (closing the 500-on-missing-file gap, §39.12); deleting an in-use cover image shows the warranted warning |
+| M10 | **Notifications** | M4 | Bell + unread badge, `/notifications` list, mark read/all | Unread badge updates on focus and after actions without aggressive polling (§23) |
+| M11 | **Admin dashboard & users, bilingual back-office** | M7 | Overview/top-articles/user-stats widgets, users table + role/ban/delete, audit log; back-office chrome (`(admin)`, `(studio)`) localized per §16.5's fast-follow sequencing | Role-ceiling enforcement verified for both ADMIN and SUPER_ADMIN viewers; audit log accessible to SUPER_ADMIN only; admin UI usable end-to-end in both `/` and `/en` |
+| M12 | **Polish: SEO, performance, a11y** | M5–M11 substantially complete | Sitemap/robots, JSON-LD, image optimization pass, Suspense/streaming pass, full axe-core + keyboard-only accessibility pass | Lighthouse Performance/SEO/Accessibility all ≥ 90 on homepage, article detail, and one admin page; no `ml-`/`mr-`/physical-property RTL regressions found in a manual sweep |
+| M13 | **Launch readiness** | M12 | E2E test suite green (§38's golden-path journeys), staging sign-off, `RAWAYA_DOMYAT_FRONTEND_PLAN.md` gaps in §39 either resolved or explicitly accepted as known limitations | Product/eng sign-off recorded; every "recommend backend change" item in §39 has a tracked follow-up ticket, even if not resolved before launch |
+
+**Open decisions blocking full closure (track alongside M0):**
+1. `@radix-ui/themes` vs. shadcn/ui overlap (§13.2) — keep, remove, or scope its usage.
+2. Whether scheduling (`SCHEDULED` status) is a real near-term requirement, since no backend endpoint currently sets it (§39.9) — affects whether M6/M7 need a "Schedule" UI stub at all.
+3. Whether `GET /articles/admin` (or equivalent all-authors listing) will be added before M7, since `/admin/articles` currently has no complete data source (§39.1).
+
+~~UI-chrome language vs. content-locale split~~ — **resolved 2026‑08‑24**: full bilingual UI chrome is required. See §16 for the `next-intl` + `[locale]`-segment plan.
 
 *End of plan.*
