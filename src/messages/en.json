@@ -1,0 +1,57 @@
+{
+  "site": {
+    "name": "Rawaya Domyat",
+    "tagline": "An independent editorial platform from the heart of Damietta"
+  },
+  "home": {
+    "welcome": "Welcome to Rawaya Domyat",
+    "description": "The site is under construction — articles, sections, and features are coming soon.",
+    "activeLocale": "Active locale",
+    "switchLocale": "التبديل إلى العربية"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backHome": "Back to homepage"
+  },
+  "common": {
+    "nav": {
+      "home": "Home",
+      "articles": "Articles",
+      "categories": "Categories",
+      "search": "Search",
+      "login": "Log in",
+      "logout": "Log out"
+    },
+    "status": {
+      "article": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "Pending Review",
+        "PUBLISHED": "Published",
+        "SCHEDULED": "Scheduled",
+        "ARCHIVED": "Archived",
+        "REJECTED": "Rejected"
+      },
+      "comment": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "SPAM": "Spam"
+      }
+    },
+    "role": {
+      "USER": "User",
+      "AUTHOR": "Author",
+      "EDITOR": "Editor",
+      "ADMIN": "Admin",
+      "SUPER_ADMIN": "Super Admin"
+    },
+    "actions": {
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "loading": "Loading…"
+    }
+  }
+}

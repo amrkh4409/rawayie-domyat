@@ -1,0 +1,57 @@
+{
+  "site": {
+    "name": "رواية دمياط",
+    "tagline": "منصة تحريرية مستقلة من قلب دمياط"
+  },
+  "home": {
+    "welcome": "أهلاً بك في رواية دمياط",
+    "description": "الموقع قيد التأسيس — المقالات والأقسام والملفات القادمة قريباً.",
+    "activeLocale": "اللغة الحالية",
+    "switchLocale": "Switch to English"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "backHome": "العودة إلى الرئيسية"
+  },
+  "common": {
+    "nav": {
+      "home": "الرئيسية",
+      "articles": "المقالات",
+      "categories": "الأقسام",
+      "search": "بحث",
+      "login": "تسجيل الدخول",
+      "logout": "تسجيل الخروج"
+    },
+    "status": {
+      "article": {
+        "DRAFT": "مسودة",
+        "PENDING_REVIEW": "قيد المراجعة",
+        "PUBLISHED": "منشور",
+        "SCHEDULED": "مجدول",
+        "ARCHIVED": "مؤرشف",
+        "REJECTED": "مرفوض"
+      },
+      "comment": {
+        "PENDING": "قيد الانتظار",
+        "APPROVED": "موافق عليه",
+        "REJECTED": "مرفوض",
+        "SPAM": "سبام"
+      }
+    },
+    "role": {
+      "USER": "مستخدم",
+      "AUTHOR": "كاتب",
+      "EDITOR": "محرر",
+      "ADMIN": "مدير",
+      "SUPER_ADMIN": "مدير عام"
+    },
+    "actions": {
+      "retry": "إعادة المحاولة",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "loading": "جارٍ التحميل…"
+    }
+  }
+}

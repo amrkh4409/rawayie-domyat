@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+
+import { dirFor, routing } from "@/i18n/routing";
+import { cairoSans, latinFallback } from "@/lib/fonts";
+
+import { AppProviders } from "../providers";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+
+  const t = await getTranslations({ locale, namespace: "site" });
+
+  return {
+    title: {
+      default: t("name"),
+      template: `%s · ${t("name")}`,
+    },
+    description: t("tagline"),
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  return (
+    <html
+      lang={locale}
+      dir={dirFor(locale)}
+      className={`h-full antialiased ${cairoSans.variable} ${latinFallback.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="flex min-h-full flex-col">
+        <script async src="/theme-bootstrap.js" />
+        <NextIntlClientProvider>
+          <AppProviders>{children}</AppProviders>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

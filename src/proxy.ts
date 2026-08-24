@@ -1,39 +1,66 @@
+import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { defaultLocale, isLocale, LOCALE_COOKIE, locales } from "@/i18n/config";
+import { routing } from "@/i18n/routing";
 
-function localeFromHeader(header: string): string | undefined {
-  const tag = header.split(",")[0]?.trim().toLowerCase() ?? "";
-  if (tag.startsWith("ar")) return "ar";
-  if (tag.startsWith("en")) return "en";
-  return undefined;
+const handleI18nRouting = createMiddleware(routing);
+
+const AUTH_COOKIES = ["access_token", "refresh_token"] as const;
+
+const PROTECTED_PREFIXES = [
+  "/profile",
+  "/bookmarks",
+  "/notifications",
+  "/studio",
+  "/admin",
+];
+
+const PUBLIC_ADMIN_PREFIXES = ["/admin/media"];
+
+function stripLocalePrefix(pathname: string): string {
+  if (pathname === "/en") return "/";
+  if (pathname.startsWith("/en/")) return pathname.slice(3);
+  return pathname;
 }
 
-function negotiateLocale(request: NextRequest): string {
-  const cookie = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (cookie && isLocale(cookie)) return cookie;
+function localeFromPathname(pathname: string): string {
+  return pathname === "/en" || pathname.startsWith("/en/")
+    ? "en"
+    : routing.defaultLocale;
+}
 
-  const header = request.headers.get("accept-language");
-  if (header) {
-    const fromHeader = localeFromHeader(header);
-    if (fromHeader) return fromHeader;
-  }
+function isProtectedPath(innerPath: string): boolean {
+  if (PUBLIC_ADMIN_PREFIXES.some((prefix) => innerPath.startsWith(prefix)))
+    return false;
 
-  return defaultLocale;
+  return PROTECTED_PREFIXES.some(
+    (prefix) => innerPath === prefix || innerPath.startsWith(`${prefix}/`),
+  );
+}
+
+function hasAuthCookie(request: NextRequest): boolean {
+  return AUTH_COOKIES.some((name) => Boolean(request.cookies.get(name)?.value));
+}
+
+function redirectToLogin(
+  request: NextRequest,
+  locale: string,
+  nextPath: string,
+): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = `${locale === "en" ? "/en" : ""}/login`;
+  url.search = `?next=${encodeURIComponent(nextPath + request.nextUrl.search)}`;
+  return NextResponse.redirect(url);
 }
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const pathnameHasLocale = locales.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (pathnameHasLocale) return NextResponse.next();
+  if (!hasAuthCookie(request) && isProtectedPath(stripLocalePrefix(pathname))) {
+    return redirectToLogin(request, localeFromPathname(pathname), pathname);
+  }
 
-  const locale = negotiateLocale(request);
-  const url = request.nextUrl.clone();
-  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+  return handleI18nRouting(request);
 }
 
 export const config = {
