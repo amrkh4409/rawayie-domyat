@@ -14,7 +14,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const siteT = await getTranslations("site");
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-6 px-6 py-24 text-center">
+    <main className="max-w-2xl gap-6 px-6 py-24 mx-auto flex w-full flex-1 flex-col items-center justify-center text-center">
       <h1 className="heading">{t("welcome")}</h1>
       <p className="text-lg text-muted-foreground">{siteT("tagline")}</p>
       <p className="max-w-prose text-muted-foreground">{t("description")}</p>

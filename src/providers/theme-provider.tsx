@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "rawaya-theme";
 
@@ -71,14 +71,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       theme,
-      resolvedTheme:
-        typeof window === "undefined" ? "light" : resolve(theme),
+      resolvedTheme: typeof window === "undefined" ? "light" : resolve(theme),
       setTheme: setStoredTheme,
     }),
     [theme],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

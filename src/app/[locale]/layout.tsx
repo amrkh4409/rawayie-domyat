@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { dirFor, routing } from "@/i18n/routing";
 import { cairoSans, latinFallback } from "@/lib/fonts";
+import { Toaster } from "@/components/ui/sonner";
 
 import { AppProviders } from "../providers";
 import "../globals.css";
@@ -48,7 +49,10 @@ export default async function LocaleLayout({
       <body className="flex min-h-full flex-col">
         <script async src="/theme-bootstrap.js" />
         <NextIntlClientProvider>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders>
+            {children}
+            <Toaster />
+          </AppProviders>
         </NextIntlClientProvider>
       </body>
     </html>
