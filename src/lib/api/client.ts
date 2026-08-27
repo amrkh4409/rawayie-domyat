@@ -9,7 +9,13 @@ import { env } from "@/lib/utils/env";
  * single 401 refresh-retry and the CSRF-mismatch retry (§10.3/§9).
  */
 
-const API_URL = env.apiUrl;
+/**
+ * Browser: the /api proxy base (relative — same origin). Server: the
+ * absolute backend base (env.serverApiUrl). Env vars split at BUILD time, so
+ * this is a plain module const — no runtime context sniffing, and both
+ * bundles stay free of server-only imports (§10.1 / §34).
+ */
+const API_URL = env.serverApiUrl ?? env.apiUrl;
 
 // The API uses GET/POST/PATCH/DELETE only — no PUT endpoints exist.
 const MUTATING_METHODS = new Set(["POST", "PATCH", "DELETE"]);

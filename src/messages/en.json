@@ -1,13 +1,80 @@
 {
   "site": {
-    "name": "Rawaya Domyat",
+    "name": "Rawayie Domyat",
     "tagline": "An independent editorial platform from the heart of Damietta"
   },
   "home": {
-    "welcome": "Welcome to Rawaya Domyat",
+    "welcome": "Welcome to Rawayie Domyat",
     "description": "The site is under construction — articles, sections, and features are coming soon.",
     "activeLocale": "Active locale",
-    "switchLocale": "التبديل إلى العربية"
+    "switchLocale": "التبديل إلى العربية",
+    "hero": {
+      "eyebrow": "Latest article",
+      "title": "Rawayie Domyat",
+      "subtitle": "An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast",
+      "readMore": "Read more"
+    },
+    "latest": {
+      "title": "Latest Articles",
+      "seeAll": "See all"
+    },
+    "popular": {
+      "title": "Most Read"
+    },
+    "categories": {
+      "title": "Categories"
+    },
+    "cta": {
+      "title": "Join Rawayie Domyat",
+      "body": "Become part of our community",
+      "action": "Get started"
+    },
+    "noArticles": "No articles yet",
+    "minRead": "min read"
+  },
+  "articles": {
+    "listing": {
+      "title": "Articles",
+      "resultsFor": "Search results for \"{query}\""
+    },
+    "filters": {
+      "sortNewest": "Newest",
+      "sortOldest": "Oldest",
+      "sortMostViewed": "Most viewed",
+      "allCategories": "All categories",
+      "categoryLabel": "Category",
+      "sortLabel": "Sort by",
+      "searchPlaceholder": "Search articles..."
+    },
+    "detail": {
+      "moreInCategory": "More in this category",
+      "readingTime": "{minutes} min read",
+      "publishedOn": "Published on {date}",
+      "tags": "Tags",
+      "share": "Share",
+      "backToList": "Back to articles"
+    },
+    "empty": {
+      "title": "No articles found",
+      "description": "Try adjusting your search"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "articlesIn": "Articles in {name}",
+    "backToCategories": "Back to categories",
+    "noArticles": "No articles in this category yet",
+    "empty": {
+      "title": "No categories yet"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search for articles...",
+    "resultsFor": "Search results for \"{query}\"",
+    "noResults": "No results found",
+    "noResultsDescription": "Try different search terms or browse categories",
+    "startSearching": "Start searching for articles"
   },
   "notFound": {
     "title": "Page not found",
@@ -23,7 +90,11 @@
       "categories": "Categories",
       "search": "Search",
       "login": "Log in",
-      "logout": "Log out"
+      "register": "Sign up",
+      "profile": "Profile",
+      "logout": "Log out",
+      "logoutAll": "Log out of all devices",
+      "cancel": "Cancel"
     },
     "pagination": {
       "label": "Pagination",
@@ -72,6 +143,75 @@
       "view": "View",
       "more": "More options",
       "loading": "Loading…"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "invalidCredentials": "Invalid email or password",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Sign up",
+      "forgotPassword": "Forgot password?"
+    },
+    "register": {
+      "title": "Create an account",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign up",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "verifyBanner": "Your account was created — check your email to verify it",
+      "namePlaceholder": "Full Name"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "email": "Email",
+      "submit": "Send reset link",
+      "sent": "If that email is registered, a reset link is on its way",
+      "description": "Enter your email to receive a password reset link",
+      "backToLogin": "Back to Login"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "newPassword": "New password",
+      "submit": "Reset password",
+      "success": "Password updated successfully",
+      "invalidToken": "This reset link is invalid or expired",
+      "description": "Enter your new password below",
+      "loginButton": "Log In",
+      "requestNewLink": "Request a new link",
+      "backToLogin": "Back to Login"
+
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "verifying": "Verifying your email...",
+      "success": "Your email has been verified",
+      "invalidToken": "This verification link is invalid or expired"
+    },
+    "banned": {
+      "title": "Account suspended",
+      "message": "This account has been suspended. Please contact support."
+    },
+    "deactivated": {
+      "title": "Account deactivated",
+      "message": "This account is currently deactivated."
+    },
+    "logoutAll": {
+      "label": "Log out of all devices",
+      "confirm": "You'll be signed out on every other device. Continue?"
+    }
+  },
+  "account": {
+    "title": "Account",
+    "description": "Manage your account settings and profile.",
+    "profile": {
+      "title": "Profile",
+      "description": "Your profile information."
     }
   }
 }

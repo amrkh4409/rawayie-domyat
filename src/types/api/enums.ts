@@ -33,3 +33,18 @@ export const USER_ROLES = [
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
+
+export const CONTENT_LOCALES = ["AR", "EN"] as const;
+
+/** Content-locale enum sent to/returned by the backend (uppercase). */
+export type Locale = (typeof CONTENT_LOCALES)[number];
+
+export const NOTIFICATION_TYPES = [
+  "COMMENT_REPLY",
+  "ARTICLE_PUBLISHED",
+  "COMMENT_MODERATED",
+  "ARTICLE_APPROVED",
+  "SYSTEM",
+] as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

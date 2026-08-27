@@ -1,0 +1,93 @@
+import { type NextRequest, NextResponse } from "next/server";
+
+const BACKEND_URL =
+  process.env.BACKEND_URL ?? "https://rawayie-domyat-backend.vercel.app";
+
+async function proxy(request: NextRequest, path: string[]) {
+  const backendPath = `/${path.join("/")}`;
+  const url = new URL(backendPath, BACKEND_URL);
+  url.search = request.nextUrl.search;
+
+  const headers = new Headers();
+  for (const [key, value] of request.headers.entries()) {
+    const lower = key.toLowerCase();
+    if (lower !== "host" && lower !== "connection" && value) {
+      headers.set(key, value);
+    }
+  }
+
+  const init: RequestInit = {
+    method: request.method,
+    headers,
+    redirect: "manual",
+  };
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+    // @ts-expect-error -- duplex is needed for streaming body in Node.js fetch
+    init.duplex = "half";
+  }
+
+  const response = await fetch(url.toString(), init);
+
+  // Build response headers — forward non-set-cookie headers normally.
+  const responseHeaders = new Headers();
+  for (const [key, value] of response.headers.entries()) {
+    const lower = key.toLowerCase();
+    if (lower !== "transfer-encoding" && lower !== "set-cookie" && value) {
+      responseHeaders.set(key, value);
+    }
+  }
+
+  // Set-Cookie must be forwarded individually (Headers.entries() merges them
+  // into one comma-joined string, which browsers cannot parse). Also strip
+  // Domain (cookies set on localhost, not the backend domain) and strip Secure
+  // (proxy runs on HTTP in dev — Secure cookies would be dropped by the
+  // browser). Rewrite SameSite=None → SameSite=Lax for the same reason.
+  const setCookies = response.headers.getSetCookie?.() ?? [];
+  for (const raw of setCookies) {
+    const cleaned = raw
+      .replace(/;\s*Domain=[^;]*/gi, "")
+      .replace(/;\s*Secure/gi, "")
+      .replace(/;\s*SameSite=None/gi, "; SameSite=Lax");
+    responseHeaders.append("set-cookie", cleaned);
+  }
+
+  return new NextResponse(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: responseHeaders,
+  });
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const { path } = await params;
+  return proxy(request, path);
+}
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const { path } = await params;
+  return proxy(request, path);
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const { path } = await params;
+  return proxy(request, path);
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const { path } = await params;
+  return proxy(request, path);
+}

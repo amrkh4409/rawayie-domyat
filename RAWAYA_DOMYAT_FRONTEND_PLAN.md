@@ -892,6 +892,8 @@ Library: **GSAP** (per brief; confirm against actual `package.json` at implement
 
 All sections use only data confirmed available from the backend; no "trending searches," "newsletter signup," or "social feed" widgets are planned, since no such endpoints exist.
 
+> **M5 scoping correction (verified against the live backend):** the public article shapes (`ArticleFlatView` / `ArticleDetailView`, §39.15) expose **no `isFeatured` field at all** — it exists only on the admin `ArticleAdminView`, and `GET /articles` has no filter/sort for it (§39.6). M5 therefore **does not fake a "Featured" band**: the homepage ships the Hero (= newest published article) plus **one merged "Latest Articles" grid** feeding both hero and the §18 "Latest" section, alongside Popular and Categories. The separate "Featured articles" row is deferred until the backend exposes `isFeatured` publicly on read; the `isFeatured` admin toggle (§941) is an M11 back-office concern. Do not reintroduce a featured band as a client-side filter game on a public shape that cannot observe it.
+
 ---
 
 ## 19. Article Experience

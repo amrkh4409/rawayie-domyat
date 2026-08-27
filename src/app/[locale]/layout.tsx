@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { dirFor, routing } from "@/i18n/routing";
 import { cairoSans, latinFallback } from "@/lib/fonts";
+import { getServerSession } from "@/lib/auth/session";
 import { Toaster } from "@/components/ui/sonner";
 
 import { AppProviders } from "../providers";
@@ -23,6 +24,9 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "site" });
 
   return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "https://rawayadomyat.com",
+    ),
     title: {
       default: t("name"),
       template: `%s · ${t("name")}`,
@@ -39,6 +43,8 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
+  const initialUser = await getServerSession();
+
   return (
     <html
       lang={locale}
@@ -49,7 +55,7 @@ export default async function LocaleLayout({
       <body className="flex min-h-full flex-col">
         <script async src="/theme-bootstrap.js" />
         <NextIntlClientProvider>
-          <AppProviders>
+          <AppProviders initialUser={initialUser}>
             {children}
             <Toaster />
           </AppProviders>

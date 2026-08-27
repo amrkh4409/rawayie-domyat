@@ -7,6 +7,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Exposes afterEach/etc. globally so @testing-library/react can
+    // auto-register its DOM cleanup between tests.
+    globals: true,
   },
   resolve: {
     alias: {
