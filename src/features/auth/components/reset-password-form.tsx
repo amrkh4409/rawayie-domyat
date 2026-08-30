@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
+import { Eye, EyeOff, Lock } from "lucide-react";
 
 import { resetPassword } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
@@ -29,6 +30,7 @@ function ResetPasswordFormInner() {
   const t = useTranslations("auth.resetPassword");
   const token = useSearchParams().get("token");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<ResetPasswordInput>({
     resolver: zodResolver(resetPasswordFormSchema),
@@ -57,7 +59,7 @@ function ResetPasswordFormInner() {
   if (!token) {
     return (
       <div className="space-y-4">
-        <Alert variant="destructive" className="rounded-xl">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>{t("invalidToken")}</AlertDescription>
         </Alert>
         <div className="pt-2 text-center">
@@ -75,12 +77,12 @@ function ResetPasswordFormInner() {
   if (status === "success") {
     return (
       <div className="space-y-4 text-center">
-        <Alert variant="default" className="rounded-xl">
+        <Alert variant="default" className="rounded-2xl">
           <AlertDescription>{t("success")}</AlertDescription>
         </Alert>
         <div className="pt-2">
           <Link href="/login">
-            <Button className="h-10 w-full rounded-xl font-bold">
+            <Button className="h-12 w-full rounded-full font-bold">
               {t("loginButton")}
             </Button>
           </Link>
@@ -92,7 +94,7 @@ function ResetPasswordFormInner() {
   if (status === "error") {
     return (
       <div className="space-y-4 text-center">
-        <Alert variant="destructive" className="rounded-xl">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>{t("invalidToken")}</AlertDescription>
         </Alert>
         <div className="pt-2">
@@ -134,7 +136,7 @@ function ResetPasswordFormInner() {
         >
           {form.formState.errors.root && (
             <div className="stagger-item">
-              <Alert variant="destructive" className="rounded-xl">
+              <Alert variant="destructive" className="rounded-2xl">
                 <AlertDescription>
                   {form.formState.errors.root.message}
                 </AlertDescription>
@@ -149,17 +151,33 @@ function ResetPasswordFormInner() {
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm font-semibold">
+                  <FormLabel className="text-sm font-semibold flex items-center gap-1.5">
+                    <Lock className="size-3.5 text-muted-foreground" />
                     {t("newPassword")}
                   </FormLabel>
                   <FormControl>
-                    <Input
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder="••••••••"
-                      className="h-12 rounded-full border-border/70"
-                      {...field}
-                    />
+                    <div className="relative flex items-center">
+                      <Input
+                        dir="ltr"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="new-password"
+                        placeholder="••••••••"
+                        className="h-12 rounded-full pe-12 ps-5 border-border/70 focus-visible:ring-primary/20"
+                        {...field}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "إخفاء كلمة المرور" : "عرض كلمة المرور"}
+                        className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1 cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="size-4.5" aria-hidden />
+                        ) : (
+                          <Eye className="size-4.5" aria-hidden />
+                        )}
+                      </button>
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -173,7 +191,7 @@ function ResetPasswordFormInner() {
               type="submit"
               disabled={mutation.isPending}
               loading={mutation.isPending}
-              className="h-12 w-full rounded-full font-bold transition-all duration-300"
+              className="h-12 w-full rounded-full font-bold transition-all duration-300 shadow-xs"
             >
               {t("submit")}
             </Button>

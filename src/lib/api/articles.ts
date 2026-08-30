@@ -28,16 +28,33 @@ export async function getArticles(
   return normalizeList(page);
 }
 
-/** Own articles, any status — returns the ADMIN view (raw IDs + translations). */
+/**
+ * Own articles, any status. The default read is the flat `ArticleFlatView`
+ * (locale-resolved title/excerpt — §39.18). Passing `locale: "ALL"` returns
+ * the full ADMIN view (translations with content, tagIds, coverImageId,
+ * isComplete) for the requester's own articles via `findMine` — the studio
+ * editor's data source (studio-only; §39.17/§39.18).
+ */
+export async function getMyArticles(
+  params: MyArticleListParams & { locale: "ALL" },
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleAdminView>>;
+export async function getMyArticles(
+  params?: MyArticleListParams,
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleFlatView>>;
 export async function getMyArticles(
   params: MyArticleListParams = {},
-): Promise<NormalizedList<ArticleAdminView>> {
-  const page = await apiFetch<PaginatedStyleA<ArticleAdminView>>(
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleFlatView> | NormalizedList<ArticleAdminView>> {
+  const page = await apiFetch<PaginatedStyleA<ArticleFlatView | ArticleAdminView>>(
     "/articles/mine",
-    { query: params as Record<string, string | number | undefined> },
+    { query: params as Record<string, string | number | undefined>, headers: serverHeaders },
   );
 
-  return normalizeList(page);
+  return normalizeList(page) as
+    | NormalizedList<ArticleFlatView>
+    | NormalizedList<ArticleAdminView>;
 }
 
 /** Increments view count on every call — cache aggressively (§39.7). */

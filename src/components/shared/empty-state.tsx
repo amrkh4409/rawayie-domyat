@@ -23,18 +23,28 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "gap-3 py-16 flex flex-col items-center justify-center text-center",
+        "relative overflow-hidden rounded-3xl border border-dashed border-border/70 bg-card/40 p-8 sm:p-12 flex flex-col items-center justify-center text-center backdrop-blur-xs",
         className,
       )}
     >
-      <Icon className="size-10 text-muted-foreground" aria-hidden />
-      <p className="font-medium text-foreground">{title}</p>
+      {/* Soft circular aura background */}
+      <div className="absolute inset-0 m-auto size-48 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+
+      <div className="relative z-10 size-16 sm:size-20 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs mb-4">
+        <Icon className="size-8 sm:size-10 stroke-[1.75]" aria-hidden />
+      </div>
+
+      <h3 className="relative z-10 text-lg sm:text-xl font-bold tracking-tight text-foreground font-heading">
+        {title}
+      </h3>
+
       {description ? (
-        <p className="max-w-prose text-sm text-muted-foreground">
+        <p className="relative z-10 mt-2 max-w-md text-xs sm:text-sm text-muted-foreground leading-relaxed">
           {description}
         </p>
       ) : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+
+      {action ? <div className="relative z-10 mt-6">{action}</div> : null}
     </div>
   );
 }

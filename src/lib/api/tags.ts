@@ -5,10 +5,11 @@ import type {
   PaginatedStyleB,
 } from "@/types/api/envelopes";
 import type { CreateTagBody, TagAdminView, TagView } from "@/types/api/tag";
+import type { Locale } from "@/types/api/enums";
 
 /** Style-B envelope (categories/tags/users share it). */
 export async function getTags(
-  params: { search?: string; page?: number; limit?: number } = {},
+  params: { search?: string; locale?: Locale; page?: number; limit?: number } = {},
 ): Promise<NormalizedList<TagView>> {
   const page = await apiFetch<PaginatedStyleB<TagView>>("/tags", {
     query: params as Record<string, string | number | undefined>,

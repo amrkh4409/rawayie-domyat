@@ -5,18 +5,27 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
 // Register ScrollTrigger client-side
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { ScrollTrigger } = require("gsap/ScrollTrigger");
   gsap.registerPlugin(ScrollTrigger);
 }
 
 /** Hook to check if the user prefers reduced motion */
 export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(false);
+  const [reduced, setReduced] = React.useState(() => {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    return false;
+  });
 
   React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mediaQuery.matches);
 
     const listener = (event: MediaQueryListEvent) => {
       setReduced(event.matches);

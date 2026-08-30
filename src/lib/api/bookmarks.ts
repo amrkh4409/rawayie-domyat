@@ -10,11 +10,17 @@ export function addBookmark(articleId: string) {
   });
 }
 
+/**
+ * Server Components must forward the incoming request's Cookie header —
+ * fetch() on the server has no cookie jar (mirrors getMyArticles).
+ */
 export async function getBookmarks(
   params: { page?: number; limit?: number } = {},
+  serverHeaders?: Record<string, string>,
 ): Promise<NormalizedList<BookmarkView>> {
   const page = await apiFetch<PaginatedStyleA<BookmarkView>>("/bookmarks", {
     query: params,
+    headers: serverHeaders,
   });
 
   return normalizeList(page);

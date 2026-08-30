@@ -32,6 +32,78 @@
     "noArticles": "No articles yet",
     "minRead": "min read"
   },
+  "core": {
+    "home": {
+      "hero": {
+        "title": "Welcome to Rawaya Domyat",
+        "subtitle": "Our website takes you on a journey through the corridors of history and culture in Damietta Governorate. Do you wish to explore?",
+        "cta": "Explore Now"
+      },
+      "features": {
+        "heading": "What You'll Find Here",
+        "item1": {
+          "title": "Famous Personalities",
+          "description": "Highlighting prominent figures in various fields from Damietta, such as literature, art, and sports."
+        },
+        "item2": {
+          "title": "Tourist Attractions",
+          "description": "Discover tourist spots: embark on a virtual tour to explore the attraction sites in Damietta."
+        },
+        "item3": {
+          "title": "Traditional Handcrafts",
+          "description": "Learn the secrets of furniture making and sweets that have made Damietta a global leader."
+        },
+        "item4": {
+          "title": "Cities of Damietta",
+          "description": "Learn about the main cities in Damietta and explore what makes each of them unique."
+        },
+        "item5": {
+          "title": "Industries in Damietta",
+          "description": "Providing information on the major industries in Damietta, particularly the furniture industry."
+        }
+      },
+      "join": {
+        "title": "You Can Join Us.",
+        "subtitle": "How can users benefit when they log in?",
+        "benefit1": {
+          "title": "Access to Personalized Content",
+          "description": "After logging in, users can access exclusive and personalized content for members, such as additional articles or detailed information."
+        },
+        "benefit2": {
+          "title": "Newsletter Subscription",
+          "description": "Users can subscribe to the newsletter to receive periodic updates on new content and upcoming events."
+        },
+        "benefit3": {
+          "title": "Interact with the Community",
+          "description": "Users can interact with the community through comments, forums, and dedicated groups."
+        },
+        "benefit4": {
+          "title": "Additional Tools & Features",
+          "description": "Extra tools available for registered users, such as bookmarking articles or writing posts."
+        },
+        "ctaTitle": "And many more exclusive features!\nJoin us now",
+        "cta": "Join Now"
+      },
+      "about": {
+        "title": "What is the goal of Rawaya Domyat?",
+        "subtitle": "A dazzling journey into the depths of history and culture",
+        "para1": "Through this website, we aim to shed light on the iconic places and brilliant figures who enriched the fabric of this charming city. We strive to be a bridge connecting the past to the present, and to showcase to the world the beauty and wonders of Damietta in a style worthy of its historical and cultural standing.",
+        "para2": "<b>Explore famous figures:</b> Discover the stories of great achievers and creators who rose from Damietta. <b>Explore tourist spots:</b> Embark on an exploratory journey to tourist attractions in Damietta. <b>Enjoy craft stories:</b> Discover traditional crafts and handiwork reflecting the identity of Damietta.",
+        "para3": "Embark on this delightful journey and enjoy the beauty of Damietta!",
+        "cta": "Explore More"
+      },
+      "stats": {
+        "members": "Number of Joined Members",
+        "joinTitle": "You Can Be Part of the Family",
+        "join": "Join Now"
+      },
+      "explore": {
+        "title": "What Are You Waiting For?",
+        "subtitle": "Go ahead and discover everything about Damietta",
+        "cta": "Explore Now"
+      }
+    }
+  },
   "articles": {
     "listing": {
       "title": "Articles",
@@ -52,7 +124,33 @@
       "publishedOn": "Published on {date}",
       "tags": "Tags",
       "share": "Share",
-      "backToList": "Back to articles"
+      "backToList": "Back to articles",
+      "backToAllIn": "Back to all articles in {categoryName}",
+      "genericCategory": "Category",
+      "viewsLabel": "Views",
+      "authorBioDefault": "A specialized writer on the Rawaya Domyat platform, sharing editorial articles and traditional stories.",
+      "authorLocation": "Damietta, Egypt",
+      "sidebar": {
+        "authorRole": "Writer at Rawaya Domyat",
+        "articlesCount": "{count} articles",
+        "adLabel": "Ad",
+        "adHint": "Ad space",
+        "shareTitle": "Share article",
+        "facebook": "Facebook",
+        "x": "X",
+        "instagram": "Instagram",
+        "furnitureAd": "Explore Damietta Furniture Craftsmanship",
+        "promoAd": "Promo Ad",
+        "interaction": {
+          "views": "Views",
+          "likes": "Likes",
+          "like": "Like",
+          "unlike": "Unlike",
+          "comments": "Comments",
+          "save": "Save",
+          "saved": "Saved to favorites"
+        }
+      }
     },
     "empty": {
       "title": "No articles found",
@@ -62,6 +160,8 @@
   "categories": {
     "title": "Categories",
     "articlesIn": "Articles in {name}",
+    "explore": "Explore section",
+    "descriptionFallback": "Explore more details about this topic in Damietta.",
     "backToCategories": "Back to categories",
     "noArticles": "No articles in this category yet",
     "empty": {
@@ -80,11 +180,132 @@
     "title": "Page not found",
     "backHome": "Back to homepage"
   },
+  "forbidden": {
+    "title": "Forbidden",
+    "message": "You need at least AUTHOR access to view this page.",
+    "backHome": "Back to homepage"
+  },
+  "studio": {
+    "myArticles": {
+      "title": "My Articles",
+      "newArticle": "New article",
+      "empty": {
+        "title": "No articles yet",
+        "action": "Create your first article"
+      },
+      "untitled": "(untitled)",
+      "welcome": "Welcome to the Rawaya Domyat studio. Write, edit, and track your articles here.",
+      "emptyDescription": "You have no published articles or drafts under your name yet.",
+      "viewCount": "{count} views"
+    },
+    "editor": {
+      "arabicTab": "Arabic",
+      "englishTab": "English",
+      "title": "Title",
+      "excerpt": "Excerpt",
+      "content": "Content",
+      "category": "Category",
+      "categoryPlaceholder": "Choose a category",
+      "tags": "Tags",
+      "tagsPlaceholder": "Search or create a tag...",
+      "maxTagsReached": "Maximum 10 tags",
+      "coverImage": "Cover image",
+      "uploadImage": "Upload image",
+      "chooseFromLibrary": "Choose from library",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "submit": "Submit for review",
+      "submitConfirm": "Once submitted, you won't be able to edit it until it's reviewed. Continue?",
+      "submitted": "Article submitted for review",
+      "unsavedWarning": "You have unsaved changes. Leave anyway?",
+      "missingTranslation": "English translation is incomplete",
+      "unsupportedType": "Only JPEG, PNG, or WebP files are allowed",
+      "tooLarge": "File is larger than 5MB",
+      "uploadFailed": "Upload failed. Please try again.",
+      "assembling": "The full article editor is landing in the next step.",
+      "backToMyArticles": "Back to my articles",
+      "status": "Status",
+      "featured": "Featured",
+      "featuredDescription": "Pin the article on the homepage",
+      "publishedSuccessfully": "Article published successfully",
+      "publishError": "Failed to publish article",
+      "archivedSuccessfully": "Article archived successfully",
+      "archiveError": "Failed to archive article",
+      "rejectedSuccessfully": "Article rejected successfully",
+      "rejectError": "Failed to reject article",
+      "saveError": "An error occurred while saving the article.",
+      "beforeUnload": "You have unsaved changes. Are you sure you want to leave?",
+      "blankDraft": "New draft",
+      "studio": "Studio",
+      "articles": "Articles",
+      "newArticle": "New article",
+      "untitled": "Untitled article",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedChangesDescription": "Please save your changes manually or wait for autosave to finish before submitting for review.",
+      "titlePlaceholder": "Write your title here...",
+      "excerptPlaceholder": "Write a short teaser shown on the article card...",
+      "contentPlaceholder": "Write your article content here…",
+      "readingTime": "Estimated reading time (minutes)",
+      "readingTimeExample": "e.g. 5",
+      "publishConfirm": "Are you sure you want to publish this article?",
+      "publish": "Publish article",
+      "reject": "Reject",
+      "archiveConfirm": "Are you sure you want to archive this article?",
+      "archive": "Archive",
+      "sheetTitle": "Article settings",
+      "backToArticles": "Back to articles",
+      "rejectTitle": "Reject article for revision",
+      "rejectDescription": "Please provide an explanation for rejecting the article. Note: this reason will not be permanently stored in the system and will only appear in the immediate notification log.",
+      "rejectReason": "Rejection reason",
+      "rejectPlaceholder": "Describe the rejection reason in detail (1 to 500 characters)...",
+      "rejectMaxHint": "Max: 500 characters",
+      "rejectCancel": "Cancel",
+      "rejectConfirm": "Confirm rejection"
+    },
+    "editorToolbar": {
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "bold": "Bold (Ctrl+B)",
+      "italic": "Italic (Ctrl+I)",
+      "underline": "Underline (Ctrl+U)",
+      "alignStart": "Align start",
+      "alignCenter": "Center",
+      "alignEnd": "Align end",
+      "bulletList": "Bullet list",
+      "numberedList": "Numbered list",
+      "addLink": "Add link",
+      "linkPrompt": "Enter link URL:",
+      "contentPlaceholder": "Write your article content here…"
+    },
+    "workflow": {
+      "draft": "Draft",
+      "canSubmit": "Ready to submit",
+      "pendingReview": "Pending editor review",
+      "rejected": "Rejected",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "createDraft": {
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. The lost furniture of Damietta",
+      "submit": "Create draft",
+      "submitting": "Creating…",
+      "submittedHint": "You can add the English translation, cover, and tags in the editor.",
+      "title": "Name your draft"
+    }
+  },
   "common": {
+    "skipToContent": "Skip to content",
     "errors": {
       "generic": "Something went wrong, please try again"
     },
+    "readMore": "Read more",
+    "viewAll": "View all",
     "nav": {
+      "label": "Main navigation",
       "home": "Home",
       "articles": "Articles",
       "categories": "Categories",
@@ -94,7 +315,18 @@
       "profile": "Profile",
       "logout": "Log out",
       "logoutAll": "Log out of all devices",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "dashboard": "Dashboard",
+      "myArticles": "My Articles",
+      "security": "Settings",
+      "bookmarks": "My Bookmarks",
+      "notifications": "Notifications",
+      "searchOpen": "Open search",
+      "searchClose": "Close search",
+      "searchPlaceholder": "Search articles…",
+      "searchSubmit": "Search",
+      "menu": "Menu",
+      "unreadCount": "{count, plural, =0 {No unread notifications} one {1 unread notification} other {# unread notifications}}"
     },
     "pagination": {
       "label": "Pagination",
@@ -142,7 +374,10 @@
       "edit": "Edit",
       "view": "View",
       "more": "More options",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "clearSearch": "Clear search",
+      "copyLink": "Copy link",
+      "copied": "Copied!"
     }
   },
   "auth": {
@@ -185,7 +420,6 @@
       "loginButton": "Log In",
       "requestNewLink": "Request a new link",
       "backToLogin": "Back to Login"
-
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -209,9 +443,97 @@
   "account": {
     "title": "Account",
     "description": "Manage your account settings and profile.",
+    "nav": {
+      "label": "Account sections",
+      "profile": "Profile",
+      "security": "Security",
+      "bookmarks": "Bookmarks",
+      "notifications": "Notifications"
+    },
     "profile": {
       "title": "Profile",
-      "description": "Your profile information."
+      "description": "Your profile information.",
+      "info": {
+        "heading": "Account information",
+        "nameLabel": "Name",
+        "emailLabel": "Email",
+        "roleLabel": "Role",
+        "editHint": "Your details update immediately after saving."
+      },
+      "edit": {
+        "heading": "Edit profile",
+        "nameLabel": "Name",
+        "namePlaceholder": "Enter your name...",
+        "bioLabel": "Bio",
+        "bioHelp": "A short text visible to editors and admins. Note: the API does not echo this field when your profile is loaded, so it is saved but not shown here.",
+        "save": "Save changes",
+        "saved": "Your profile was updated successfully",
+        "saveFailed": "Couldn't save your profile"
+      },
+      "empty": {
+        "signIn": "It looks like you are not signed in."
+      }
+    },
+    "security": {
+      "title": "Security",
+      "description": "Manage your password and active sessions.",
+      "password": {
+        "heading": "Change password",
+        "description": "You'll be signed out everywhere after changing your password.",
+        "currentPassword": "Current password",
+        "newPassword": "New password",
+        "change": "Change password",
+        "changed": "Password changed. Please sign in again.",
+        "changing": "Changing...",
+        "changeFailed": "Couldn't change the password",
+        "currentIncorrect": "Current password is incorrect"
+      },
+      "actions": {
+        "heading": "Session",
+        "logout": "Log out",
+        "logoutAll": "Sign out everywhere",
+        "logoutAllDesc": "Revokes every active session across all devices.",
+        "logoutAllConfirm": "Sign out of all devices?",
+        "loggedOut": "Logged out",
+        "loggedOutAll": "Signed out everywhere",
+        "logoutFailed": "Couldn't log out"
+      }
+    },
+    "bookmarks": {
+      "title": "My bookmarks",
+      "description": "The articles you saved to read later.",
+      "emptyTitle": "No bookmarks yet",
+      "emptyDescription": "Articles you bookmark while browsing will show up here.",
+      "addedOn": "Saved on",
+      "remove": "Remove",
+      "removeConfirm": "Remove this article from your bookmarks?",
+      "removing": "Removing...",
+      "removed": "Removed from bookmarks",
+      "removeFailed": "Couldn't remove the bookmark",
+      "loadError": "Couldn't load your bookmarks. Please try again.",
+      "browseArticles": "Browse articles"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Activity on your articles and comments.",
+      "emptyTitle": "No notifications yet",
+      "emptyDescription": "Replies, moderation updates and published articles will show up here.",
+      "loadError": "Couldn't load notifications",
+      "loadErrorDescription": "Something went wrong connecting to the server. Please try again later.",
+      "markAllRead": "Mark all as read",
+      "markedAll": "All notifications marked as read",
+      "markAllFailed": "Couldn't update notifications",
+      "markRead": "Mark as read",
+      "markedRead": "Notification marked as read",
+      "markReadFailed": "Couldn't update notification",
+      "unread": "Unread",
+      "types": {
+        "COMMENT_REPLY": "New reply to your comment",
+        "ARTICLE_PUBLISHED": "Your article was published",
+        "COMMENT_MODERATED": "A comment was moderated",
+        "ARTICLE_APPROVED": "Your article was approved",
+        "SYSTEM": "System notification"
+      }
     }
   }
 }

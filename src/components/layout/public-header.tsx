@@ -1,111 +1,108 @@
 "use client";
 
-import { MenuIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
-import type { SafeUser } from "@/types/api/user";
+import { cn } from "@/lib/utils";
 
-export function PublicHeader({ user }: { user: SafeUser | null }) {
-  const t = useTranslations("common.nav");
+import { DesktopNavigation } from "./desktop-navigation";
+import { HeaderSearch } from "./header-search";
+import { MobileMenu } from "./mobile-menu";
+import { UserMenu } from "./user-menu";
+
+export function PublicHeader() {
   const siteT = useTranslations("site");
-  const [open, setOpen] = useState(false);
-
-  const links = [
-    { href: "/", label: t("home") },
-    { href: "/articles", label: t("articles") },
-    { href: "/categories", label: t("categories") },
-    { href: "/search", label: t("search") },
-  ] as const;
+  const t = useTranslations("common");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-heading text-lg font-bold">{siteT("name")}</span>
-        </Link>
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary focus:ring-2 focus:ring-primary"
+      >
+        {t("skipToContent")}
+      </a>
 
-        <nav
-          aria-label={t("home")}
-          className="hidden items-center gap-6 text-sm font-medium md:flex"
-        >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-muted-foreground hover:text-foreground"
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 md:px-6">
+          <Link
+            href="/"
+            aria-label={siteT("name")}
+            className={cn(
+              "flex shrink-0 items-center gap-2 font-heading font-bold tracking-tight transition-[width,font-size] duration-300 motion-reduce:transition-none",
+              searchOpen ? "text-base sm:text-xl" : "text-lg sm:text-xl",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.svg"
+              alt=""
+              width={50}
+              height={35}
+              className={cn(
+                "h-auto transition-[width] duration-300 motion-reduce:transition-none",
+                searchOpen ? "w-8 sm:w-10" : "w-10",
+              )}
+            />
+            <span
+              className={cn("hidden sm:inline", searchOpen && "hidden md:inline")}
+              translate="no"
             >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+              {siteT("name")}
+            </span>
+          </Link>
 
-        <div className="flex items-center gap-2">
-          <LocaleSwitcher />
-          <ThemeToggle />
-          {user ? (
-            <Link href="/profile">
-              <Button variant="secondary" size="sm">
-                {t("profile")}
-              </Button>
-            </Link>
-          ) : (
-            <Link href="/login">
-              <Button variant="default" size="sm">
-                {t("login")}
-              </Button>
-            </Link>
-          )}
+          <DesktopNavigation searchOpen={searchOpen} />
 
-          {/* Mobile nav drawer */}
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="md:hidden"
-                aria-label={t("home")}
-              >
-                <MenuIcon />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72">
-              <nav className="flex flex-col gap-4 pt-8">
-                {links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="text-base font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                <div className="pt-2">
-                  {user ? (
-                    <Link href="/profile" onClick={() => setOpen(false)}>
-                      <Button variant="secondary" className="w-full">
-                        {t("profile")}
-                      </Button>
-                    </Link>
-                  ) : (
-                    <Link href="/login" onClick={() => setOpen(false)}>
-                      <Button variant="default" className="w-full">
-                        {t("login")}
-                      </Button>
-                    </Link>
-                  )}
-                </div>
-              </nav>
-            </SheetContent>
-          </Sheet>
+          <div className="flex-1 lg:hidden" aria-hidden />
+
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+            <HeaderSearch open={searchOpen} onOpenChange={setSearchOpen} />
+            <ThemeToggle />
+            <LocaleSwitcher />
+            <UserMenu />
+
+            {/* Old project animated 3-bar hamburger button */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen((prev) => !prev);
+                setSearchOpen(false);
+              }}
+              aria-label={mobileOpen ? t("nav.menu") : t("nav.menu")}
+              aria-expanded={mobileOpen}
+              className="lg:hidden shrink-0 flex flex-col justify-center items-center gap-[5px] p-2 rounded-lg hover:bg-accent transition-colors w-9 h-9 cursor-pointer"
+            >
+              <span
+                className={cn(
+                  "block w-5 h-0.5 bg-foreground rounded-full transition-all duration-300",
+                  mobileOpen && "rotate-45 translate-y-[7px]"
+                )}
+              />
+              <span
+                className={cn(
+                  "block w-5 h-0.5 bg-foreground rounded-full transition-all duration-200",
+                  mobileOpen && "opacity-0"
+                )}
+              />
+              <span
+                className={cn(
+                  "block w-5 h-0.5 bg-foreground rounded-full transition-all duration-300",
+                  mobileOpen && "-rotate-45 -translate-y-[7px]"
+                )}
+              />
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+
+        {/* Mobile Dropdown View */}
+        <MobileMenu open={mobileOpen} onOpenChange={setMobileOpen} />
+      </header>
+    </>
   );
 }

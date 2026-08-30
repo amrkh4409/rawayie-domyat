@@ -11,10 +11,20 @@ async function proxy(request: NextRequest, path: string[]) {
   const headers = new Headers();
   for (const [key, value] of request.headers.entries()) {
     const lower = key.toLowerCase();
-    if (lower !== "host" && lower !== "connection" && value) {
+    if (
+      lower !== "host" &&
+      lower !== "connection" &&
+      lower !== "accept-encoding" &&
+      value
+    ) {
       headers.set(key, value);
     }
   }
+  // Request identity encoding from the origin: Node's fetch auto-decompresses
+  // the response body, so forwarding a `content-encoding` header to the
+  // browser would make it try to decode already-plain bytes
+  // (net::ERR_CONTENT_DECODING_FAILED).
+  headers.set("accept-encoding", "identity");
 
   const init: RequestInit = {
     method: request.method,
@@ -34,7 +44,13 @@ async function proxy(request: NextRequest, path: string[]) {
   const responseHeaders = new Headers();
   for (const [key, value] of response.headers.entries()) {
     const lower = key.toLowerCase();
-    if (lower !== "transfer-encoding" && lower !== "set-cookie" && value) {
+    if (
+      lower !== "transfer-encoding" &&
+      lower !== "content-encoding" &&
+      lower !== "content-length" &&
+      lower !== "set-cookie" &&
+      value
+    ) {
       responseHeaders.set(key, value);
     }
   }

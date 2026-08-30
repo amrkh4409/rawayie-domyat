@@ -78,6 +78,13 @@ export interface PublicArticleListParams {
 export interface MyArticleListParams {
   page?: number;
   limit?: number;
-  /** Accepted by the backend but ignored (§14). */
+  /** Accepted by the backend but ignored (?14). */
   search?: string;
+  /**
+   * 'ALL' returns the full admin view (translations/tagIds/coverImageId) for
+   * the requester's OWN articles via `findMine` (?6.3) — the studio
+   * editor's data source. Studio-only: never send 'all' from public code
+   * paths (?39.17); apiFetch lowercases it to `all` (?9).
+   */
+  locale?: Locale | "ALL";
 }

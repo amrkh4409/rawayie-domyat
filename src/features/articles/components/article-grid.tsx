@@ -19,7 +19,7 @@ export function ArticleGrid({
   if (articles.length === 0) return <EmptyState title={emptyTitle} />;
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6">
       {articles.map((a) => (
         <ArticleCard key={a.id} article={a} headingLevel={headingLevel} />
       ))}

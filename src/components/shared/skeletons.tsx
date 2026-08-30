@@ -8,17 +8,25 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-/** Mirrors the §18 article card shape: cover image, meta line, title, excerpt. */
 export function ArticleCardSkeleton() {
   return (
-    <div className="space-y-3">
-      <Skeleton className="aspect-video rounded-lg w-full" />
-      <Skeleton className="h-3 w-1/3" />
-      <div className="space-y-2">
-        <Skeleton className="h-5 w-11/12" />
-        <Skeleton className="h-5 w-2/3" />
+    <div className="bg-card border border-border/40 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start relative overflow-hidden w-full" aria-hidden>
+      {/* Left skeleton image block */}
+      <Skeleton className="w-full sm:w-48 h-32 rounded-xl shrink-0" />
+      
+      {/* Right content block */}
+      <div className="flex-1 flex flex-col w-full space-y-4">
+        <div className="flex items-center justify-between w-full">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-4 w-28" />
+        </div>
+        <Skeleton className="h-7 w-3/4" />
+        <Skeleton className="h-4 w-full" />
+        <div className="flex items-center justify-between w-full pt-2">
+          <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-4 w-8 rounded sm:hidden" />
+        </div>
       </div>
-      <Skeleton className="h-3 w-full" />
     </div>
   );
 }
@@ -26,7 +34,7 @@ export function ArticleCardSkeleton() {
 export function ArticleCardSkeletonGrid({ count = 6 }: { count?: number }) {
   return (
     <div
-      className="gap-6 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1"
+      className="flex flex-col gap-6"
       aria-hidden
     >
       {Array.from({ length: count }, (_, i) => (

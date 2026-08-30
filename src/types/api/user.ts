@@ -23,7 +23,8 @@ export interface AdminUserDetail extends AdminUserListItem {
 
 export interface UpdateProfileBody {
   name?: string;
-  bio?: string;
+  /** Null clears the bio (write-only through this surface, RFC §19 quirk). */
+  bio?: string | null;
   avatarUrl?: string | null;
 }
 

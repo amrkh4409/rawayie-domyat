@@ -64,3 +64,24 @@ export class NetworkError extends ApiError {
 export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError;
 }
+
+export type MediaFileValidationCode = "unsupportedType" | "tooLarge";
+
+/**
+ * Client-side upload pre-validation failed (§24/§39.12). Raised before any
+ * request is sent so callers can map the code to copy (e.g. "File is larger
+ * than 5MB") and never hit the backend's missing-file 500 (§39.12).
+ */
+export class MediaFileValidationError extends Error {
+  readonly code: MediaFileValidationCode;
+
+  constructor(code: MediaFileValidationCode) {
+    super(
+      code === "unsupportedType"
+        ? "Unsupported file type — expected an image"
+        : "File exceeds the maximum size",
+    );
+    this.name = "MediaFileValidationError";
+    this.code = code;
+  }
+}

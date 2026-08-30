@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils/format-date";
 import type { ArticleFlatView } from "@/types/api/article";
+import { Calendar, Eye } from "lucide-react";
 
 /**
  * §30/§39.15 — the public ArticleFlatView carries no resolved cover URL, so
@@ -17,38 +18,70 @@ export function ArticleCard({
   headingLevel?: "h2" | "h3";
 }) {
   const locale = useLocale() as "ar" | "en";
+  const t = useTranslations("common");
   const Heading = headingLevel;
 
   return (
-    <Link href={`/articles/${article.slug}`} className="group block">
-      <div className="aspect-video overflow-hidden rounded-md bg-muted">
+    <div className="group bg-card border border-border/40 hover:border-primary/30 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg flex flex-col sm:flex-row gap-6 items-start relative overflow-hidden">
+      {/* Fallback Image Container */}
+      <div className="w-full sm:w-48 h-32 bg-accent/20 rounded-xl shrink-0 overflow-hidden relative border border-border/40">
         <Image
           src="/images/article-fallback.webp"
           alt={article.title ?? ""}
           width={480}
           height={270}
-          className="size-full object-cover transition-transform group-hover:scale-[1.02]"
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
+        <div className="absolute inset-0 bg-linear-to-t from-black/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       </div>
-      <Heading className="mt-3 line-clamp-2 font-semibold text-foreground group-hover:text-primary">
-        {article.title}
-      </Heading>
-      {article.excerpt && (
-        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-          {article.excerpt}
-        </p>
-      )}
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <span>{article.author.name}</span>
-        {article.publishedAt && (
-          <>
-            <span aria-hidden>·</span>
-            <time dateTime={article.publishedAt}>
-              {formatDate(article.publishedAt, locale)}
-            </time>
-          </>
+
+      <div className="flex-1 flex flex-col h-full w-full">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
+              {article.author.name}
+            </span>
+            <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground/60">
+              <span className="flex items-center gap-1">
+                <Eye size={12} className="text-primary/40" />
+                {article.viewCount}
+              </span>
+            </div>
+          </div>
+          {article.publishedAt && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
+              <Calendar size={12} />
+              <time role="time" dateTime={article.publishedAt}>
+                {formatDate(article.publishedAt, locale)}
+              </time>
+            </div>
+          )}
+        </div>
+
+        <Heading className="text-xl sm:text-2xl font-bold mb-3 group-hover:text-primary transition-colors leading-tight">
+          {article.title}
+        </Heading>
+
+        {article.excerpt && (
+          <p className="text-muted-foreground text-sm line-clamp-2 mb-6">
+            {article.excerpt}
+          </p>
         )}
+
+        <div className="mt-auto flex items-center justify-between w-full">
+          <Link
+            href={`/articles/${article.slug}`}
+            className="inline-flex items-center justify-center text-sm font-medium border border-primary/20 hover:border-primary bg-background hover:bg-primary hover:text-primary-foreground rounded-full h-9 px-6 transition-all duration-300"
+          >
+            {t("readMore")}
+          </Link>
+
+          <div className="flex sm:hidden items-center gap-1.5 text-xs text-muted-foreground/60">
+            <Eye size={14} className="text-primary/40" />
+            <span>{article.viewCount}</span>
+          </div>
+        </div>
       </div>
-    </Link>
+    </div>
   );
 }

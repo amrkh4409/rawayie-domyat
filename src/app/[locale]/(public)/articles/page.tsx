@@ -10,6 +10,7 @@ import { getArticles } from "@/lib/api/articles";
 import { getCategories } from "@/lib/api/categories";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "@/types/api/enums";
+import { FadeInUp, StaggerContainer } from "@/components/shared/gsap-animations";
 
 const VALID_SORTS = new Set(["newest", "oldest", "mostViewed"]);
 
@@ -32,10 +33,7 @@ export default async function ArticlesListingPage({
   setRequestLocale(locale);
 
   const sp = await searchParams;
-  // URL is user-editable — never forward an arbitrary "sort" value upstream.
-  const sort: "newest" | "oldest" | "mostViewed" = VALID_SORTS.has(
-    sp.sort ?? "",
-  )
+  const sort: "newest" | "oldest" | "mostViewed" = VALID_SORTS.has(sp.sort ?? "")
     ? (sp.sort as "newest" | "oldest" | "mostViewed")
     : "newest";
 
@@ -55,27 +53,46 @@ export default async function ArticlesListingPage({
   ]);
 
   return (
-    <div className="space-y-6 py-8">
-      <h1 className="text-2xl font-bold">
-        {sp.search
-          ? t("articles.listing.resultsFor", { query: sp.search })
-          : t("articles.listing.title")}
-      </h1>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 py-10">
+      {/* Clean Heading Header */}
+      <FadeInUp>
+        <div className="flex flex-col mb-12 sm:mb-16 items-center md:items-start text-center md:text-start border-b border-border pb-8">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-lamp pb-2.5 font-heading">
+            {sp.search
+              ? t("articles.listing.resultsFor", { query: sp.search })
+              : t("articles.listing.title")}
+          </h1>
+          {!sp.search && (
+            <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
+              {t("site.tagline")}
+            </p>
+          )}
+        </div>
+      </FadeInUp>
 
-      <Suspense fallback={null}>
-        <ArticleFilters categories={categories.items} />
-      </Suspense>
-
-      <ArticleGrid
-        articles={result.items}
-        emptyTitle={t("articles.empty.title")}
-        headingLevel="h2"
-      />
-
-      {result.totalPages !== undefined && result.totalPages > 1 && (
-        <Suspense fallback={null}>
-          <Pagination page={result.page} totalPages={result.totalPages} />
+      {/* Filter Bar */}
+      <FadeInUp delay={0.08}>
+        <Suspense fallback={<div className="h-20 w-full animate-pulse rounded-3xl bg-muted" />}>
+          <ArticleFilters categories={categories.items} />
         </Suspense>
+      </FadeInUp>
+
+      {/* Articles Grid */}
+      <StaggerContainer delay={0.15} selector=".group">
+        <ArticleGrid
+          articles={result.items}
+          emptyTitle={t("articles.empty.title")}
+          headingLevel="h2"
+        />
+      </StaggerContainer>
+
+      {/* Pagination */}
+      {result.totalPages !== undefined && result.totalPages > 1 && (
+        <FadeInUp delay={0.2}>
+          <Suspense fallback={null}>
+            <Pagination page={result.page} totalPages={result.totalPages} />
+          </Suspense>
+        </FadeInUp>
       )}
     </div>
   );

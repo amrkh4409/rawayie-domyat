@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 
 import { ArticleGrid } from "@/features/articles/components/article-grid";
 import { Pagination } from "@/components/shared/pagination";
@@ -11,6 +12,8 @@ import { getCategoryBySlug } from "@/lib/api/categories";
 import { ApiError } from "@/lib/api/errors";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "@/types/api/enums";
+import { Link } from "@/i18n/navigation";
+import { FadeInUp, StaggerContainer } from "@/components/shared/gsap-animations";
 
 interface CategoryPageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -51,7 +54,8 @@ export default async function CategoryPage({
 
   const sp = await searchParams;
   const apiLocale = locale.toUpperCase() as Locale;
-  const t = await getTranslations("articles.empty");
+  const t = await getTranslations();
+  const navT = await getTranslations("common.nav");
 
   let category;
   try {
@@ -61,8 +65,6 @@ export default async function CategoryPage({
     throw err;
   }
 
-  // Sequential on purpose: a missing category must 404 before any article
-  // fetch happens.
   const result = await getArticles({
     categoryId: category.id,
     page: sp.page ? Number(sp.page) : 1,
@@ -71,20 +73,61 @@ export default async function CategoryPage({
   });
 
   return (
-    <div className="space-y-6 py-8">
-      <div>
-        <h1 className="text-3xl font-bold">{category.name}</h1>
-        {category.description && (
-          <p className="mt-2 text-muted-foreground">{category.description}</p>
-        )}
-      </div>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 py-10">
+      {/* Breadcrumbs */}
+      <FadeInUp>
+        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+          <Link href="/" className="hover:text-primary transition-colors">
+            {navT("home")}
+          </Link>
+          <ChevronRight size={14} className="rtl:rotate-180" />
+          <Link href="/articles" className="hover:text-primary transition-colors">
+            {navT("articles")}
+          </Link>
+          <ChevronRight size={14} className="rtl:rotate-180" />
+          <span className="text-foreground font-medium">{category.name}</span>
+        </nav>
+      </FadeInUp>
 
-      <ArticleGrid articles={result.items} emptyTitle={t("title")} headingLevel="h2" />
+      {/* Ghost Back Button */}
+      <FadeInUp delay={0.05}>
+        <Link
+          href="/articles"
+          className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2 mb-6 -ms-4 gap-2 text-muted-foreground hover:text-primary ps-2 pe-4"
+        >
+          <ArrowLeft size={16} className="rtl:rotate-180" />
+          <span>{t("categories.backToCategories")}</span>
+        </Link>
+      </FadeInUp>
+
+      {/* Header section with ArticlesHero style */}
+      <FadeInUp delay={0.1}>
+        <div className="flex flex-col mb-12 sm:mb-16 items-center md:items-start text-center md:text-start border-b border-border pb-8">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-lamp pb-2.5 font-heading">
+            {category.name}
+          </h1>
+          {category.description && (
+            <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
+              {category.description}
+            </p>
+          )}
+        </div>
+      </FadeInUp>
+
+      <StaggerContainer delay={0.15} selector=".group">
+        <ArticleGrid
+          articles={result.items}
+          emptyTitle={t("articles.empty.title")}
+          headingLevel="h2"
+        />
+      </StaggerContainer>
 
       {result.totalPages !== undefined && result.totalPages > 1 && (
-        <Suspense fallback={null}>
-          <Pagination page={result.page} totalPages={result.totalPages} />
-        </Suspense>
+        <FadeInUp delay={0.25}>
+          <Suspense fallback={null}>
+            <Pagination page={result.page} totalPages={result.totalPages} />
+          </Suspense>
+        </FadeInUp>
       )}
     </div>
   );

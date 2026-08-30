@@ -36,12 +36,17 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(8),
 });
 
+/**
+ * Content: the plan (§24) originally documented "1–2000 chars", but the
+ * backend DTO imposes NO content cap — enforcing 2000 would reject articles
+ * the backend accepts. Aligned with the feature articleFormSchema: min(1),
+ * no max.
+ */
 const translationInput = z.object({
   locale: z.enum(["AR", "EN"]),
   title: z.string().min(1).max(200),
   excerpt: z.string().max(500).optional(),
-  /** documented constraint: 1–2000 chars */
-  content: z.string().min(1).max(2000),
+  content: z.string().min(1),
   readingTimeMinutes: z.number().int().positive().optional(),
 });
 
