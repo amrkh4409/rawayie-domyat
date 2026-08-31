@@ -19,6 +19,22 @@ export async function getTags(
 }
 
 /**
+ * Admin list: every tag with ALL translations (`?locale=all`), so the edit
+ * dialog can pre-fill both the AR and EN names. `search` is matched
+ * server-side across translations; returns `TagAdminView` (translations[])
+ * instead of the flat, locale-resolved `TagView` of `getTags`.
+ */
+export async function getAdminTags(
+  params: { search?: string; page?: number; limit?: number } = {},
+): Promise<NormalizedList<TagAdminView>> {
+  const page = await apiFetch<PaginatedStyleB<TagAdminView>>("/tags", {
+    query: { ...params, locale: "ALL" },
+  });
+
+  return normalizeList(page);
+}
+
+/**
  * Create-or-return-existing per backend contract; slug is derived server-side,
  * so the body carries translations only. Always answers 201 (§14).
  */

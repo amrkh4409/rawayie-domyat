@@ -2,12 +2,21 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { Plus, X, Hash, Check, Tag as TagIcon, Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Command,
   CommandEmpty,
@@ -23,28 +32,35 @@ import {
 import { createTag, getTags } from "@/lib/api/tags";
 import type { Locale } from "@/types/api/enums";
 import type { TagView } from "@/types/api/tag";
+import { cn } from "@/lib/utils";
 
 /** max 10 — backend ArrayMaxSize(10) on /articles tagIds, §6.7/§14. */
 const MAX_TAGS = 10;
 
 /**
- * Tag multi-select for the article editor. Search hits /tags (create-or-return
- * backend); when nothing matches, the inline "+ create" row (a first-class
- * editor flow, §20) creates the tag before attaching it. Exporting the whole
- * TagView up means the caller never re-fetches just to put a badge in a list.
+ * Tag multi-select for the article editor.
+ * When a tag doesn't exist, opens a bilingual creation dialog (Arabic & English)
+ * to ensure all created tags maintain bilingual completeness across the platform.
  */
 export function TagPicker({
   selectedTags,
   onChange,
+  className,
 }: {
   selectedTags: TagView[];
   onChange: (tags: TagView[]) => void;
+  className?: string;
 }) {
   const t = useTranslations("studio.editor");
   const locale = useLocale() as "ar" | "en";
   const apiLocale = locale.toUpperCase() as Locale;
+
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState("");
+
   const queryClient = useQueryClient();
 
   const { data } = useQuery({
@@ -55,10 +71,24 @@ export function TagPicker({
   });
 
   const createMutation = useMutation({
-    // Body-based contract: { translations[] } — POST /tags always answers 201
-    // with the existing tag when the name already exists (create-or-return).
-    mutationFn: (name: string) =>
-      createTag({ translations: [{ locale: apiLocale, name }] }),
+    mutationFn: ({ ar, en }: { ar: string; en: string }) => {
+      const translations: { locale: Locale; name: string }[] = [];
+      const trimmedAr = ar.trim();
+      const trimmedEn = en.trim();
+
+      if (trimmedAr) {
+        translations.push({ locale: "AR", name: trimmedAr });
+      }
+      if (trimmedEn) {
+        translations.push({ locale: "EN", name: trimmedEn });
+      }
+
+      if (translations.length === 0) {
+        throw new Error("Tag name is required");
+      }
+
+      return createTag({ translations });
+    },
     onSuccess: (created) => {
       const tag: TagView = {
         id: created.id,
@@ -72,7 +102,13 @@ export function TagPicker({
       };
       onChange([...selectedTags, tag]);
       setQuery("");
+      setNameAr("");
+      setNameEn("");
+      setDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["tags"] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : t("saveError"));
     },
   });
 
@@ -88,56 +124,203 @@ export function TagPicker({
     }
   }
 
+  function handleOpenCreateDialog(initialQuery: string) {
+    const isArabic = /[\u0600-\u06FF]/.test(initialQuery);
+    if (isArabic || locale === "ar") {
+      setNameAr(initialQuery);
+      setNameEn("");
+    } else {
+      setNameEn(initialQuery);
+      setNameAr("");
+    }
+    setOpen(false);
+    setDialogOpen(true);
+  }
+
+  const handleCreateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nameAr.trim() && !nameEn.trim()) return;
+    createMutation.mutate({ ar: nameAr, en: nameEn });
+  };
+
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        {selectedTags.map((tag) => (
-          <Badge key={tag.id} variant="secondary" className="gap-1">
-            {tag.name}
-            <button
-              type="button"
-              onClick={() => toggleTag(tag)}
-              aria-label={`Remove ${tag.name}`}
+    <div className={cn("w-full space-y-2.5", className)}>
+      {/* ── Selected Tag Chips ── */}
+      {selectedTags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {selectedTags.map((tag) => (
+            <span
+              key={tag.id}
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 ps-2.5 pe-1 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 shadow-2xs"
             >
-              <X className="size-3" />
-            </button>
-          </Badge>
-        ))}
-      </div>
+              <Hash size={11} className="text-primary/70 select-none" />
+              <span>{tag.name}</span>
+              <button
+                type="button"
+                onClick={() => toggleTag(tag)}
+                aria-label={`Remove ${tag.name}`}
+                className="flex size-4 items-center justify-center rounded-full text-primary/70 transition-all hover:bg-primary hover:text-primary-foreground cursor-pointer focus:outline-hidden"
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* ── Trigger & Popover ── */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" size="sm" disabled={atMax}>
-            <Plus className="size-4" /> {t("tags")}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={atMax}
+            className="h-10 w-full justify-between rounded-xl border-border/50 bg-card/40 px-3 py-2 text-xs font-medium text-foreground transition-all hover:bg-card/70 hover:text-foreground focus:ring-2 focus:ring-primary/20 cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              <Plus className="size-3.5 text-primary" />
+              <span>{t("tags")}</span>
+            </div>
+            <span className="rounded-full bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+              {selectedTags.length}/{MAX_TAGS}
+            </span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-64 p-0">
+
+        <PopoverContent
+          align="start"
+          className="w-72 p-2.5 rounded-2xl border-border/70 shadow-xl bg-popover"
+        >
           <Command>
             <CommandInput
               placeholder={t("tagsPlaceholder")}
               value={query}
               onValueChange={setQuery}
+              className="text-xs h-9"
             />
-            <CommandList>
-              <CommandEmpty>
+            <CommandList className="max-h-56 p-1.5 space-y-1.5 mt-1">
+              <CommandEmpty className="p-2 text-center text-xs text-muted-foreground">
                 {query ? (
                   <button
                     type="button"
-                    className="w-full px-3 py-2 text-start text-sm hover:bg-accent"
-                    onClick={() => createMutation.mutate(query)}
+                    className="flex w-full items-center justify-start gap-2 rounded-xl px-3 py-2.5 text-start text-xs font-semibold text-primary transition-colors hover:bg-primary/10 cursor-pointer"
+                    onClick={() => handleOpenCreateDialog(query)}
                   >
-                    + &quot;{query}&quot;
+                    <Plus size={13} className="text-primary" />
+                    <span>+ &quot;{query}&quot;</span>
                   </button>
                 ) : null}
               </CommandEmpty>
-              {data?.items.map((tag) => (
-                <CommandItem key={tag.id} onSelect={() => toggleTag(tag)}>
-                  {tag.name}
-                </CommandItem>
-              ))}
+
+              {data?.items.map((item) => {
+                const isSelected = selectedTags.some((sel) => sel.id === item.id);
+                return (
+                  <CommandItem
+                    key={item.id}
+                    onSelect={() => toggleTag(item)}
+                    className={cn(
+                      "flex items-center justify-between rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors my-1",
+                      isSelected
+                        ? "bg-primary/10 font-bold text-primary"
+                        : "hover:bg-accent text-foreground",
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <Hash size={12} className="text-muted-foreground" />
+                      <span>{item.name}</span>
+                    </div>
+                    {isSelected && (
+                      <Check size={13} className="text-primary font-bold" />
+                    )}
+                  </CommandItem>
+                );
+              })}
             </CommandList>
           </Command>
         </PopoverContent>
       </Popover>
+
+      {/* ── Bilingual Tag Creation Dialog ── */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl p-6">
+          <form onSubmit={handleCreateSubmit} className="space-y-4">
+            <DialogHeader>
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <TagIcon size={16} />
+                </div>
+                <DialogTitle className="text-base font-bold">
+                  {t("createTagDialogTitle")}
+                </DialogTitle>
+              </div>
+              <DialogDescription className="text-xs text-muted-foreground">
+                {t("createTagDialogDesc")}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 pt-2">
+              {/* Arabic Name Input */}
+              <div className="space-y-1.5">
+                <Label htmlFor="tag-name-ar" className="text-xs font-bold flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <span className="rounded-sm bg-primary/10 px-1 py-0.2 text-[10px] font-bold text-primary">AR</span>
+                    <span>{t("nameAr")}</span>
+                  </span>
+                  <span className="text-[11px] text-muted-foreground font-normal">العربية</span>
+                </Label>
+                <Input
+                  id="tag-name-ar"
+                  value={nameAr}
+                  onChange={(e) => setNameAr(e.target.value)}
+                  placeholder="مثال: بحيرات، أثاث، حلويات"
+                  dir="rtl"
+                  className="h-9 text-xs rounded-xl"
+                  autoFocus
+                />
+              </div>
+
+              {/* English Name Input */}
+              <div className="space-y-1.5">
+                <Label htmlFor="tag-name-en" className="text-xs font-bold flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <span className="rounded-sm bg-accent px-1 py-0.2 text-[10px] font-bold text-muted-foreground">EN</span>
+                    <span>{t("nameEn")}</span>
+                  </span>
+                  <span className="text-[11px] text-muted-foreground font-normal">English</span>
+                </Label>
+                <Input
+                  id="tag-name-en"
+                  value={nameEn}
+                  onChange={(e) => setNameEn(e.target.value)}
+                  placeholder="e.g. Lakes, Furniture, Sweets"
+                  dir="ltr"
+                  className="h-9 text-xs rounded-xl font-sans"
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="gap-2 sm:gap-0 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDialogOpen(false)}
+                className="h-8 rounded-xl text-xs"
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={(!nameAr.trim() && !nameEn.trim()) || createMutation.isPending}
+                className="h-8 rounded-xl text-xs font-bold"
+              >
+                {createMutation.isPending ? t("saving") : t("createTagAction")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

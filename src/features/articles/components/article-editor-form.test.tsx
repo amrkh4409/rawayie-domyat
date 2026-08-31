@@ -9,10 +9,13 @@ import type { TagView } from "@/types/api/tag";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => "ar",
 }));
 
+const mockSessionUser = vi.hoisted(() => ({ current: { id: "u1", role: "AUTHOR" as string } }));
+
 vi.mock("@/providers/session-provider", () => ({
-  useSession: () => ({ user: { id: "u1", role: "AUTHOR" }, isLoading: false }),
+  useSession: () => ({ user: mockSessionUser.current, isLoading: false }),
 }));
 
 const mockReplace = vi.hoisted(() => vi.fn());
@@ -84,7 +87,7 @@ const ARTICLE: ArticleAdminView = {
   isFeatured: false,
 };
 
-function renderForm(article = ARTICLE) {
+function renderForm(article = ARTICLE, showWorkflowActions = true) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -94,6 +97,7 @@ function renderForm(article = ARTICLE) {
         article={article}
         categories={CATEGORIES}
         initialTags={INITIAL_TAGS}
+        showWorkflowActions={showWorkflowActions}
       />
     </QueryClientProvider>,
   );
@@ -102,6 +106,7 @@ function renderForm(article = ARTICLE) {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
+  mockSessionUser.current = { id: "u1", role: "AUTHOR" };
   mockUpdateArticle.mockResolvedValue({ id: "a1", status: "DRAFT" });
   mockSubmitArticle.mockResolvedValue({ id: "a1", status: "PENDING_REVIEW" });
   Object.defineProperty(window, "confirm", {
@@ -119,12 +124,12 @@ describe("ArticleEditorForm", () => {
   it("renders the full write surface", () => {
     renderForm();
 
-    expect(screen.getByText("canSubmit")).toBeTruthy();
+    expect(screen.getAllByText("DRAFT").length).toBeGreaterThan(0);
     expect(screen.getByRole("tab", { name: "englishTab" })).toBeTruthy();
     expect(screen.getByTestId("cat-picker")).toBeTruthy();
     expect(screen.getByTestId("tag-picker")).toBeTruthy();
     expect(screen.getByTestId("cover-picker")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "save" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "save" }).length).toBeGreaterThan(0);
   });
 
   it("editing the AR title does not clear the EN content on save", async () => {
@@ -133,7 +138,7 @@ describe("ArticleEditorForm", () => {
     const arTitle = screen.getByLabelText("title");
     fireEvent.change(arTitle, { target: { value: "عنوان عربي معدل" } });
 
-    act(() => void screen.getByRole("button", { name: "save" }).click());
+    act(() => void screen.getAllByRole("button", { name: "save" })[0].click());
     await act(async () => {});
 
     expect(mockUpdateArticle).toHaveBeenCalledTimes(1);
@@ -165,7 +170,7 @@ describe("ArticleEditorForm", () => {
 
     expect(screen.getByText("missingTranslation")).toBeTruthy();
 
-    act(() => void screen.getByRole("button", { name: "save" }).click());
+    act(() => void screen.getAllByRole("button", { name: "save" })[0].click());
     await act(async () => {});
 
     // client must NOT over-block beyond the warning — the save still fires
@@ -174,20 +179,20 @@ describe("ArticleEditorForm", () => {
     expect(body.translations.find((t) => t.locale === "EN")?.title).toBe("");
   });
 
-  it("autosaves the latest payload ~25s after the last edit", async () => {
+  it("saves the article when clicking the Save button in the editor toolbar or pressing Ctrl+S", async () => {
     renderForm();
 
     const arTitle = screen.getByLabelText("title");
-    fireEvent.change(arTitle, { target: { value: "مسودة تلقائية" } });
+    fireEvent.change(arTitle, { target: { value: "تعديل يدوي" } });
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(25_000);
-    });
+    // Press Ctrl+S
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    await act(async () => {});
 
     expect(mockUpdateArticle).toHaveBeenCalledTimes(1);
     const body = mockUpdateArticle.mock.calls[0][1] as ArticleDraftBody;
     expect(body.translations.find((t) => t.locale === "AR")?.title).toBe(
-      "مسودة تلقائية",
+      "تعديل يدوي",
     );
     expect(body.translations.find((t) => t.locale === "EN")?.content).toBe(
       "English body",
@@ -210,6 +215,79 @@ describe("ArticleEditorForm", () => {
     });
 
     expect(screen.getByText("missingTranslation")).toBeTruthy();
+  });
+
+  it("shows 'saved' on mount and 'unsavedChanges' only after a real edit", () => {
+    renderForm();
+
+    // No edits yet -> must show the saved state, not "unsavedChanges".
+    expect(screen.getAllByText("saved").length).toBeGreaterThan(0);
+    expect(screen.queryByText("unsavedChanges")).toBeNull();
+
+    // Edit the AR title -> status flips to unsaved.
+    fireEvent.change(screen.getByLabelText("title"), {
+      target: { value: "تعديل غير محفوظ" },
+    });
+    expect(screen.getByText("unsavedChanges")).toBeTruthy();
+  });
+
+  it("submits a DRAFT for review and surfaces the backend error on failure", async () => {
+    renderForm();
+
+    const submitBtn = screen.getByRole("button", { name: "submit" });
+    expect(submitBtn).toBeTruthy();
+
+    fireEvent.click(submitBtn);
+    const confirmBtn = screen.getByRole("button", { name: "submitAction" });
+    fireEvent.click(confirmBtn);
+    await act(async () => {});
+
+    expect(mockSubmitArticle).toHaveBeenCalledWith("a1");
+    expect(toastSuccess).toHaveBeenCalledWith("submitted");
+  });
+
+  it("hides the Submit button from a non-owner (role-managed action)", () => {
+    // An EDITOR reviewing another author's article (e.g. /admin/articles/[id])
+    // must NOT see the author-only Submit-for-Review action.
+    mockSessionUser.current = { id: "u2", role: "EDITOR" };
+    renderForm(ARTICLE, false);
+
+    expect(screen.queryByRole("button", { name: "submit" })).toBeNull();
+  });
+
+  it("hides the Submit button from an owner when workflow actions are disabled", () => {
+    // Even an owning AUTHOR, on a surface that disables workflow actions,
+    // must not see the Submit button.
+    mockSessionUser.current = { id: "u1", role: "AUTHOR" };
+    renderForm(ARTICLE, false);
+
+    expect(screen.queryByRole("button", { name: "submit" })).toBeNull();
+  });
+
+  it("gates editor workflow buttons to the statuses the backend allows", () => {
+    // EDITOR on a DRAFT -> only the author's Submit path applies, no
+    // publish/reject/archive (DRAFT has no editor transition -> would 409).
+    mockSessionUser.current = { id: "u2", role: "EDITOR" };
+    renderForm(ARTICLE, true);
+    expect(screen.queryByRole("button", { name: "publish" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "rejectConfirm" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "archive" })).toBeNull();
+    cleanup();
+
+    // PENDING_REVIEW -> publish + reject available, archive not.
+    mockSessionUser.current = { id: "u2", role: "EDITOR" };
+    renderForm({ ...ARTICLE, status: "PENDING_REVIEW" }, true);
+    expect(screen.getByRole("button", { name: "publish" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "rejectConfirm" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "archive" })).toBeNull();
+    cleanup();
+
+    // PUBLISHED -> archive available, publish/reject not.
+    mockSessionUser.current = { id: "u2", role: "EDITOR" };
+    renderForm({ ...ARTICLE, status: "PUBLISHED" }, true);
+    expect(screen.getByRole("button", { name: "archive" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "publish" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "rejectConfirm" })).toBeNull();
   });
 });
 

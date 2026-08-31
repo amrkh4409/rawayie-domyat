@@ -65,7 +65,7 @@ describe("NewArticlePage", () => {
   it("renders the naming form with an enabled submit button", () => {
     renderPage();
     expect(document.getElementById("ar-title")).toBeTruthy();
-    const button = screen.getByRole("button", { name: "submit" });
+    const button = screen.getByTestId("header-save-button");
     expect((button as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -77,7 +77,7 @@ describe("NewArticlePage", () => {
       document.getElementById("ar-title") as HTMLInputElement,
       { target: { value: "منارة دمياط" } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "submit" }));
+    fireEvent.click(screen.getByTestId("header-save-button"));
 
     await vi.waitFor(() => {
       expect(mockCreateArticle).toHaveBeenCalledWith({
@@ -95,7 +95,7 @@ describe("NewArticlePage", () => {
       document.getElementById("ar-title") as HTMLInputElement,
       { target: { value: "   " } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "submit" }));
+    fireEvent.click(screen.getByTestId("header-save-button"));
     expect(mockCreateArticle).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
@@ -109,7 +109,7 @@ describe("NewArticlePage", () => {
       document.getElementById("ar-title") as HTMLInputElement,
       { target: { value: "عنوان جيد" } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "submit" }));
+    fireEvent.click(screen.getByTestId("header-save-button"));
 
     await vi.waitFor(() => {
       expect(toastError).toHaveBeenCalledWith(error.message);

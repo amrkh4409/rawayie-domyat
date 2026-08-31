@@ -18,5 +18,5 @@ export default async function StudioLayout({
 
   await requireMinRole("AUTHOR", "/studio/articles", locale);
 
-  return <div className="mx-auto max-w-5xl py-8">{children}</div>;
+  return <div className="min-h-screen w-full">{children}</div>;
 }

@@ -16,6 +16,12 @@ vi.mock("next-intl", () => ({
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
+const mockRefresh = vi.fn();
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ refresh: mockRefresh }),
+}));
+
 const mockSubmitArticle = vi.fn();
 
 vi.mock("@/lib/api/articles", () => ({

@@ -37,7 +37,7 @@ export default async function MyArticlesPage({
   );
 
   return (
-    <div className="space-y-8 px-4 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
       <FadeInUp className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/40 pb-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-extrabold tracking-tight bg-linear-to-tr from-primary to-primary/60 bg-clip-text text-transparent">

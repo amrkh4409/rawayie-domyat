@@ -96,20 +96,35 @@ describe("TagPicker", () => {
     mockCreateTag.mockResolvedValue({
       id: "c_new",
       slug: "new-tag",
-      translations: [{ locale: "AR", name: "zz" }],
+      translations: [
+        { locale: "AR", name: "zz" },
+        { locale: "EN", name: "zz-en" },
+      ],
       isComplete: false,
     });
 
     fireEvent.click(screen.getByText('+ "zz"'));
 
+    // Bilingual Dialog opens
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "createTagAction" })).toBeTruthy();
+    });
+
+    const enInput = screen.getByLabelText(/nameEn/);
+    fireEvent.change(enInput, { target: { value: "zz-en" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "createTagAction" }));
+
     await waitFor(() => {
       expect(mockCreateTag).toHaveBeenCalledWith({
-        translations: [{ locale: "AR", name: "zz" }],
+        translations: [
+          { locale: "AR", name: "zz" },
+          { locale: "EN", name: "zz-en" },
+        ],
       });
       expect(screen.getByText("zz")).toBeTruthy();
     });
 
-    expect((input as HTMLInputElement).value).toBe("");
     expect(invalidate).toHaveBeenCalled();
   });
 

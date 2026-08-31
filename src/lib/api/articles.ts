@@ -57,6 +57,35 @@ export async function getMyArticles(
     | NormalizedList<ArticleAdminView>;
 }
 
+/**
+ * Admin editorial list: EVERY author's articles across all statuses (EDITOR+),
+ * via the dedicated `GET /articles/admin` endpoint (closes the ?39.1 gap that
+ * forced the admin to fall back on `/articles/mine`). Pass `locale: "ALL"` for
+ * the full admin view (translations/tagIds/author) — used on the admin list.
+ * Server-side calls must forward the cookie header to authenticate.
+ */
+export async function getAdminArticles(
+  params: MyArticleListParams & { locale: "ALL" },
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleAdminView>>;
+export async function getAdminArticles(
+  params?: MyArticleListParams,
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleFlatView>>;
+export async function getAdminArticles(
+  params: MyArticleListParams = {},
+  serverHeaders?: Record<string, string>,
+): Promise<NormalizedList<ArticleFlatView> | NormalizedList<ArticleAdminView>> {
+  const page = await apiFetch<PaginatedStyleA<ArticleFlatView | ArticleAdminView>>(
+    "/articles/admin",
+    { query: params as Record<string, string | number | undefined>, headers: serverHeaders },
+  );
+
+  return normalizeList(page) as
+    | NormalizedList<ArticleFlatView>
+    | NormalizedList<ArticleAdminView>;
+}
+
 /** Increments view count on every call — cache aggressively (§39.7). */
 export function getArticleBySlug(slug: string, locale?: PublicArticleListParams["locale"]) {
   return apiFetch<ArticleDetailView>(`/articles/${slug}`, {

@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { submitArticle } from "@/lib/api/articles";
 import { isApiError } from "@/lib/api/errors";
+import { useRouter } from "@/i18n/navigation";
 import type { ArticleStatus } from "@/types/api/enums";
 
 /**
@@ -28,6 +29,7 @@ export function WorkflowStatusStepper({
   const tWorkflow = useTranslations("studio.workflow");
   const tError = useTranslations("common.errors");
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const submitMutation = useMutation({
     mutationFn: () => submitArticle(articleId),
@@ -36,6 +38,7 @@ export function WorkflowStatusStepper({
       queryClient.invalidateQueries({
         queryKey: ["articles", "mine", articleId],
       });
+      router.refresh();
     },
     onError: (error) => {
       // 409 ≠ broken UI — it's the documented invalid-transition surface (§2.2).
