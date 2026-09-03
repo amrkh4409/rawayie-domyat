@@ -15,6 +15,8 @@ import type { Locale } from "@/types/api/enums";
 import { Link } from "@/i18n/navigation";
 import { FadeInUp, StaggerContainer } from "@/components/shared/gsap-animations";
 import { AuthorCard, AdCard, SocialShareCard, LatestArticlesCard, ArticleInteractionCard } from "./components";
+import { CommentThread } from "@/features/comments/components/comment-thread";
+import { BookmarkButton } from "@/components/shared/bookmark-button";
 
 interface ArticleDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -195,9 +197,12 @@ export default async function ArticleDetailPage({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 opacity-90" title={t("viewsLabel")}>
-                    <Eye className="size-4 text-primary/60" />
-                    <span className="font-medium text-foreground">{article.viewCount}</span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 opacity-90" title={t("viewsLabel")}>
+                      <Eye className="size-4 text-primary/60" />
+                      <span className="font-medium text-foreground">{article.viewCount}</span>
+                    </div>
+                    <BookmarkButton articleId={article.id} />
                   </div>
                 </div>
               </FadeInUp>
@@ -228,9 +233,13 @@ export default async function ArticleDetailPage({
           {/* Comments section Scrolling target */}
           <div id="comments-section" className="scroll-mt-24" />
 
+          <FadeInUp delay={0.3}>
+            <CommentThread articleId={article.id} />
+          </FadeInUp>
+
           {/* Suggested articles list (Desktop bottom content or compact representation) */}
           {moreInCategory.length > 0 && (
-            <FadeInUp delay={0.3}>
+            <FadeInUp delay={0.35}>
               <section className="mt-16 border-t border-border pt-10 lg:hidden">
                 <div className="heading mb-8">
                   <h2 className="text-2xl font-bold font-heading">
@@ -260,7 +269,7 @@ export default async function ArticleDetailPage({
 
         {/* Aside Sidebar Area (Right side in LTR, Left side in RTL) */}
         <aside className="lg:col-span-4 flex flex-col gap-6 lg:gap-8">
-          <ArticleInteractionCard views={article.viewCount} />
+          <ArticleInteractionCard views={article.viewCount} articleId={article.id} />
 
           <AuthorCard 
             name={article.author.name}

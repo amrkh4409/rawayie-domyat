@@ -29,6 +29,12 @@ vi.mock("next/image", () => ({
   ),
 }));
 
+vi.mock("@/components/shared/bookmark-button", () => ({
+  BookmarkButton: () => (
+    <button type="button">bookmark</button>
+  ),
+}));
+
 import { ArticleGrid } from "./article-grid";
 import { ArticleListCompact } from "./article-list-compact";
 import type { ArticleFlatView } from "@/types/api/article";

@@ -628,6 +628,43 @@
       }
     }
   },
+  "comments": {
+    "title": "التعليقات",
+    "count": "{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}",
+    "placeholder": "اكتب تعليقك...",
+    "reply": "رد",
+    "replyPlaceholder": "اكتب ردك...",
+    "submit": "نشر التعليق",
+    "submitReply": "نشر الرد",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "save": "حفظ",
+    "delete": "حذف",
+    "deleteConfirm": "هل تريد حذف هذا التعليق؟",
+    "deleted": "[تم حذف هذا التعليق]",
+    "empty": "كن أول من يعلّق",
+    "pendingNotice": "تعليقك بانتظار المراجعة وسيظهر للجميع بعد الموافقة عليه",
+    "approvedNotice": "تم نشر تعليقك",
+    "rateLimited": "أنت تعلّق بسرعة كبيرة، حاول مرة أخرى بعد قليل",
+    "loginToComment": "سجّل الدخول للتعليق",
+    "editWindowExpired": "انتهت مهلة التعديل لهذا التعليق",
+    "subtitle": "شارك برأيك وأفكارك حول المقال",
+    "emptySubtitle": "كن أول من يشارك برأيه ويبدأ الحوار حول هذا الموضوع.",
+    "loginPromptSubtitle": "انضم إلى مجتمع روائع دمياط للتفاعل والمشاركة في النقاشات.",
+    "loginAction": "تسجيل الدخول",
+    "replyingTo": "الرد على",
+    "authorBadge": "الكاتب",
+    "showReplies": "عرض الردود ({count})",
+    "hideReplies": "إخفاء الردود ({count})"
+  },
+  "bookmarks": {
+    "title": "المحفوظات",
+    "add": "حفظ",
+    "remove": "إزالة من المحفوظات",
+    "added": "تمت الإضافة إلى المحفوظات",
+    "removed": "تمت الإزالة من المحفوظات"
+  },
+
   "admin": {
     "nav": {
       "label": "قائمة الإدارة",

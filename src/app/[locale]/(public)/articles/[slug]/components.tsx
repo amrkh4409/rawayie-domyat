@@ -5,6 +5,7 @@ import { MapPin, Feather, Share2, Link as LinkIcon, Clock, ChevronLeft, Eye, Hea
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { useBookmarkToggle } from "@/features/bookmarks/hooks/use-bookmark-toggle";
 
 // ─── 1. AUTHOR CARD ───────────────────────────────────────────────────────────
 interface AuthorCardProps {
@@ -226,17 +227,19 @@ export function LatestArticlesCard({ title, articles, viewAllHref, className }: 
 // ─── 5. INTERACTION CARD ─────────────────────────────────────────────────────
 interface ArticleInteractionCardProps {
   views: number;
+  articleId: string;
   className?: string;
 }
 
 export function ArticleInteractionCard({ 
-  views, 
+  views,
+  articleId,
   className
 }: ArticleInteractionCardProps) {
-  const [isSaved, setIsSaved] = useState(false);
   const [likes, setLikes] = useState(12); // local placeholder state for likes
   const [isLiked, setIsLiked] = useState(false);
   const t = useTranslations("articles.detail.sidebar.interaction");
+  const bookmark = useBookmarkToggle(articleId);
 
   const handleLike = () => {
     if (isLiked) {
@@ -299,12 +302,14 @@ export function ArticleInteractionCard({
           type="button"
           className={cn(
             "h-12 w-12 shrink-0 rounded-xl transition-all duration-300 flex items-center justify-center border cursor-pointer",
-            isSaved ? "border-primary bg-primary/5 text-primary" : "border-border/60 hover:border-primary hover:bg-primary/5 hover:text-primary text-muted-foreground"
+            bookmark.isBookmarked ? "border-primary bg-primary/5 text-primary" : "border-border/60 hover:border-primary hover:bg-primary/5 hover:text-primary text-muted-foreground"
           )}
-          onClick={() => setIsSaved(!isSaved)}
-          title={isSaved ? t("saved") : t("save")}
+          onClick={bookmark.toggle}
+          disabled={bookmark.isPending}
+          title={bookmark.isBookmarked ? t("saved") : t("save")}
+          aria-pressed={bookmark.isBookmarked}
         >
-          <Bookmark size={20} className={cn(isSaved && "fill-current")} />
+          <Bookmark size={20} className={cn(bookmark.isBookmarked && "fill-current")} />
         </button>
       </div>
     </div>

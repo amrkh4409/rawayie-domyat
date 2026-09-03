@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils/format-date";
 import type { ArticleFlatView } from "@/types/api/article";
 import { Calendar, Eye } from "lucide-react";
+import { BookmarkButton } from "./bookmark-button";
 
 /**
  * §30/§39.15 — the public ArticleFlatView carries no resolved cover URL, so
@@ -56,6 +57,7 @@ export function ArticleCard({
               </time>
             </div>
           )}
+          <BookmarkButton articleId={article.id} />
         </div>
 
         <Heading className="text-xl sm:text-2xl font-bold mb-3 group-hover:text-primary transition-colors leading-tight">

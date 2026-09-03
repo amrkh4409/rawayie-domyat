@@ -609,6 +609,43 @@
       }
     }
   },
+  "comments": {
+    "title": "Comments",
+    "count": "{count, plural, zero {No comments} one {1 comment} other {# comments}}",
+    "placeholder": "Write a comment...",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply...",
+    "submit": "Post comment",
+    "submitReply": "Post reply",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this comment?",
+    "deleted": "[This comment was deleted]",
+    "empty": "Be the first to comment",
+    "pendingNotice": "Your comment is awaiting review and will appear once approved",
+    "approvedNotice": "Your comment was posted",
+    "rateLimited": "You're commenting too fast, try again shortly",
+    "loginToComment": "Log in to comment",
+    "editWindowExpired": "The edit window for this comment has expired",
+    "subtitle": "Share your thoughts and join the conversation",
+    "emptySubtitle": "Be the first to share your thoughts on this story.",
+    "loginPromptSubtitle": "Join the Rawaya Domyat community to interact and join the discussion.",
+    "loginAction": "Log in",
+    "replyingTo": "Replying to",
+    "authorBadge": "Author",
+    "showReplies": "Show replies ({count})",
+    "hideReplies": "Hide replies ({count})"
+  },
+  "bookmarks": {
+    "title": "Bookmarks",
+    "add": "Save",
+    "remove": "Remove bookmark",
+    "added": "Added to bookmarks",
+    "removed": "Removed from bookmarks"
+  },
+
   "admin": {
     "nav": {
       "label": "Admin menu",

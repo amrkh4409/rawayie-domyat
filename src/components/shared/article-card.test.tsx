@@ -29,6 +29,14 @@ vi.mock("next/image", () => ({
   ),
 }));
 
+vi.mock("./bookmark-button", () => ({
+  BookmarkButton: ({ articleId }: { articleId: string }) => (
+    <button type="button" data-bookmark={articleId}>
+      bookmark
+    </button>
+  ),
+}));
+
 import { ArticleCard } from "./article-card";
 import type { ArticleFlatView } from "@/types/api/article";
 
@@ -78,5 +86,11 @@ describe("ArticleCard", () => {
     const img = container.querySelector("img");
     expect(img?.getAttribute("alt")).toBe("");
     expect(screen.queryByText("null")).toBeNull();
+  });
+
+  it("renders the bookmark button wired to the article id", () => {
+    const { container } = render(<ArticleCard article={base} />);
+    const bookmark = container.querySelector("[data-bookmark]");
+    expect(bookmark?.getAttribute("data-bookmark")).toBe("a1");
   });
 });
