@@ -1,11 +1,19 @@
 import type { ArticleStatus, Locale } from "./enums";
 
+/** Resolved cover media on article views (backend §11.6 — §39.15). */
+export interface ArticleCover {
+  id: string;
+  url: string;
+  alt: string | null;
+}
+
 export interface ArticleFlatView {
   id: string;
   slug: string;
   status: ArticleStatus;
   author: { id: string; name: string };
   categoryId: string | null;
+  cover: ArticleCover | null;
   title: string | null;
   excerpt: string | null;
   publishedAt: string | null;
@@ -34,6 +42,7 @@ export interface ArticleAdminView {
   authorId: string;
   categoryId: string | null;
   coverImageId: string | null;
+  cover: ArticleCover | null;
   translations: {
     locale: Locale;
     title: string;

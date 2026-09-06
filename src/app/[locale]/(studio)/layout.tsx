@@ -16,7 +16,7 @@ export default async function StudioLayout({
 }) {
   const { locale } = await params;
 
-  await requireMinRole("AUTHOR", "/studio/articles", locale);
+  await requireMinRole("AUTHOR", "/studio", locale);
 
   return <div className="min-h-screen w-full">{children}</div>;
 }

@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ALLOWED_MEDIA_TYPES,
   MAX_MEDIA_SIZE_BYTES,
+  getMedia,
   uploadMedia,
   validateMediaFile,
 } from "@/lib/api/media";
@@ -77,5 +78,42 @@ describe("uploadMedia pre-validation (§39.12)", () => {
       "image/webp",
     ]);
     expect(MAX_MEDIA_SIZE_BYTES).toBe(5 * 1024 * 1024);
+  });
+});
+
+describe("getMedia pagination coercion (§39.13)", () => {
+  beforeEach(() => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        data: { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+        timestamp: "now",
+      }),
+      clone: function () {
+        return this;
+      },
+    }) as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("never forwards invalid pagination params to the backend", async () => {
+    await getMedia({ page: -1, limit: NaN as unknown as number });
+
+    const [url] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toContain("page=1");
+    expect(url).toContain("limit=20");
+  });
+
+  it("coerces a non-integer / empty page to the default", async () => {
+    await getMedia({ page: -0.5, limit: 0 });
+
+    const [url] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toContain("page=1");
+    expect(url).toContain("limit=20");
   });
 });

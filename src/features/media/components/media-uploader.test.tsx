@@ -37,9 +37,10 @@ vi.mock("next/image", () => ({
 }));
 
 const { mockUploadMedia } = vi.hoisted(() => ({ mockUploadMedia: vi.fn() }));
+const { mockGetMediaById } = vi.hoisted(() => ({ mockGetMediaById: vi.fn() }));
 vi.mock("@/lib/api/media", async (importOriginal) => {
   const mod = await importOriginal<typeof import("@/lib/api/media")>();
-  return { ...mod, uploadMedia: mockUploadMedia };
+  return { ...mod, uploadMedia: mockUploadMedia, getMediaById: mockGetMediaById };
 });
 
 import { toast } from "sonner";
@@ -105,6 +106,19 @@ describe("MediaUploader", () => {
     expect(onUploaded).not.toHaveBeenCalled();
   });
 
+  it("shows real uploadFailed copy (not a stray key) when upload rejects", async () => {
+    mockUploadMedia.mockRejectedValue(new Error("network down"));
+    withQuery(<MediaUploader onUploaded={() => {}} />);
+
+    const input = document.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [VALID_PNG] } });
+
+    await waitFor(() => {
+      expect(toastError).toHaveBeenCalledWith("فشل رفع الملف. حاول مرة أخرى.");
+    });
+    expect(toastError).not.toHaveBeenCalledWith("uploadFailed");
+  });
+
   it("rejects an oversized PNG with a toast and never uploads", async () => {
     withQuery(<MediaUploader onUploaded={() => {}} />);
 
@@ -138,10 +152,38 @@ describe("CoverImagePicker", () => {
       );
     });
 
-    const preview = document.querySelector("img");
+const preview = document.querySelector("img");
     expect(preview).toBeTruthy();
     expect((preview as HTMLImageElement).src).toContain(
       "https://cdn.rawayie.test/covers/cover-1.webp",
     );
+  });
+
+  it("shows the existing cover preview when editing an article with one", async () => {
+    mockGetMediaById.mockResolvedValue({
+      id: "existing_cover",
+      url: "https://cdn.rawayie.test/covers/existing-cover.webp",
+      mimetype: "image/webp",
+      size: 4096,
+      width: 1600,
+      height: 900,
+      uploadedByName: "Samir",
+      createdAt: "",
+    });
+
+    const onChange = vi.fn();
+    withQuery(<CoverImagePicker coverImageId="existing_cover" onChange={onChange} />);
+
+    await waitFor(() => {
+      expect(mockGetMediaById).toHaveBeenCalledWith("existing_cover");
+      const preview = document.querySelector("img");
+      expect(preview).toBeTruthy();
+      expect((preview as HTMLImageElement).src).toContain(
+        "https://cdn.rawayie.test/covers/existing-cover.webp",
+      );
+    });
+
+    // Hydration does not re-report onChange (the form already owns the id)
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

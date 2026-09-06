@@ -7,9 +7,10 @@ import { Calendar, Eye } from "lucide-react";
 import { BookmarkButton } from "./bookmark-button";
 
 /**
- * §30/§39.15 — the public ArticleFlatView carries no resolved cover URL, so
- * every public card uses the site-default fallback image. Do NOT build an
- * N+1 GET /media/:id lookup here; that's a backend-shape problem (§39.15).
+ * §30 — ArticleFlatView now carries a server-resolved `cover: { id, url, alt }`
+ * (backend §11.6; §39.15 resolved). Render `cover.url` verbatim and fall back
+ * to the site-default image when it's null. Never N+1 `GET /media/:id` here —
+ * the URL is already resolved by the API.
  */
 export function ArticleCard({
   article,
@@ -24,11 +25,11 @@ export function ArticleCard({
 
   return (
     <div className="group bg-card border border-border/40 hover:border-primary/30 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg flex flex-col sm:flex-row gap-6 items-start relative overflow-hidden">
-      {/* Fallback Image Container */}
+      {/* Cover Image */}
       <div className="w-full sm:w-48 h-32 bg-accent/20 rounded-xl shrink-0 overflow-hidden relative border border-border/40">
         <Image
-          src="/images/article-fallback.webp"
-          alt={article.title ?? ""}
+          src={article.cover?.url ?? "/images/article-fallback.webp"}
+          alt={article.cover?.alt ?? article.title ?? ""}
           width={480}
           height={270}
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"

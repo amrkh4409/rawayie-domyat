@@ -46,6 +46,7 @@ function art(id: string, slug: string, title: string, viewCount = 0): ArticleFla
     status: "PUBLISHED",
     author: { id: "u1", name: "Nadia" },
     categoryId: null,
+    cover: null,
     title,
     excerpt: null,
     publishedAt: "2026-08-24T10:00:00Z",

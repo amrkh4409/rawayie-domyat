@@ -46,6 +46,7 @@ const base: ArticleFlatView = {
   status: "PUBLISHED",
   author: { id: "u1", name: "Nadia" },
   categoryId: null,
+  cover: null,
   title: "Domyat sails",
   excerpt: "A short excerpt.",
   publishedAt: "2026-08-24T10:00:00Z",
@@ -86,6 +87,26 @@ describe("ArticleCard", () => {
     const img = container.querySelector("img");
     expect(img?.getAttribute("alt")).toBe("");
     expect(screen.queryByText("null")).toBeNull();
+  });
+
+  it("renders the resolved cover URL and its alt when the article has one (§39.15)", () => {
+    const { container } = render(
+      <ArticleCard
+        article={{
+          ...base,
+          cover: {
+            id: "c1",
+            url: "https://cdn.example.com/covers/corniche.webp",
+            alt: "Damietta Corniche",
+          },
+        }}
+      />,
+    );
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src")).toBe(
+      "https://cdn.example.com/covers/corniche.webp",
+    );
+    expect(img?.getAttribute("alt")).toBe("Damietta Corniche");
   });
 
   it("renders the bookmark button wired to the article id", () => {

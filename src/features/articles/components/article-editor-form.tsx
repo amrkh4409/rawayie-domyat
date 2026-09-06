@@ -231,6 +231,7 @@ export function ArticleEditorForm({
     authorId: "",
     categoryId: null,
     coverImageId: null,
+    cover: null,
     translations: [
       {
         locale: "AR",

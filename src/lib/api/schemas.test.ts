@@ -135,8 +135,12 @@ describe("boundary schemas encode documented constraints", () => {
     });
     expect(parsed).toEqual({ page: 3, limit: 50 });
 
-    expect(mediaListParamsSchema.safeParse({ page: "garbage" }).success).toBe(false);
-    expect(mediaListParamsSchema.safeParse({ limit: 1000 }).success).toBe(false);
+    // §39.13 — invalid pagination is coerced to the safe default (never
+    // forwarded to the backend), not rejected, so list calls always resolve.
+    expect(mediaListParamsSchema.parse({ page: "garbage" })).toEqual({ page: 1, limit: 20 });
+    expect(mediaListParamsSchema.parse({ limit: 1000 })).toEqual({ page: 1, limit: 20 });
+    expect(mediaListParamsSchema.parse({ page: -1 })).toEqual({ page: 1, limit: 20 });
+    expect(mediaListParamsSchema.parse({ page: NaN })).toEqual({ page: 1, limit: 20 });
   });
 
   it("register rejects bad input with three DISTINCT field errors before any network call (M4 §26)", () => {

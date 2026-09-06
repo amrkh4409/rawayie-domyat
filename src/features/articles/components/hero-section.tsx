@@ -58,8 +58,8 @@ export function HeroSection({ article }: { article: ArticleFlatView }) {
       </div>
       <div className="aspect-video overflow-hidden rounded-lg bg-muted">
         <Image
-          src="/images/article-fallback.webp"
-          alt=""
+          src={article.cover?.url ?? "/images/article-fallback.webp"}
+          alt={article.cover?.alt ?? ""}
           width={960}
           height={540}
           className="size-full object-cover"

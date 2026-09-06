@@ -61,7 +61,7 @@ export async function generateMetadata({
       title: article.title ?? undefined,
       description: article.excerpt ?? undefined,
       publishedTime: article.publishedAt ?? undefined,
-      images: ["/images/article-fallback.webp"],
+      images: [article.cover?.url ?? "/images/article-fallback.webp"],
     },
   };
 }
@@ -212,8 +212,8 @@ export default async function ArticleDetailPage({
             <FadeInUp delay={0.2}>
               <div className="featured-image-container relative aspect-video w-full bg-accent/20 rounded-3xl mb-12 overflow-hidden border border-border/40 shadow-sm">
                 <Image
-                  src="/images/article-fallback.webp"
-                  alt={article.title ?? ""}
+                  src={article.cover?.url ?? "/images/article-fallback.webp"}
+                  alt={article.cover?.alt ?? article.title ?? ""}
                   fill
                   className="object-cover"
                   priority

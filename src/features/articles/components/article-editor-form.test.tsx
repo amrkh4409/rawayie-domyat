@@ -76,6 +76,7 @@ const ARTICLE: ArticleAdminView = {
   authorId: "u1",
   categoryId: null,
   coverImageId: null,
+  cover: null,
   translations: [
     { locale: "AR", title: "عنوان عربي", excerpt: "مقتطف", content: "محتوى عربي", readingTimeMinutes: null },
     { locale: "EN", title: "English Title", excerpt: "", content: "English body", readingTimeMinutes: null },
