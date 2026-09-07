@@ -18,10 +18,21 @@ export function useFocusOnRouteChange() {
       return;
     }
 
-    const heading = document.querySelector("h1");
-    if (heading) {
-      heading.setAttribute("tabindex", "-1");
-      heading.focus();
-    }
+    const timer = setTimeout(() => {
+      const heading = document.querySelector("h1");
+      if (heading) {
+        if (!heading.hasAttribute("tabindex")) {
+          heading.setAttribute("tabindex", "-1");
+          heading.addEventListener(
+            "blur",
+            () => heading.removeAttribute("tabindex"),
+            { once: true },
+          );
+        }
+        heading.focus({ preventScroll: true });
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [pathname]);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -8,7 +8,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 
 import { forgotPassword } from "@/lib/api/auth";
-import { forgotPasswordSchema, type ForgotPasswordInput } from "../schema";
+import { getForgotPasswordSchema, type ForgotPasswordInput } from "../schema";
 import { StaggerContainer } from "@/components/shared/gsap-animations";
 import {
   Form,
@@ -24,10 +24,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 function ForgotPasswordFormInner() {
   const t = useTranslations("auth.forgotPassword");
+  const vt = useTranslations("auth.validation");
   const [sent, setSent] = useState(false);
 
+  const schema = useMemo(() => getForgotPasswordSchema(vt), [vt]);
+
   const form = useForm<ForgotPasswordInput>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: "" },
   });
 

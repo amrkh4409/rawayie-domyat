@@ -227,6 +227,10 @@
     "allCategories": "All Categories",
     "browseOtherCategories": "Explore other categories",
     "viewAllArticles": "View all platform articles",
+    "listing": {
+      "totalCount": "{count} editorial categories",
+      "subtitle": "Browse all curated categories and discover stories, crafts, history, and life in Damietta."
+    },
     "empty": {
       "title": "No categories yet"
     }
@@ -678,6 +682,19 @@
     "logoutAll": {
       "label": "Log out of all devices",
       "confirm": "You'll be signed out on every other device. Continue?"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "validation": {
+      "nameRequired": "Name is required",
+      "nameMinLength": "Name must be at least 2 characters",
+      "nameMaxLength": "Name cannot exceed 100 characters",
+      "emailRequired": "Email is required",
+      "invalidEmail": "Please enter a valid email address",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "newPasswordRequired": "New password is required",
+      "newPasswordDifferent": "New password must differ from current password"
     }
   },
   "account": {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -8,11 +8,12 @@ import { useLocale } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
+import { Eye, EyeOff } from "lucide-react";
 
 import { login } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { useSession } from "@/providers/session-provider";
-import { loginSchema, type LoginInput } from "../schema";
+import { getLoginSchema, type LoginInput } from "../schema";
 import { StaggerContainer } from "@/components/shared/gsap-animations";
 import {
   Form,
@@ -28,15 +29,20 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 function LoginFormInner() {
   const t = useTranslations("auth.login");
+  const authT = useTranslations("auth");
+  const vt = useTranslations("auth.validation");
   const siteT = useTranslations("site");
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refetch } = useSession();
   const [formError, setFormError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const schema = useMemo(() => getLoginSchema(vt), [vt]);
 
   const form = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
   });
 
@@ -131,15 +137,33 @@ function LoginFormInner() {
                       {t("forgotPassword")}
                     </Link>
                   </div>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      autoComplete="current-password"
-                      placeholder="••••••••"
-                      className="h-12 rounded-full border-border/70 px-4 text-base"
-                      {...field}
-                    />
-                  </FormControl>
+                  <div className="relative flex items-center">
+                    <FormControl>
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        placeholder="••••••••"
+                        className="h-12 rounded-full border-border/70 pe-12 ps-4 text-base"
+                        {...field}
+                      />
+                    </FormControl>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword
+                          ? authT("hidePassword")
+                          : authT("showPassword")
+                      }
+                      className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1 cursor-pointer"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4.5" aria-hidden />
+                      ) : (
+                        <Eye className="size-4.5" aria-hidden />
+                      )}
+                    </button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

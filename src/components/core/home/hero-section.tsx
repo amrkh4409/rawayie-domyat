@@ -114,7 +114,11 @@ export function HeroSection() {
 
           {/* Headline & Subtitle */}
           <div className="flex flex-col gap-4 items-center max-w-3xl">
-            <h1 className="hero-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading text-foreground tracking-tight leading-[1.25] sm:leading-[1.3]">
+            <h1
+              tabIndex={-1}
+              suppressHydrationWarning
+              className="hero-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading text-foreground tracking-tight leading-[1.25] sm:leading-[1.3] focus:outline-hidden"
+            >
               {t("title")}
             </h1>
             <p className="hero-subtitle text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed sm:leading-relaxed max-w-2xl px-2">

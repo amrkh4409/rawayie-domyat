@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -11,7 +11,10 @@ import { Eye, EyeOff, Lock } from "lucide-react";
 import { resetPassword } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { StaggerContainer } from "@/components/shared/gsap-animations";
-import { resetPasswordFormSchema, type ResetPasswordInput } from "../schema";
+import {
+  getResetPasswordFormSchema,
+  type ResetPasswordInput,
+} from "../schema";
 import {
   Form,
   FormField,
@@ -28,12 +31,16 @@ import { Link } from "@/i18n/navigation";
 function ResetPasswordFormInner() {
   const siteT = useTranslations("site");
   const t = useTranslations("auth.resetPassword");
+  const authT = useTranslations("auth");
+  const vt = useTranslations("auth.validation");
   const token = useSearchParams().get("token");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [showPassword, setShowPassword] = useState(false);
 
+  const schema = useMemo(() => getResetPasswordFormSchema(vt), [vt]);
+
   const form = useForm<ResetPasswordInput>({
-    resolver: zodResolver(resetPasswordFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: { newPassword: "" },
   });
 
@@ -155,30 +162,33 @@ function ResetPasswordFormInner() {
                     <Lock className="size-3.5 text-muted-foreground" />
                     {t("newPassword")}
                   </FormLabel>
-                  <FormControl>
-                    <div className="relative flex items-center">
+                  <div className="relative flex items-center">
+                    <FormControl>
                       <Input
-                        dir="ltr"
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
                         placeholder="••••••••"
                         className="h-12 rounded-full pe-12 ps-5 border-border/70 focus-visible:ring-primary/20"
                         {...field}
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? "إخفاء كلمة المرور" : "عرض كلمة المرور"}
-                        className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1 cursor-pointer"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="size-4.5" aria-hidden />
-                        ) : (
-                          <Eye className="size-4.5" aria-hidden />
-                        )}
-                      </button>
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword
+                          ? authT("hidePassword")
+                          : authT("showPassword")
+                      }
+                      className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1 cursor-pointer"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4.5" aria-hidden />
+                      ) : (
+                        <Eye className="size-4.5" aria-hidden />
+                      )}
+                    </button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

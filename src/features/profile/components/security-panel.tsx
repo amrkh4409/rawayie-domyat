@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound, Loader2, LogOut, ShieldAlert, Lock, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { z } from "zod";
 
 import { changePassword, logout, logoutAll } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
-import { changePasswordSchema } from "@/lib/api/schemas";
+import { changePasswordSchema, getChangePasswordSchema } from "@/features/auth/schema";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "@/providers/session-provider";
 import { Button } from "@/components/ui/button";
@@ -50,14 +50,18 @@ export function SecurityPanel() {
   const t = useTranslations("account.security.password");
   const at = useTranslations("account.security.actions");
   const ct = useTranslations("common.actions");
+  const authT = useTranslations("auth");
+  const vt = useTranslations("auth.validation");
   const router = useRouter();
   const { refetch } = useSession();
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
 
+  const schema = useMemo(() => getChangePasswordSchema(vt), [vt]);
+
   const form = useForm<PasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { currentPassword: "", newPassword: "" },
   });
 
@@ -138,8 +142,8 @@ export function SecurityPanel() {
                         <Lock className="size-3.5 text-muted-foreground" />
                         {t("currentPassword")}
                       </FormLabel>
-                      <FormControl>
-                        <div className="relative flex items-center">
+                      <div className="relative flex items-center">
+                        <FormControl>
                           <Input
                             dir="ltr"
                             type={showCurrentPassword ? "text" : "password"}
@@ -147,20 +151,24 @@ export function SecurityPanel() {
                             className="rounded-full h-12 pe-12 ps-5 border-border/60 focus-visible:ring-primary/20"
                             {...field}
                           />
-                          <button
-                            type="button"
-                            onClick={() => setShowCurrentPassword((prev) => !prev)}
-                            aria-label={showCurrentPassword ? "إخفاء كلمة المرور" : "عرض كلمة المرور"}
-                            className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1"
-                          >
-                            {showCurrentPassword ? (
-                              <EyeOff className="size-4.5" aria-hidden />
-                            ) : (
-                              <Eye className="size-4.5" aria-hidden />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                        <button
+                          type="button"
+                          onClick={() => setShowCurrentPassword((prev) => !prev)}
+                          aria-label={
+                            showCurrentPassword
+                              ? authT("hidePassword")
+                              : authT("showPassword")
+                          }
+                          className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1"
+                        >
+                          {showCurrentPassword ? (
+                            <EyeOff className="size-4.5" aria-hidden />
+                          ) : (
+                            <Eye className="size-4.5" aria-hidden />
+                          )}
+                        </button>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -175,8 +183,8 @@ export function SecurityPanel() {
                         <KeyRound className="size-3.5 text-muted-foreground" />
                         {t("newPassword")}
                       </FormLabel>
-                      <FormControl>
-                        <div className="relative flex items-center">
+                      <div className="relative flex items-center">
+                        <FormControl>
                           <Input
                             dir="ltr"
                             type={showNewPassword ? "text" : "password"}
@@ -184,20 +192,24 @@ export function SecurityPanel() {
                             className="rounded-full h-12 pe-12 ps-5 border-border/60 focus-visible:ring-primary/20"
                             {...field}
                           />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewPassword((prev) => !prev)}
-                            aria-label={showNewPassword ? "إخفاء كلمة المرور" : "عرض كلمة المرور"}
-                            className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1"
-                          >
-                            {showNewPassword ? (
-                              <EyeOff className="size-4.5" aria-hidden />
-                            ) : (
-                              <Eye className="size-4.5" aria-hidden />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword((prev) => !prev)}
+                          aria-label={
+                            showNewPassword
+                              ? authT("hidePassword")
+                              : authT("showPassword")
+                          }
+                          className="absolute end-4 text-muted-foreground hover:text-foreground transition-colors p-1"
+                        >
+                          {showNewPassword ? (
+                            <EyeOff className="size-4.5" aria-hidden />
+                          ) : (
+                            <Eye className="size-4.5" aria-hidden />
+                          )}
+                        </button>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { JoinBenefitsSection } from "@/components/core/home/join-benefits-sectio
 import { AboutSection } from "@/components/core/home/about-section";
 import { StatsSection } from "@/components/core/home/stats-section";
 import { ExploreCTASection } from "@/components/core/home/explore-cta-section";
+import { LandingPageSkeleton } from "@/components/shared/skeletons";
 
 export default async function HomePage({
   params,
@@ -21,12 +23,14 @@ export default async function HomePage({
 
   return (
     <div className="w-full min-h-screen bg-background text-foreground selection:bg-primary/20">
-      <HeroSection />
-      <FeaturesSection />
-      <JoinBenefitsSection />
-      <AboutSection />
-      <StatsSection />
-      <ExploreCTASection />
+      <Suspense fallback={<LandingPageSkeleton />}>
+        <HeroSection />
+        <FeaturesSection />
+        <JoinBenefitsSection />
+        <AboutSection />
+        <StatsSection />
+        <ExploreCTASection />
+      </Suspense>
     </div>
   );
 }

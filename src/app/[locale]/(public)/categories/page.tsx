@@ -1,7 +1,7 @@
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FolderTree } from "lucide-react";
 
 import { getCategories } from "@/lib/api/categories";
 import { Link } from "@/i18n/navigation";
@@ -35,15 +35,28 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
   const exploreText = t("categories.explore");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 py-10">
-      {/* Clean Heading Header */}
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      {/* 1. Simple, Clean Editorial Hero Header */}
       <FadeInUp>
-        <div className="flex flex-col mb-12 sm:mb-16 items-center md:items-start text-center md:text-start border-b border-border pb-8">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-lamp pb-2.5 font-heading">
+        <div className="flex flex-col gap-3 border-b border-border/70 pb-8">
+          {/* Categories Count Pill */}
+          {categories.total !== undefined && (
+            <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-0.5 text-xs font-semibold text-muted-foreground">
+              <FolderTree className="size-3 text-primary/70" />
+              <span>
+                {t("categories.listing.totalCount", { count: categories.total })}
+              </span>
+            </div>
+          )}
+
+          {/* High-Contrast Crisp Title */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground tracking-tight">
             {t("categories.title")}
           </h1>
-          <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
-            {t("site.tagline")}
+
+          {/* Description */}
+          <p className="text-sm sm:text-base text-muted-foreground max-w-3xl leading-relaxed">
+            {t("categories.listing.subtitle")}
           </p>
         </div>
       </FadeInUp>

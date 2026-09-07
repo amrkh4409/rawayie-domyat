@@ -10,6 +10,8 @@ vi.mock("next-intl", () => ({
       password: "Password",
       submit: "Log in",
       invalidCredentials: "Invalid email or password",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
     };
     return map[key] ?? key;
   },
@@ -58,6 +60,7 @@ vi.mock("@/providers/session-provider", () => ({
 // LoginForm imports form components that use react-hook-form context;
 // render the exported LoginForm which wraps LoginFormInner in Suspense.
 import { LoginForm } from "@/features/auth/components/login-form";
+import { fireEvent } from "@testing-library/react";
 
 describe("LoginForm", () => {
   it("renders email/password fields and submit button with translated labels", () => {
@@ -72,5 +75,22 @@ describe("LoginForm", () => {
     render(<LoginForm />);
     const button = screen.getAllByRole("button", { name: "Log in" })[0];
     expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("toggles password visibility when the see password button is clicked", () => {
+    render(<LoginForm />);
+    const passwordInput = screen.getByLabelText("Password") as HTMLInputElement;
+    expect(passwordInput.type).toBe("password");
+
+    const toggleButton = screen.getByRole("button", { name: "Show password" });
+    expect(toggleButton).toBeTruthy();
+
+    fireEvent.click(toggleButton);
+    expect(passwordInput.type).toBe("text");
+    expect(screen.getByRole("button", { name: "Hide password" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(passwordInput.type).toBe("password");
+    expect(screen.getByRole("button", { name: "Show password" })).toBeTruthy();
   });
 });

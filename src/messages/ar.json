@@ -227,6 +227,10 @@
     "allCategories": "جميع الأقسام",
     "browseOtherCategories": "استكشف أقساماً أخرى",
     "viewAllArticles": "عرض جميع مقالات المنصة",
+    "listing": {
+      "totalCount": "{count} قسماً تحريرياً",
+      "subtitle": "تصفح جميع الأقسام التحريرية واكتشف القصص والحرف والتاريخ والحياة في دمياط."
+    },
     "empty": {
       "title": "لا توجد أقسام بعد"
     }
@@ -697,6 +701,19 @@
     "logoutAll": {
       "label": "تسجيل الخروج من جميع الأجهزة",
       "confirm": "سيتم تسجيل خروجك من جميع الأجهزة الأخرى. متابعة؟"
+    },
+    "showPassword": "عرض كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "validation": {
+      "nameRequired": "يرجى إدخال الاسم",
+      "nameMinLength": "يجب أن يتكون الاسم من حرفين على الأقل",
+      "nameMaxLength": "يجب ألا يتجاوز الاسم 100 حرف",
+      "emailRequired": "يرجى إدخال البريد الإلكتروني",
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صالح",
+      "passwordRequired": "يرجى إدخال كلمة المرور",
+      "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "newPasswordRequired": "يرجى إدخال كلمة المرور الجديدة",
+      "newPasswordDifferent": "يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية"
     }
   },
   "account": {
