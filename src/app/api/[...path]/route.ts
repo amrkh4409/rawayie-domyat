@@ -33,47 +33,60 @@ async function proxy(request: NextRequest, path: string[]) {
   };
 
   if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = request.body;
-    // @ts-expect-error -- duplex is needed for streaming body in Node.js fetch
-    init.duplex = "half";
-  }
-
-  const response = await fetch(url.toString(), init);
-
-  // Build response headers — forward non-set-cookie headers normally.
-  const responseHeaders = new Headers();
-  for (const [key, value] of response.headers.entries()) {
-    const lower = key.toLowerCase();
-    if (
-      lower !== "transfer-encoding" &&
-      lower !== "content-encoding" &&
-      lower !== "content-length" &&
-      lower !== "set-cookie" &&
-      value
-    ) {
-      responseHeaders.set(key, value);
+    const buffer = await request.arrayBuffer();
+    if (buffer.byteLength > 0) {
+      init.body = buffer;
     }
   }
 
-  // Set-Cookie must be forwarded individually (Headers.entries() merges them
-  // into one comma-joined string, which browsers cannot parse). Also strip
-  // Domain (cookies set on localhost, not the backend domain) and strip Secure
-  // (proxy runs on HTTP in dev — Secure cookies would be dropped by the
-  // browser). Rewrite SameSite=None → SameSite=Lax for the same reason.
-  const setCookies = response.headers.getSetCookie?.() ?? [];
-  for (const raw of setCookies) {
-    const cleaned = raw
-      .replace(/;\s*Domain=[^;]*/gi, "")
-      .replace(/;\s*Secure/gi, "")
-      .replace(/;\s*SameSite=None/gi, "; SameSite=Lax");
-    responseHeaders.append("set-cookie", cleaned);
-  }
+  try {
+    const response = await fetch(url.toString(), init);
 
-  return new NextResponse(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: responseHeaders,
-  });
+    // Build response headers — forward non-set-cookie headers normally.
+    const responseHeaders = new Headers();
+    for (const [key, value] of response.headers.entries()) {
+      const lower = key.toLowerCase();
+      if (
+        lower !== "transfer-encoding" &&
+        lower !== "content-encoding" &&
+        lower !== "content-length" &&
+        lower !== "set-cookie" &&
+        value
+      ) {
+        responseHeaders.set(key, value);
+      }
+    }
+
+    // Set-Cookie must be forwarded individually (Headers.entries() merges them
+    // into one comma-joined string, which browsers cannot parse). Also strip
+    // Domain (cookies set on localhost, not the backend domain) and strip Secure
+    // (proxy runs on HTTP in dev — Secure cookies would be dropped by the
+    // browser). Rewrite SameSite=None → SameSite=Lax for the same reason.
+    const setCookies = response.headers.getSetCookie?.() ?? [];
+    for (const raw of setCookies) {
+      const cleaned = raw
+        .replace(/;\s*Domain=[^;]*/gi, "")
+        .replace(/;\s*Secure/gi, "")
+        .replace(/;\s*SameSite=None/gi, "; SameSite=Lax");
+      responseHeaders.append("set-cookie", cleaned);
+    }
+
+    return new NextResponse(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseHeaders,
+    });
+  } catch (error) {
+    console.error(`[API Proxy Error] ${request.method} ${url.toString()}:`, error);
+    return NextResponse.json(
+      {
+        statusCode: 502,
+        message: "Failed to connect to backend service",
+        error: error instanceof Error ? error.message : "Bad Gateway",
+      },
+      { status: 502 },
+    );
+  }
 }
 
 export async function GET(
