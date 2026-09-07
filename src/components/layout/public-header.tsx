@@ -12,6 +12,7 @@ import { DesktopNavigation } from "./desktop-navigation";
 import { HeaderSearch } from "./header-search";
 import { MobileMenu } from "./mobile-menu";
 import { UserMenu } from "./user-menu";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 export function PublicHeader() {
   const siteT = useTranslations("site");
@@ -65,6 +66,7 @@ export function PublicHeader() {
             <HeaderSearch open={searchOpen} onOpenChange={setSearchOpen} />
             <ThemeToggle />
             <LocaleSwitcher />
+            <NotificationBell />
             <UserMenu />
 
             {/* Old project animated 3-bar hamburger button */}

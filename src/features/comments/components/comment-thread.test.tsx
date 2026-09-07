@@ -112,4 +112,32 @@ describe("CommentThread", () => {
     expect(renderCount).toHaveBeenLastCalledWith(4);
     expect(mockGetComments).toHaveBeenCalledWith("a1");
   });
+
+  it("scrolls to hash element and applies highlight when comments finish loading", async () => {
+    window.location.hash = "#comment-target";
+    const scrollIntoViewMock = vi.fn();
+    const targetDiv = document.createElement("div");
+    targetDiv.id = "comment-target";
+    targetDiv.scrollIntoView = scrollIntoViewMock;
+    document.body.appendChild(targetDiv);
+
+    mockGetComments.mockResolvedValue({
+      items: [{ id: "target", replies: [] }],
+      page: 1,
+      limit: 20,
+    });
+
+    renderWith();
+
+    await waitFor(() => {
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({
+        behavior: "smooth",
+        block: "center",
+      });
+      expect(targetDiv.classList.contains("ring-primary")).toBe(true);
+    });
+
+    document.body.removeChild(targetDiv);
+    window.location.hash = "";
+  });
 });

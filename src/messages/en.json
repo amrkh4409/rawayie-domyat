@@ -219,7 +219,8 @@
       "creatorTip2": "Use WebP formatted images under 5MB for lightning-fast loading times.",
       "creatorTip3": "Add up to 10 relevant tags per article to help readers discover your stories.",
       "noRecentArticles": "No articles yet — start writing your first story now.",
-      "noRecentMedia": "No media uploads yet."
+      "noRecentMedia": "No media uploads yet.",
+      "copiedLink": "Article link copied"
     },
     "myArticles": {
       "title": "My Articles",
@@ -679,9 +680,12 @@
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Activity on your articles and comments.",
-      "emptyTitle": "No notifications yet",
-      "emptyDescription": "Replies, moderation updates and published articles will show up here.",
+      "badge": "Activity & Interactions Hub",
+      "description": "Stay updated on your articles, comments, and editorial moderation across Rawaya Domyat.",
+      "emptyTitle": "No notifications right now",
+      "emptyDescription": "You're all caught up! New replies, moderation updates, and published articles will appear here.",
+      "emptyFilteredTitle": "No matching notifications",
+      "emptyFilteredDescription": "We couldn't find any notifications matching your current filter or search.",
       "loadError": "Couldn't load notifications",
       "loadErrorDescription": "Something went wrong connecting to the server. Please try again later.",
       "markAllRead": "Mark all as read",
@@ -691,11 +695,34 @@
       "markedRead": "Notification marked as read",
       "markReadFailed": "Couldn't update notification",
       "unread": "Unread",
+      "read": "Read",
+      "searchPlaceholder": "Search notifications and activities...",
+      "stats": {
+        "total": "Total Notifications",
+        "unread": "New Alerts",
+        "allRead": "All Caught Up"
+      },
+      "tabs": {
+        "all": "All",
+        "unread": "Unread",
+        "articles": "Articles",
+        "comments": "Comments",
+        "system": "System"
+      },
+      "actions": {
+        "viewArticle": "Go to article",
+        "viewComment": "View comment",
+        "viewDetails": "View details",
+        "rejectionReason": "Rejection reason:"
+      },
       "types": {
         "COMMENT_REPLY": "New reply to your comment",
+        "COMMENT_REPLY_WITH_AUTHOR": "{author} replied to your comment",
         "ARTICLE_PUBLISHED": "Your article was published",
-        "COMMENT_MODERATED": "A comment was moderated",
+        "COMMENT_MODERATED": "Your comment was approved",
         "ARTICLE_APPROVED": "Your article was approved",
+        "ARTICLE_REJECTED": "Your article was rejected",
+        "COMMENT_REJECTED": "Your comment was rejected",
         "SYSTEM": "System notification"
       }
     }

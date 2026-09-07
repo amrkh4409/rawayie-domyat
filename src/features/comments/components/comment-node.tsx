@@ -87,7 +87,13 @@ export function CommentNode({
   // tree — its children must still render underneath it, per §21.
   if (comment.deletedAt) {
     return (
-      <div className={cn("relative", depth > 0 && "mt-2.5")}>
+      <div
+        id={`comment-${comment.id}`}
+        className={cn(
+          "relative transition-all scroll-mt-24 target:ring-2 target:ring-primary/60 target:rounded-xl",
+          depth > 0 && "mt-2.5"
+        )}
+      >
         <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground italic">
           <div className="flex items-center gap-2">
             <Info className="size-3.5 text-muted-foreground/60 shrink-0" />
@@ -133,7 +139,13 @@ export function CommentNode({
   const deletable = canDeleteComment(comment, user?.id, user?.role);
 
   return (
-    <div className={cn("relative transition-all", depth > 0 && "mt-2.5")}>
+    <div
+      id={`comment-${comment.id}`}
+      className={cn(
+        "relative transition-all scroll-mt-24 target:ring-2 target:ring-primary/60 target:rounded-xl",
+        depth > 0 && "mt-2.5"
+      )}
+    >
       <div
         className={cn(
           "relative rounded-xl border transition-colors duration-200",

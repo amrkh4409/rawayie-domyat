@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { AdminSidebar } from "./admin-sidebar";
 import { useSession } from "@/providers/session-provider";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 export function AdminHeader() {
   const siteT = useTranslations("site");
@@ -81,6 +82,7 @@ export function AdminHeader() {
 
           <ThemeToggle />
           <LocaleSwitcher />
+          <NotificationBell />
           <UserMenu />
         </div>
       </header>

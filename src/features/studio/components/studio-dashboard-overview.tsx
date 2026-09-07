@@ -78,7 +78,7 @@ export function StudioDashboardOverview({
   const handleCopyLink = (url: string, id: string) => {
     navigator.clipboard.writeText(url);
     setCopiedId(id);
-    toast.success(t("copiedLink", { defaultValue: "تم نسخ الرابط بنجاح" }));
+    toast.success(t("copiedLink"));
     setTimeout(() => setCopiedId(null), 2000);
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, CheckCheck, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -13,12 +13,15 @@ import { Button } from "@/components/ui/button";
 export function MarkAllReadButton() {
   const t = useTranslations("account.notifications");
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: markAllRead,
     onSuccess: () => {
       toast.success(t("markedAll"));
-      // Re-run the server component so unread state + count refresh.
+      // Invalidate the shared notification queries so the bell's unread
+      // badge clears instantly, then re-run the server component.
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
       router.refresh();
     },
     onError: (err) => {
@@ -53,11 +56,13 @@ export function NotificationRowActions({
 }) {
   const t = useTranslations("account.notifications");
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: () => markRead(id),
     onSuccess: () => {
       toast.success(t("markedRead"));
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
       router.refresh();
     },
     onError: (err) => {

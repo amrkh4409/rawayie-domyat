@@ -612,7 +612,7 @@ Removes the bookmark (hard delete). Returns **`200`** (not 204) with an empty-da
 
 ### 10.9 Notifications — `/notifications`
 
-Notification types: `COMMENT_REPLY`, `ARTICLE_PUBLISHED`, `COMMENT_MODERATED`, `ARTICLE_APPROVED`, `SYSTEM` (last two currently never emitted — §12).
+Notification types: `COMMENT_REPLY`, `ARTICLE_PUBLISHED`, `COMMENT_MODERATED`, `ARTICLE_APPROVED`, `ARTICLE_REJECTED`, `COMMENT_REJECTED`, `SYSTEM` (`ARTICLE_APPROVED` and `SYSTEM` currently never emitted — §12).
 
 #### `GET /notifications` 🔒
 Own notifications, **unread first** then newest. Query: `page`, `limit`, `type` (enum), `isRead` (`true`/`false`).
@@ -725,7 +725,7 @@ Detail (`GET /users/:id`) additionally includes `bio`, `emailVerifiedAt`, `updat
 | `Role` | `USER`, `AUTHOR`, `EDITOR`, `ADMIN`, `SUPER_ADMIN` |
 | `ArticleStatus` | `DRAFT`, `PENDING_REVIEW`, `PUBLISHED`, `SCHEDULED`, `ARCHIVED`, `REJECTED` |
 | `CommentStatus` | `PENDING`, `APPROVED`, `REJECTED`, `SPAM` |
-| `NotificationType` | `COMMENT_REPLY`, `ARTICLE_PUBLISHED`, `COMMENT_MODERATED`, `ARTICLE_APPROVED`, `SYSTEM` |
+| `NotificationType` | `COMMENT_REPLY`, `ARTICLE_PUBLISHED`, `COMMENT_MODERATED`, `ARTICLE_APPROVED`, `ARTICLE_REJECTED`, `COMMENT_REJECTED`, `SYSTEM` |
 
 ### 11.4 CategoryView
 
@@ -861,7 +861,9 @@ Server-side events create notifications automatically. The frontend never posts 
 | Event | Trigger | Notification created |
 |---|---|---|
 | `article.published` | Editor publishes an article (from PENDING_REVIEW or SCHEDULED) | `ARTICLE_PUBLISHED` → the article's author. Payload: `{ articleId, slug }` |
-| `comment.approved` | Editor approves a comment, or an EDITOR+ posts a comment | `COMMENT_MODERATED` → the **article's** author (skipped if the commenter *is* the author). Payload: `{ commentId, articleId, action: "approved" }` |
+| `article.rejected` | Editor rejects an article (`PATCH /articles/:id/reject`) | `ARTICLE_REJECTED` → the article's author. Payload: `{ articleId, slug, reason? }` |
+| `comment.approved` | Editor approves a comment, or an EDITOR+ posts a comment | `COMMENT_MODERATED` → the **comment's** author (their comment was approved). Payload: `{ commentId, articleId, action: "approved" }` |
+| `comment.rejected` | Editor rejects a comment or marks it as spam (`PATCH /comments/:id/reject`) | `COMMENT_REJECTED` → the **comment's** author. Payload: `{ commentId, articleId, reason? }` |
 | `comment.reply` | A reply is approved, or an EDITOR+ posts a reply | `COMMENT_REPLY` → the **parent comment's** author (skipped on self-reply or missing parent author). Payload: `{ commentId, parentCommentId, articleId }` |
 
 Enum values `ARTICLE_APPROVED` and `SYSTEM` exist but are never emitted today. Notification delivery failures are logged and never break the triggering request.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { MessageSquareDashed, MessageSquare } from "lucide-react";
@@ -19,6 +20,71 @@ export function CommentThread({ articleId }: { articleId: string }) {
   });
 
   const totalCount = data ? countAll(data.items) : 0;
+
+  // Auto-scroll to target comment (e.g. #comment-xxx or #comments-section) once comments finish loading
+  useEffect(() => {
+    if (isLoading || !data) return;
+    if (typeof window === "undefined") return;
+
+    const hash = window.location.hash;
+    if (!hash) return;
+
+    const targetId = hash.replace(/^#/, "");
+    if (!targetId) return;
+
+    let attempts = 0;
+    const maxAttempts = 20;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let highlightTimerId: ReturnType<typeof setTimeout> | null = null;
+
+    const tryScroll = () => {
+      attempts++;
+      const el = document.getElementById(targetId);
+      if (el) {
+        // Scroll smoothly to target element and place it centered in view
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        // Highlight the comment card to catch the user's eye
+        el.classList.add(
+          "ring-2",
+          "ring-primary",
+          "ring-offset-4",
+          "ring-offset-background",
+          "rounded-xl",
+          "transition-all",
+          "duration-500",
+        );
+
+        highlightTimerId = setTimeout(() => {
+          el.classList.remove(
+            "ring-2",
+            "ring-primary",
+            "ring-offset-4",
+            "ring-offset-background",
+          );
+        }, 3500);
+      } else if (attempts < maxAttempts) {
+        timerId = setTimeout(tryScroll, 100);
+      }
+    };
+
+    // Small delay to ensure the DOM tree has mounted the nodes
+    const initialTimer = setTimeout(tryScroll, 50);
+
+    const handleHashChange = () => {
+      attempts = 0;
+      tryScroll();
+    };
+
+    window.addEventListener("hashchange", handleHashChange);
+
+    return () => {
+      clearTimeout(initialTimer);
+      if (timerId) clearTimeout(timerId);
+      if (highlightTimerId) clearTimeout(highlightTimerId);
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, [isLoading, data]);
 
   return (
     <section className="mt-14 pt-8 border-t border-border/60">
