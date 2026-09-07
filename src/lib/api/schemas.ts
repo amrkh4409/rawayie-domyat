@@ -121,3 +121,18 @@ export const mediaListParamsSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1),
   limit: z.coerce.number().int().min(1).max(100).catch(20),
 });
+
+/**
+ * §39.13 — /dashboard/audit-log parses page/limit the same lenient way and
+ * 400s on garbage, so coerce before the network (same guard as /media).
+ * Server caps limit at 50 (QueryAuditLogDto); entityType/actorId/from/to
+ * pass through as optional strings.
+ */
+export const auditLogParamsSchema = z.object({
+  page: z.coerce.number().int().min(1).catch(1),
+  limit: z.coerce.number().int().min(1).max(50).catch(20),
+  entityType: z.string().optional(),
+  actorId: z.string().optional(),
+  from: z.string().optional(),
+  to: z.string().optional(),
+});

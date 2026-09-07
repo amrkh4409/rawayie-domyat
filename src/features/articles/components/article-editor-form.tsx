@@ -784,7 +784,7 @@ export function ArticleEditorForm({
                     href="/admin/dashboard"
                     className="transition-colors hover:text-foreground"
                   >
-                    {t("studio") === "الاستوديو" ? "لوحة التحكم" : "Dashboard"}
+                    {t("dashboardLink")}
                   </Link>
                   <span className="text-muted-foreground/30">/</span>
                   <Link
@@ -983,7 +983,7 @@ export function ArticleEditorForm({
                   {isAdminReview && (
                     <div className="space-y-2 rounded-2xl border border-border/40 bg-card/60 p-3.5 text-xs shadow-2xs">
                       <span className="flex items-center justify-between text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                        <span>{t("author") || "المؤلف"}</span>
+                        <span>{t("author")}</span>
                         <span
                           className={cn(
                             "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase",
@@ -1011,8 +1011,10 @@ export function ArticleEditorForm({
                           <p className="truncate text-xs font-bold text-foreground">
                             {authorName ||
                               (currentArticle.authorId
-                                ? `مستخدم #${currentArticle.authorId.slice(0, 8)}`
-                                : "محرر المنصة")}
+                                ? t("userLabel", {
+                                    id: currentArticle.authorId.slice(0, 8),
+                                  })
+                                : t("platformEditor"))}
                           </p>
                           <p className="truncate font-mono text-[10px] text-muted-foreground">
                             {currentArticle.slug
@@ -1084,9 +1086,7 @@ export function ArticleEditorForm({
                         >
                           <BarChart2 size={14} />
                           <span>
-                            {t("studio") === "الاستوديو"
-                              ? "لوحة التحكم"
-                              : "Dashboard"}
+                            {t("dashboardLink")}
                           </span>
                         </Link>
                       </>
@@ -1167,7 +1167,7 @@ export function ArticleEditorForm({
             {isAdminReview && (
               <div className="space-y-2.5 rounded-2xl border border-border/40 bg-card/60 p-3.5 text-xs shadow-2xs">
                 <span className="flex items-center justify-between text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                  <span>{t("author") || "المؤلف"}</span>
+                  <span>{t("author")}</span>
                   <span
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide uppercase",
@@ -1193,8 +1193,10 @@ export function ArticleEditorForm({
                     <p className="truncate text-xs font-bold text-foreground">
                       {authorName ||
                         (currentArticle.authorId
-                          ? `مستخدم #${currentArticle.authorId.slice(0, 8)}`
-                          : "محرر المنصة")}
+                          ? t("userLabel", {
+                              id: currentArticle.authorId.slice(0, 8),
+                            })
+                          : t("platformEditor"))}
                     </p>
                     <p className="truncate font-mono text-[10px] text-muted-foreground">
                       {currentArticle.slug
@@ -1298,9 +1300,7 @@ export function ArticleEditorForm({
                   >
                     <BarChart2 size={14} />
                     <span>
-                      {t("studio") === "الاستوديو"
-                        ? "لوحة التحكم"
-                        : "Dashboard"}
+                      {t("dashboardLink")}
                     </span>
                   </Link>
                 </>

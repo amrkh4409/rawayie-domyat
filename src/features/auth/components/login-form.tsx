@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -28,6 +29,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 function LoginFormInner() {
   const t = useTranslations("auth.login");
   const siteT = useTranslations("site");
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refetch } = useSession();
@@ -42,7 +44,13 @@ function LoginFormInner() {
     mutationFn: login,
     onSuccess: () => {
       refetch();
-      const next = searchParams.get("next") ?? "/";
+      // next can carry a locale prefix (`/en/admin/...`) because the auth
+      // gates store the full locale-prefixed path in ?next. next-intl's
+      // router.push rebases onto the active locale, so strip an existing
+      // prefix to avoid doubling it (`/en/en/...`).
+      const rawNext = searchParams.get("next") ?? "/";
+      const next =
+        rawNext.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
       router.push(next);
     },
     onError: (err) => {

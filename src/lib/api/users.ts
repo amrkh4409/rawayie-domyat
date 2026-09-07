@@ -1,10 +1,10 @@
 import { apiFetch } from "@/lib/api/client";
 import { normalizeList } from "@/lib/api/normalize";
 import type { PaginatedStyleB } from "@/types/api/envelopes";
+import type { UserRole } from "@/types/api/enums";
 import {
   type AdminUserDetail,
   type AdminUserListItem,
-  type ChangeRoleBody,
   type SafeUser,
   type UpdateProfileBody,
   type UserListParams,
@@ -24,18 +24,25 @@ export function getUsers(params: UserListParams = {}) {
   }).then((page) => normalizeList<AdminUserListItem>(page));
 }
 
-export function getUser(id: string) {
-  return apiFetch<AdminUserDetail>(`/users/${id}`);
+/** ADMIN+ — single user detail for the admin/users/[id] view.
+ * Server-side calls must forward the cookie header to authenticate. */
+export function getUserById(id: string, serverHeaders?: Record<string, string>) {
+  return apiFetch<AdminUserDetail>(`/users/${id}`, { headers: serverHeaders });
 }
 
-export function changeRole(id: string, body: ChangeRoleBody) {
+/** ADMIN+ — PATCH /users/:id/role, body { role }. */
+export function assignUserRole(id: string, role: UserRole) {
   return apiFetch<AdminUserDetail>(`/users/${id}/role`, {
     method: "PATCH",
-    body,
+    body: { role },
   });
 }
 
-export function setBanned(id: string, isBanned: boolean) {
+/**
+ * ADMIN+ — PATCH /users/:id/ban, body { isBanned: boolean } (confirmed
+ * against BanUserDto): true bans, false lifts the ban.
+ */
+export function toggleUserBan(id: string, isBanned: boolean) {
   return apiFetch<AdminUserDetail>(`/users/${id}/ban`, {
     method: "PATCH",
     body: { isBanned },

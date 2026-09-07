@@ -71,24 +71,39 @@ function Button({
      */
     loading?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  if (asChild) {
+    return (
+      <Slot.Root
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        data-loading={loading || undefined}
+        aria-busy={loading || undefined}
+        aria-disabled={disabled || undefined}
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...(props as React.HTMLAttributes<HTMLElement>)}
+      >
+        {children}
+      </Slot.Root>
+    )
+  }
 
   return (
-    <Comp
+    <button
       data-slot="button"
       data-variant={variant}
       data-size={size}
       data-loading={loading || undefined}
-      disabled={disabled || (!asChild && loading)}
+      disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {loading && !asChild ? (
+      {loading ? (
         <Loader2 data-icon="inline-start" className="animate-spin" aria-hidden />
       ) : null}
       {children}
-    </Comp>
+    </button>
   )
 }
 

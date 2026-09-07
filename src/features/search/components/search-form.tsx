@@ -44,29 +44,44 @@ export function SearchForm() {
     updateQuery(null);
   }
 
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    updateQuery(inputValue.trim() || null);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      updateQuery(inputValue.trim() || null);
+    }
+  }
+
   return (
     <div className="relative w-full max-w-xl">
-      <div className="flex items-center gap-2 rounded-full border bg-card/90 backdrop-blur-xs px-4 py-2 shadow-xs transition-all duration-300 border-primary/30 ring-1 ring-primary/20">
-        <Search className="size-4 text-muted-foreground shrink-0" />
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => handleChange(e.target.value)}
-          placeholder={t("search.placeholder")}
-          className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none min-w-0 w-full"
-          dir="auto"
-        />
-        {inputValue && (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="text-muted-foreground hover:text-foreground transition-colors shrink-0 text-xs w-5 h-5 flex items-center justify-center rounded-full hover:bg-muted"
-            aria-label={t("common.actions.clearSearch")}
-          >
-            ✕
-          </button>
-        )}
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div className="flex items-center gap-2 rounded-2xl border bg-card/90 backdrop-blur-xs px-4 py-2.5 shadow-xs transition-all duration-300 border-border/70 hover:border-primary/40 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
+          <Search className="size-4 text-primary/70 shrink-0" />
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => handleChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t("search.placeholder")}
+            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none min-w-0 w-full"
+            dir="auto"
+          />
+          {inputValue && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="text-muted-foreground hover:text-foreground transition-colors shrink-0 text-xs w-5 h-5 flex items-center justify-center rounded-full hover:bg-muted cursor-pointer"
+              aria-label={t("common.actions.clearSearch")}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      </form>
       {isPending && (
         <span className="absolute -bottom-6 start-4 text-xs text-primary animate-pulse">
           {t("common.actions.loading")}

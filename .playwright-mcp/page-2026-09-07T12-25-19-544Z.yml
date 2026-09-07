@@ -1,0 +1,43 @@
+- generic [active] [ref=f11e1]:
+  - generic [ref=f11e336]:
+    - generic [ref=f11e337]:
+      - link "logo Rawayie Domyat" [ref=f11e341] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f11e342]
+        - generic [ref=f11e343]: Rawayie Domyat
+      - generic [ref=f11e345]:
+        - text: Independent Media Platform
+        - heading "Stories extending from where the River meets the Sea" [level=2] [ref=f11e346]
+        - paragraph [ref=f11e347]: An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast
+      - generic [ref=f11e348]:
+        - generic [ref=f11e349]: 🌊 Where Nile meets Sea
+        - text: •Damietta, Egypt
+    - generic [ref=f11e351]:
+      - link "logo Rawayie Domyat" [ref=f11e353] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f11e354]
+        - generic [ref=f11e355]: Rawayie Domyat
+      - generic [ref=f11e357]:
+        - generic [ref=f11e359]:
+          - heading "Log in" [level=1] [ref=f11e360]
+          - paragraph [ref=f11e361]: An independent editorial platform from the heart of Damietta
+        - generic [ref=f11e362]:
+          - generic [ref=f11e364]:
+            - generic [ref=f11e365]: Email
+            - textbox "Email" [ref=f11e366]:
+              - /placeholder: name@example.com
+          - generic [ref=f11e368]:
+            - generic [ref=f11e369]:
+              - generic [ref=f11e370]: Password
+              - link "Forgot password?" [ref=f11e371] [cursor=pointer]:
+                - /url: /en/forgot-password
+            - textbox "Password" [ref=f11e372]:
+              - /placeholder: ••••••••
+          - button "Log in" [ref=f11e374]
+        - generic [ref=f11e375]:
+          - generic [ref=f11e376]: Don't have an account?
+          - link "Sign up" [ref=f11e377] [cursor=pointer]:
+            - /url: /en/register
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f11e185] [cursor=pointer]
+  - alert [ref=f11e313]: Rawayie Domyat

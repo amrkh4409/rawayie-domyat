@@ -57,7 +57,7 @@ export function AdminHeader() {
             <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <span className="inline-flex items-center gap-1 text-primary">
                 <Sparkles className="size-3" />
-                <span>لوحة التحكم</span>
+                <span>{t("dashboard")}</span>
               </span>
               <span className="text-border">/</span>
             </div>
@@ -90,7 +90,7 @@ export function AdminHeader() {
       {/* Mobile Drawer Sheet */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="right" className="p-0 w-72 max-w-[85vw] border-s border-border">
-          <SheetTitle className="sr-only">قائمة لوحة التحكم</SheetTitle>
+          <SheetTitle className="sr-only">{t("mobileMenu")}</SheetTitle>
           <AdminSidebar
             role={user?.role ?? "EDITOR"}
             onNavigate={() => setMobileOpen(false)}

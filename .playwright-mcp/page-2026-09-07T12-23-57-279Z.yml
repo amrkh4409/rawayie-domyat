@@ -1,0 +1,97 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e2]:
+    - complementary [ref=f8e5]:
+      - generic [ref=f8e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f8e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f8e8]:
+            - generic [ref=f8e9]: Rawayie Domyat
+            - generic [ref=f8e10]: Admin Panel
+        - generic [ref=f8e11]: Admin
+      - navigation "Admin menu" [ref=f8e15]:
+        - generic [ref=f8e16]: Main Menu
+        - list [ref=f8e17]:
+          - listitem [ref=f8e18]:
+            - link "Dashboard" [ref=f8e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f8e26]:
+            - link "Articles" [ref=f8e27] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f8e32]:
+            - link "Comments" [ref=f8e33] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f8e38]:
+            - link "Categories" [ref=f8e39] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f8e46]:
+            - link "Tags" [ref=f8e47] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f8e53]:
+            - link "Media" [ref=f8e54] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f8e60]:
+            - link "Users" [ref=f8e61] [cursor=pointer]:
+              - /url: /en/admin/users
+      - link "Back to site Public website" [ref=f8e70] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f8e71]: Back to site
+        - generic [ref=f8e77]: Public website
+    - generic [ref=f8e78]:
+      - banner [ref=f8e79]:
+        - generic [ref=f8e81]:
+          - generic [ref=f8e82]:
+            - generic [ref=f8e83]: Dashboard
+            - generic [ref=f8e88]: /
+          - heading "Users" [level=2] [ref=f8e89]
+        - generic [ref=f8e90]:
+          - link "Back to site" [ref=f8e91] [cursor=pointer]:
+            - /url: /en
+          - button "التبديل إلى العربية" [ref=f8e102] [cursor=pointer]:
+            - generic [ref=f8e106]: عربي
+            - generic [ref=f8e107]: العربية
+          - button "Notifications" [ref=f8e108]
+          - button "Profile" [ref=f8e109] [cursor=pointer]:
+            - generic [ref=f8e110]: O
+      - main [ref=f8e112]:
+        - generic [ref=f8e114]:
+          - heading "Users" [level=1] [ref=f8e115]
+          - generic [ref=f8e116]:
+            - generic [ref=f8e117]:
+              - textbox "Search by name or email" [ref=f8e118]
+              - combobox [ref=f8e119]
+              - combobox [aria-hidden] [ref=f8e120]
+            - table [ref=f8e123]:
+              - rowgroup [ref=f8e124]:
+                - row [ref=f8e125]:
+                  - columnheader [ref=f8e126]
+                  - columnheader [ref=f8e128]
+                  - columnheader [ref=f8e130]
+                  - columnheader [ref=f8e132]
+              - rowgroup [ref=f8e134]:
+                - row [ref=f8e135]:
+                  - cell [ref=f8e136]
+                  - cell [ref=f8e138]
+                  - cell [ref=f8e140]
+                  - cell [ref=f8e142]
+                - row [ref=f8e144]:
+                  - cell [ref=f8e145]
+                  - cell [ref=f8e147]
+                  - cell [ref=f8e149]
+                  - cell [ref=f8e151]
+                - row [ref=f8e153]:
+                  - cell [ref=f8e154]
+                  - cell [ref=f8e156]
+                  - cell [ref=f8e158]
+                  - cell [ref=f8e160]
+                - row [ref=f8e162]:
+                  - cell [ref=f8e163]
+                  - cell [ref=f8e165]
+                  - cell [ref=f8e167]
+                  - cell [ref=f8e169]
+                - row [ref=f8e171]:
+                  - cell [ref=f8e172]
+                  - cell [ref=f8e174]
+                  - cell [ref=f8e176]
+                  - cell [ref=f8e178]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f8e185] [cursor=pointer]

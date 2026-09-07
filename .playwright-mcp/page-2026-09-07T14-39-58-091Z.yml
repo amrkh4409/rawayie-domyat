@@ -1,0 +1,194 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e2]:
+    - complementary [ref=f8e5]:
+      - generic [ref=f8e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f8e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f8e8]:
+            - generic [ref=f8e9]: Rawayie Domyat
+            - generic [ref=f8e10]: Admin Panel
+        - generic [ref=f8e11]: Super Admin
+      - navigation "Admin menu" [ref=f8e15]:
+        - generic [ref=f8e16]: Main Menu
+        - list [ref=f8e17]:
+          - listitem [ref=f8e18]:
+            - link "Dashboard" [ref=f8e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f8e27]:
+            - link "Articles" [ref=f8e28] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f8e33]:
+            - link "Comments" [ref=f8e34] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f8e39]:
+            - link "Categories" [ref=f8e40] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f8e47]:
+            - link "Tags" [ref=f8e48] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f8e54]:
+            - link "Media" [ref=f8e55] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f8e61]:
+            - link "Users" [ref=f8e62] [cursor=pointer]:
+              - /url: /en/admin/users
+          - listitem [ref=f8e69]:
+            - link "Audit Log" [ref=f8e70] [cursor=pointer]:
+              - /url: /en/admin/audit-log
+      - link "Back to site Public website" [ref=f8e76] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f8e77]: Back to site
+        - generic [ref=f8e83]: Public website
+    - generic [ref=f8e84]:
+      - banner [ref=f8e85]:
+        - generic [ref=f8e87]:
+          - generic [ref=f8e88]:
+            - generic [ref=f8e89]: Dashboard
+            - generic [ref=f8e94]: /
+          - heading "Dashboard" [level=2] [ref=f8e95]
+        - generic [ref=f8e96]:
+          - link "Back to site" [ref=f8e97] [cursor=pointer]:
+            - /url: /en
+          - button "Switch to light mode" [ref=f8e107]
+          - button "التبديل إلى العربية" [ref=f8e112] [cursor=pointer]:
+            - generic [ref=f8e116]: عربي
+            - generic [ref=f8e117]: العربية
+          - button "Notifications" [ref=f8e118]
+          - button "Profile" [ref=f8e119] [cursor=pointer]:
+            - generic [ref=f8e120]: M
+      - main [ref=f8e122]:
+        - generic [ref=f8e123]:
+          - heading "Editorial Dashboard" [level=1] [ref=f8e124]
+          - generic [ref=f8e126]:
+            - generic [ref=f8e127]:
+              - generic [ref=f8e128]:
+                - generic [ref=f8e129]: Command & Editorial Center
+                - generic [ref=f8e134]: مشرف عام
+                - generic [ref=f8e136]: System operational
+              - heading "مرحباً، Maha Nassar" [level=1] [ref=f8e139]
+              - paragraph [ref=f8e140]: Manage and publish content, moderate comments, and track the growth of Rawaya Domyat editorial platform.
+            - generic [ref=f8e141]:
+              - link "New Article" [ref=f8e142] [cursor=pointer]:
+                - /url: /en/studio/articles/new
+              - link "Review Articles" [ref=f8e144] [cursor=pointer]:
+                - /url: /en/admin/articles
+              - link "Moderate Comments" [ref=f8e146] [cursor=pointer]:
+                - /url: /en/admin/comments
+          - generic [ref=f8e149]:
+            - link "Articles by status 10 / 4 10 Published Articles · 4 Drafts Overview" [ref=f8e150] [cursor=pointer]:
+              - /url: /admin/articles
+              - generic [ref=f8e151]:
+                - generic [ref=f8e153]:
+                  - paragraph [ref=f8e154]: Articles by status
+                  - generic [ref=f8e155]: 10 / 4
+                - generic [ref=f8e161]:
+                  - generic [ref=f8e162]: 10 Published Articles · 4 Drafts
+                  - generic [ref=f8e163]: Overview
+            - link "Pending Review 0 All clear All clear" [ref=f8e164] [cursor=pointer]:
+              - /url: /admin/articles?status=PENDING_REVIEW
+              - generic [ref=f8e165]:
+                - generic [ref=f8e167]:
+                  - paragraph [ref=f8e168]: Pending Review
+                  - generic [ref=f8e169]: "0"
+                - generic [ref=f8e176]:
+                  - generic [ref=f8e177]: All clear
+                  - generic [ref=f8e178]: All clear
+            - link "Pending Comments 0 All clear All clear" [ref=f8e179] [cursor=pointer]:
+              - /url: /admin/comments
+              - generic [ref=f8e180]:
+                - generic [ref=f8e182]:
+                  - paragraph [ref=f8e183]: Pending Comments
+                  - generic [ref=f8e184]: "0"
+                - generic [ref=f8e189]:
+                  - generic [ref=f8e190]: All clear
+                  - generic [ref=f8e191]: All clear
+            - link "Total Users 12 أعضاء وكتّاب وقراء مسجلين المجتمع" [ref=f8e192] [cursor=pointer]:
+              - /url: /admin/users
+              - generic [ref=f8e193]:
+                - generic [ref=f8e195]:
+                  - paragraph [ref=f8e196]: Total Users
+                  - generic [ref=f8e197]: "12"
+                - generic [ref=f8e205]:
+                  - generic [ref=f8e206]: أعضاء وكتّاب وقراء مسجلين
+                  - generic [ref=f8e207]: المجتمع
+          - generic [ref=f8e208]:
+            - generic [ref=f8e209]:
+              - generic [ref=f8e210]:
+                - heading "Quick Management Tools" [level=2] [ref=f8e211]
+                - paragraph [ref=f8e216]: Instant access to core editorial and moderation workflows
+              - generic [ref=f8e217]: 4 مساحات إدارة
+            - generic [ref=f8e218]:
+              - link "التفاعل والتعليقات Moderate Comments مراقبة تعليقات القراء، الاعتماد، وحجب الرسائل المزعجة" [ref=f8e219] [cursor=pointer]:
+                - /url: /en/admin/comments
+                - generic [ref=f8e229]:
+                  - generic [ref=f8e230]: التفاعل والتعليقات
+                  - heading "Moderate Comments" [level=3] [ref=f8e232]
+                  - paragraph [ref=f8e233]: مراقبة تعليقات القراء، الاعتماد، وحجب الرسائل المزعجة
+              - link "الأصول الرقمية Media Library رفع وإدارة صور المقالات، الأبعاد، والنصوص البديلة" [ref=f8e234] [cursor=pointer]:
+                - /url: /en/admin/media
+                - generic [ref=f8e246]:
+                  - generic [ref=f8e247]: الأصول الرقمية
+                  - heading "Media Library" [level=3] [ref=f8e249]
+                  - paragraph [ref=f8e250]: رفع وإدارة صور المقالات، الأبعاد، والنصوص البديلة
+              - link "الهيكل والتصنيفات Categories تنظيم تبويبات المحتوى، الأيقونات، والأوصاف التحريرية" [ref=f8e251] [cursor=pointer]:
+                - /url: /en/admin/categories
+                - generic [ref=f8e264]:
+                  - generic [ref=f8e265]: الهيكل والتصنيفات
+                  - heading "Categories" [level=3] [ref=f8e267]
+                  - paragraph [ref=f8e268]: تنظيم تبويبات المحتوى، الأيقونات، والأوصاف التحريرية
+              - link "الأمان والرقابة System Audit Log سجل العمليات الحساسة، تغييرات الأدوار، وحركات الرقابة" [ref=f8e269] [cursor=pointer]:
+                - /url: /en/admin/audit-log
+                - generic [ref=f8e279]:
+                  - generic [ref=f8e280]: الأمان والرقابة
+                  - heading "System Audit Log" [level=3] [ref=f8e282]
+                  - paragraph [ref=f8e283]: سجل العمليات الحساسة، تغييرات الأدوار، وحركات الرقابة
+          - generic [ref=f8e284]:
+            - generic [ref=f8e290]:
+              - generic [ref=f8e291]:
+                - generic [ref=f8e299]:
+                  - heading "أحدث الأعضاء والمسجلين" [level=3] [ref=f8e300]
+                  - paragraph [ref=f8e301]: آخر 5 حسابات مسجلة في المنصة وأدوارهم
+                - link "عرض الكل" [ref=f8e302] [cursor=pointer]:
+                  - /url: /en/admin/users
+              - generic [ref=f8e343]:
+                - generic [ref=f8e344]: إدارة الصلاحيات وسقف التعيينات
+                - link "لوحة المستخدمين والأدوار ←" [ref=f8e345] [cursor=pointer]:
+                  - /url: /en/admin/users
+            - generic [ref=f8e347]:
+              - generic [ref=f8e348]:
+                - generic [ref=f8e355]:
+                  - heading "مكتبة الوسائط" [level=3] [ref=f8e356]
+                  - paragraph [ref=f8e357]: الأصول الرقمية والمعالجة
+                - link "المكتبة" [ref=f8e358] [cursor=pointer]:
+                  - /url: /en/admin/media
+              - generic [ref=f8e363]:
+                - generic [ref=f8e364]: أحدث الوسائط المرفوعة
+                - generic [ref=f8e371]:
+                  - generic [ref=f8e372]:
+                    - generic [ref=f8e373]: الصيغ المعتمدة
+                    - paragraph [ref=f8e378]: WebP, PNG, JPEG
+                  - generic [ref=f8e379]:
+                    - generic [ref=f8e380]: الحد الأقصى
+                    - paragraph [ref=f8e384]: 5 ميجابايت
+                - generic [ref=f8e385]:
+                  - generic [ref=f8e386]: معالجة تلقائية ذكية
+                  - paragraph [ref=f8e391]: ضغط وتحويل تلقائي إلى صيغة WebP فائقة الكفاءة مع تهيئة نصوص SEO البديلة.
+              - generic [ref=f8e392]:
+                - link "رفع وسائط بالاستوديو" [ref=f8e393] [cursor=pointer]:
+                  - /url: /en/studio/media
+                - link "إدارة كافة الوسائط والأصول ←" [ref=f8e398] [cursor=pointer]:
+                  - /url: /en/admin/media
+            - generic [ref=f8e401]:
+              - generic [ref=f8e402]:
+                - generic [ref=f8e408]:
+                  - heading "سجل أنشطة وعمليات النظام الحديثة" [level=3] [ref=f8e409]
+                  - paragraph [ref=f8e410]: آخر 8 عمليات رقابية وتغييرات أمنية موثقة في النظام
+                - link "عرض السجل بالكامل" [ref=f8e411] [cursor=pointer]:
+                  - /url: /en/admin/audit-log
+              - generic [ref=f8e452]:
+                - generic [ref=f8e453]: سجل غير قابل للتعديل يوثق الفاعل ومعرّف الـ IP
+                - link "سجل التدقيق الشامل ←" [ref=f8e454] [cursor=pointer]:
+                  - /url: /en/admin/audit-log
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f8e460] [cursor=pointer]
+  - alert [ref=f8e464]

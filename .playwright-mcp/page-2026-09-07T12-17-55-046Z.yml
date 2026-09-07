@@ -1,0 +1,108 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - complementary:
+          - generic:
+            - link:
+              - /url: /en/admin/dashboard
+              - generic:
+                - generic: Rawayie Domyat
+                - generic: Admin Panel
+            - generic: Admin
+          - navigation:
+            - generic: Main Menu
+            - list:
+              - listitem:
+                - link:
+                  - /url: /en/admin/dashboard
+                  - generic: Dashboard
+              - listitem:
+                - link:
+                  - /url: /en/admin/articles
+                  - generic: Articles
+              - listitem:
+                - link:
+                  - /url: /en/admin/comments
+                  - generic: Comments
+              - listitem:
+                - link:
+                  - /url: /en/admin/categories
+                  - generic: Categories
+              - listitem:
+                - link:
+                  - /url: /en/admin/tags
+                  - generic: Tags
+              - listitem:
+                - link:
+                  - /url: /en/admin/media
+                  - generic: Media
+              - listitem:
+                - link:
+                  - /url: /en/admin/users
+                  - generic: Users
+          - generic:
+            - link:
+              - /url: /en
+              - generic: Back to site
+              - generic: Public website
+    - generic:
+      - banner:
+        - generic:
+          - generic:
+            - generic:
+              - generic: Dashboard
+              - generic: /
+            - heading [level=2]: Users
+        - generic:
+          - link:
+            - /url: /en
+            - generic: Back to site
+          - button
+          - button:
+            - generic: عربي
+            - generic: العربية
+          - button:
+            - generic: "6"
+          - button:
+            - generic: O
+      - main:
+        - generic:
+          - generic:
+            - heading [level=1]: Users
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Search by name or email
+                - combobox [expanded]:
+                  - generic: ADMIN
+              - generic:
+                - table:
+                  - rowgroup:
+                    - row:
+                      - columnheader: Users
+                      - columnheader: Role
+                      - columnheader: Status
+                      - columnheader: Joined
+                  - rowgroup:
+                    - row:
+                      - cell:
+                        - link:
+                          - /url: /en/admin/users/cmsw1jd02000ne0i3kxdv6i1f
+                          - text: Omar Farouk
+                        - paragraph: omar.admin@rawayie.test
+                      - cell:
+                        - generic: ADMIN
+                      - cell:
+                        - generic: Active
+                      - cell: August 16, 2026
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f2e185] [cursor=pointer]
+  - alert
+  - listbox [ref=f2e363]:
+    - option "All roles" [ref=f2e364]
+    - option "USER" [ref=f2e366]
+    - option "AUTHOR" [ref=f2e368]
+    - option "EDITOR" [ref=f2e370]
+    - option "ADMIN" [active] [selected] [ref=f2e372]
+    - option "SUPER_ADMIN" [ref=f2e374]

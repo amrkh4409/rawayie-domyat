@@ -1,19 +1,12 @@
 import { redirect } from "@/i18n/navigation";
 import { getServerSession } from "./session";
+import { ROLE_RANK } from "@/lib/auth/role-permissions";
 import type { UserRole } from "@/types/api/enums";
 
 /**
  * Hierarchical role check — mirrors the backend's @MinRole guard (§2.1/§5).
  * The `locale` param should come from the calling layout's params.locale.
  */
-const ROLE_RANK: Record<UserRole, number> = {
-  USER: 0,
-  AUTHOR: 1,
-  EDITOR: 2,
-  ADMIN: 3,
-  SUPER_ADMIN: 4,
-};
-
 export async function requireMinRole(
   minRole: UserRole,
   currentPath: string,

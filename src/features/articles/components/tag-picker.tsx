@@ -266,13 +266,13 @@ export function TagPicker({
                     <span className="rounded-sm bg-primary/10 px-1 py-0.2 text-[10px] font-bold text-primary">AR</span>
                     <span>{t("nameAr")}</span>
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-normal">العربية</span>
+                  <span className="text-[11px] text-muted-foreground font-normal">{t("arabicTab")}</span>
                 </Label>
                 <Input
                   id="tag-name-ar"
                   value={nameAr}
                   onChange={(e) => setNameAr(e.target.value)}
-                  placeholder="مثال: بحيرات، أثاث، حلويات"
+                  placeholder={t("tagNameArPlaceholder")}
                   dir="rtl"
                   className="h-9 text-xs rounded-xl"
                   autoFocus
@@ -286,13 +286,13 @@ export function TagPicker({
                     <span className="rounded-sm bg-accent px-1 py-0.2 text-[10px] font-bold text-muted-foreground">EN</span>
                     <span>{t("nameEn")}</span>
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-normal">English</span>
+                  <span className="text-[11px] text-muted-foreground font-normal">{t("englishTab")}</span>
                 </Label>
                 <Input
                   id="tag-name-en"
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
-                  placeholder="e.g. Lakes, Furniture, Sweets"
+                  placeholder={t("tagNameEnPlaceholder")}
                   dir="ltr"
                   className="h-9 text-xs rounded-xl font-sans"
                 />

@@ -987,7 +987,7 @@ function ToolbarPlugin({
                     <span>{t("moreTools")}</span>
                   </div>
                   <span className="text-[10px] font-medium text-muted-foreground/80 bg-muted/40 px-2 py-0.5 rounded-full border border-border/30">
-                    {dir === "rtl" ? "أدوات إضافية" : "Additional"}
+                    {t("moreTools")}
                   </span>
                 </div>
 

@@ -1,0 +1,44 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e918]:
+    - generic [ref=f8e919]:
+      - link "logo Rawayie Domyat" [ref=f8e923] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f8e924]
+        - generic [ref=f8e925]: Rawayie Domyat
+      - generic [ref=f8e927]:
+        - text: Independent Media Platform
+        - heading "Stories extending from where the River meets the Sea" [level=2] [ref=f8e928]
+        - paragraph [ref=f8e929]: An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast
+      - generic [ref=f8e930]:
+        - generic [ref=f8e931]: 🌊 Where Nile meets Sea
+        - text: •Damietta, Egypt
+    - generic [ref=f8e933]:
+      - link "logo Rawayie Domyat" [ref=f8e935] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f8e936]
+        - generic [ref=f8e937]: Rawayie Domyat
+      - generic [ref=f8e939]:
+        - generic [ref=f8e941]:
+          - heading "Log in" [level=1] [ref=f8e942]
+          - paragraph [ref=f8e943]: An independent editorial platform from the heart of Damietta
+        - generic [ref=f8e944]:
+          - generic [ref=f8e946]:
+            - generic [ref=f8e947]: Email
+            - textbox "Email" [ref=f8e948]:
+              - /placeholder: name@example.com
+          - generic [ref=f8e950]:
+            - generic [ref=f8e951]:
+              - generic [ref=f8e952]: Password
+              - link "Forgot password?" [ref=f8e953] [cursor=pointer]:
+                - /url: /en/forgot-password
+            - textbox "Password" [ref=f8e954]:
+              - /placeholder: ••••••••
+          - button "Log in" [ref=f8e956]
+        - generic [ref=f8e957]:
+          - generic [ref=f8e958]: Don't have an account?
+          - link "Sign up" [ref=f8e959] [cursor=pointer]:
+            - /url: /en/register
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f8e460] [cursor=pointer]
+  - alert [ref=f8e464]: Rawayie Domyat
+  - generic [aria-hidden] [ref=f8e896]: "0"

@@ -1,4 +1,5 @@
 import type { UserRole } from "@/types/api/enums";
+import { ROLE_RANK } from "@/lib/auth/role-permissions";
 
 export interface AdminNavItem {
   key: string;
@@ -16,14 +17,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { key: "users", href: "/admin/users", minRole: "ADMIN" },
   { key: "auditLog", href: "/admin/audit-log", minRole: "SUPER_ADMIN" },
 ];
-
-const ROLE_RANK: Record<UserRole, number> = {
-  USER: 0,
-  AUTHOR: 1,
-  EDITOR: 2,
-  ADMIN: 3,
-  SUPER_ADMIN: 4,
-};
 
 export function visibleNavItems(role: UserRole): AdminNavItem[] {
   return ADMIN_NAV.filter((item) => ROLE_RANK[role] >= ROLE_RANK[item.minRole]);

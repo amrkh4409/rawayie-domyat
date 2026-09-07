@@ -1,0 +1,10 @@
+- generic [active] [ref=f10e1]:
+  - main [ref=f10e2]:
+    - heading "403" [level=1] [ref=f10e6]
+    - generic [ref=f10e7]:
+      - heading "Forbidden" [level=2] [ref=f10e8]
+      - paragraph [ref=f10e9]: You need at least AUTHOR access to view this page.
+    - link "Back to homepage" [ref=f10e11] [cursor=pointer]:
+      - /url: /en
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f10e17] [cursor=pointer]

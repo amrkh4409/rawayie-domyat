@@ -1,0 +1,77 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - complementary [ref=f3e5]:
+      - generic [ref=f3e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f3e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f3e8]:
+            - generic [ref=f3e9]: Rawayie Domyat
+            - generic [ref=f3e10]: Admin Panel
+        - generic [ref=f3e11]: Super Admin
+      - navigation "Admin menu" [ref=f3e15]:
+        - generic [ref=f3e16]: Main Menu
+        - list [ref=f3e17]:
+          - listitem [ref=f3e18]:
+            - link "Dashboard" [ref=f3e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f3e26]:
+            - link "Articles" [ref=f3e27] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f3e32]:
+            - link "Comments" [ref=f3e33] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f3e38]:
+            - link "Categories" [ref=f3e39] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f3e46]:
+            - link "Tags" [ref=f3e47] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f3e54]:
+            - link "Media" [ref=f3e55] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f3e61]:
+            - link "Users" [ref=f3e62] [cursor=pointer]:
+              - /url: /en/admin/users
+          - listitem [ref=f3e69]:
+            - link "Audit Log" [ref=f3e70] [cursor=pointer]:
+              - /url: /en/admin/audit-log
+      - link "Back to site Public website" [ref=f3e76] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f3e77]: Back to site
+        - generic [ref=f3e83]: Public website
+    - generic [ref=f3e84]:
+      - banner [ref=f3e85]:
+        - generic [ref=f3e87]:
+          - generic [ref=f3e88]:
+            - generic [ref=f3e89]: Dashboard
+            - generic [ref=f3e94]: /
+          - heading "Tags" [level=2] [ref=f3e95]
+        - generic [ref=f3e96]:
+          - link "Back to site" [ref=f3e97] [cursor=pointer]:
+            - /url: /en
+          - button "التبديل إلى العربية" [ref=f3e108] [cursor=pointer]:
+            - generic [ref=f3e112]: عربي
+            - generic [ref=f3e113]: العربية
+          - button "Notifications" [ref=f3e114]
+          - button "Profile" [ref=f3e115] [cursor=pointer]:
+            - generic [ref=f3e116]: M
+      - main [ref=f3e118]:
+        - generic [ref=f3e120]:
+          - generic [ref=f3e123]:
+            - generic [ref=f3e124]:
+              - generic [ref=f3e125]: Keywords & Tags
+              - heading "Manage Tags" [level=1] [ref=f3e130]
+              - paragraph [ref=f3e131]: Manage article keywords and tags to make editorial search, classification and content linking on Rawaya Domyat easier.
+            - button "New tag" [ref=f3e132]
+          - generic [ref=f3e136]:
+            - generic [ref=f3e143]:
+              - heading "Registered tags" [level=2] [ref=f3e144]
+              - paragraph [ref=f3e146]: Tags link and surface similar articles.
+            - generic [ref=f3e147]:
+              - textbox "Filter tags" [ref=f3e152]:
+                - /placeholder: Search by name or slug...
+              - generic [ref=f3e153]:
+                - button "Cards" [ref=f3e154]
+                - button "Table" [ref=f3e156]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f3e220] [cursor=pointer]

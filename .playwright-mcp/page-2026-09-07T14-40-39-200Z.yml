@@ -1,0 +1,42 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - generic [ref=f9e3]:
+      - link "logo Rawayie Domyat" [ref=f9e7] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f9e8]
+        - generic [ref=f9e9]: Rawayie Domyat
+      - generic [ref=f9e11]:
+        - text: Independent Media Platform
+        - heading "Stories extending from where the River meets the Sea" [level=2] [ref=f9e12]
+        - paragraph [ref=f9e13]: An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast
+      - generic [ref=f9e14]:
+        - generic [ref=f9e15]: 🌊 Where Nile meets Sea
+        - text: •Damietta, Egypt
+    - generic [ref=f9e17]:
+      - link "logo Rawayie Domyat" [ref=f9e19] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f9e20]
+        - generic [ref=f9e21]: Rawayie Domyat
+      - generic [ref=f9e23]:
+        - generic [ref=f9e25]:
+          - heading "Log in" [level=1] [ref=f9e26]
+          - paragraph [ref=f9e27]: An independent editorial platform from the heart of Damietta
+        - generic [ref=f9e28]:
+          - generic [ref=f9e30]:
+            - generic [ref=f9e31]: Email
+            - textbox "Email" [ref=f9e32]:
+              - /placeholder: name@example.com
+          - generic [ref=f9e34]:
+            - generic [ref=f9e35]:
+              - generic [ref=f9e36]: Password
+              - link "Forgot password?" [ref=f9e37] [cursor=pointer]:
+                - /url: /en/forgot-password
+            - textbox "Password" [ref=f9e38]:
+              - /placeholder: ••••••••
+          - button "Log in" [ref=f9e40]
+        - generic [ref=f9e41]:
+          - generic [ref=f9e42]: Don't have an account?
+          - link "Sign up" [ref=f9e43] [cursor=pointer]:
+            - /url: /en/register
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f9e49] [cursor=pointer]

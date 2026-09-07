@@ -1,0 +1,43 @@
+- generic [active] [ref=f11e1]:
+  - generic [ref=f11e378]:
+    - generic [ref=f11e379]:
+      - link "logo Rawayie Domyat" [ref=f11e383] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f11e384]
+        - generic [ref=f11e385]: Rawayie Domyat
+      - generic [ref=f11e387]:
+        - text: Independent Media Platform
+        - heading "Stories extending from where the River meets the Sea" [level=2] [ref=f11e388]
+        - paragraph [ref=f11e389]: An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast
+      - generic [ref=f11e390]:
+        - generic [ref=f11e391]: 🌊 Where Nile meets Sea
+        - text: •Damietta, Egypt
+    - generic [ref=f11e393]:
+      - link "logo Rawayie Domyat" [ref=f11e395] [cursor=pointer]:
+        - /url: /en
+        - img "logo" [ref=f11e396]
+        - generic [ref=f11e397]: Rawayie Domyat
+      - generic [ref=f11e399]:
+        - generic [ref=f11e401]:
+          - heading "Log in" [level=1] [ref=f11e402]
+          - paragraph [ref=f11e403]: An independent editorial platform from the heart of Damietta
+        - generic [ref=f11e404]:
+          - generic [ref=f11e406]:
+            - generic [ref=f11e407]: Email
+            - textbox "Email" [ref=f11e408]:
+              - /placeholder: name@example.com
+          - generic [ref=f11e410]:
+            - generic [ref=f11e411]:
+              - generic [ref=f11e412]: Password
+              - link "Forgot password?" [ref=f11e413] [cursor=pointer]:
+                - /url: /en/forgot-password
+            - textbox "Password" [ref=f11e414]:
+              - /placeholder: ••••••••
+          - button "Log in" [ref=f11e416]
+        - generic [ref=f11e417]:
+          - generic [ref=f11e418]: Don't have an account?
+          - link "Sign up" [ref=f11e419] [cursor=pointer]:
+            - /url: /en/register
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f11e185] [cursor=pointer]
+  - alert [ref=f11e313]: Log in

@@ -1,0 +1,133 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e41]:
+    - link "Skip to content" [ref=e42] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=e43]:
+      - generic [ref=e44]:
+        - link "Rawayie Domyat" [ref=e45] [cursor=pointer]:
+          - /url: /en
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - button "Open search" [ref=e49]
+            - search "Search":
+              - textbox "Search articles…"
+          - button "Switch to dark mode" [ref=e53]
+          - button "التبديل إلى العربية" [ref=e56] [cursor=pointer]:
+            - generic [ref=e60]: عربي
+            - generic [ref=e61]: العربية
+          - button "Notifications" [ref=e62]
+          - button "Profile" [ref=e63] [cursor=pointer]:
+            - generic [ref=e64]: O
+          - button "Menu" [ref=e66] [cursor=pointer]
+      - generic:
+        - generic:
+          - link "Home":
+            - /url: /en
+          - generic:
+            - button "Articles"
+            - generic:
+              - generic:
+                - link "View all (Articles)":
+                  - /url: /en/articles
+                  - generic: View all
+                  - generic: (Articles)
+                - link "Categories":
+                  - /url: /en/categories
+          - generic:
+            - link "My Articles":
+              - /url: /en/studio/articles
+    - main [ref=e70]:
+      - generic [ref=e71]:
+        - generic [ref=e77]:
+          - img "Rawayie Domyat" [ref=e79]
+          - generic [ref=e80]:
+            - heading "Welcome to Rawaya Domyat" [level=1] [ref=e81]
+            - paragraph [ref=e82]: Our website takes you on a journey through the corridors of history and culture in Damietta Governorate. Do you wish to explore?
+            - button "Explore Now" [ref=e83] [cursor=pointer]
+        - generic [ref=e87]:
+          - heading "What You'll Find Here؟" [level=2] [ref=e88]
+          - list [ref=e89]:
+            - listitem [ref=e90] [cursor=pointer]:
+              - generic [ref=e91]: "1"
+              - generic [ref=e92]:
+                - heading "Famous Personalities" [level=3] [ref=e93]
+                - paragraph [ref=e94]: Highlighting prominent figures in various fields from Damietta, such as literature, art, and sports.
+            - listitem [ref=e95] [cursor=pointer]:
+              - generic [ref=e96]: "2"
+              - generic [ref=e97]:
+                - heading "Tourist Attractions" [level=3] [ref=e98]
+                - paragraph [ref=e99]: "Discover tourist spots: embark on a virtual tour to explore the attraction sites in Damietta."
+            - listitem [ref=e100] [cursor=pointer]:
+              - generic [ref=e101]: "3"
+              - generic [ref=e102]:
+                - heading "Traditional Handcrafts" [level=3] [ref=e103]
+                - paragraph [ref=e104]: Learn the secrets of furniture making and sweets that have made Damietta a global leader.
+            - listitem [ref=e105] [cursor=pointer]:
+              - generic [ref=e106]: "4"
+              - generic [ref=e107]:
+                - heading "Cities of Damietta" [level=3] [ref=e108]
+                - paragraph [ref=e109]: Learn about the main cities in Damietta and explore what makes each of them unique.
+            - listitem [ref=e110] [cursor=pointer]:
+              - generic [ref=e111]: "5"
+              - generic [ref=e112]:
+                - heading "Industries in Damietta" [level=3] [ref=e113]
+                - paragraph [ref=e114]: Providing information on the major industries in Damietta, particularly the furniture industry.
+        - generic [ref=e116]:
+          - generic [ref=e117]:
+            - heading "You Can Join Us." [level=2] [ref=e118]
+            - paragraph [ref=e119]: How can users benefit when they log in?
+          - generic [ref=e120]:
+            - generic [ref=e122]:
+              - heading "Access to Personalized Content" [level=3] [ref=e123]
+              - paragraph [ref=e124]: After logging in, users can access exclusive and personalized content for members, such as additional articles or detailed information.
+            - generic [ref=e126]:
+              - heading "Newsletter Subscription" [level=3] [ref=e127]
+              - paragraph [ref=e128]: Users can subscribe to the newsletter to receive periodic updates on new content and upcoming events.
+            - generic [ref=e130]:
+              - heading "Interact with the Community" [level=3] [ref=e131]
+              - paragraph [ref=e132]: Users can interact with the community through comments, forums, and dedicated groups.
+            - generic [ref=e134]:
+              - heading "Additional Tools & Features" [level=3] [ref=e135]
+              - paragraph [ref=e136]: Extra tools available for registered users, such as bookmarking articles or writing posts.
+            - generic [ref=e138]:
+              - heading "And many more exclusive features! Join us now" [level=3] [ref=e139]
+              - button "Join Now" [ref=e140] [cursor=pointer]
+        - generic [ref=e144]:
+          - generic [ref=e145]:
+            - heading "What is the goal of Rawaya Domyat?" [level=2] [ref=e146]
+            - paragraph [ref=e147]: A dazzling journey into the depths of history and culture.
+          - generic [ref=e148]:
+            - paragraph [ref=e149]: Through this website, we aim to shed light on the iconic places and brilliant figures who enriched the fabric of this charming city. We strive to be a bridge connecting the past to the present, and to showcase to the world the beauty and wonders of Damietta in a style worthy of its historical and cultural standing.
+            - paragraph [ref=e150]: "Explore famous figures: Discover the stories of great achievers and creators who rose from Damietta. Explore tourist spots: Embark on an exploratory journey to tourist attractions in Damietta. Enjoy craft stories: Discover traditional crafts and handiwork reflecting the identity of Damietta."
+            - paragraph [ref=e151]: Embark on this delightful journey and enjoy the beauty of Damietta!
+          - button "Explore More" [ref=e152] [cursor=pointer]
+        - generic [ref=e154]:
+          - generic [ref=e156]:
+            - heading "Number of Joined Members" [level=3] [ref=e157]
+            - paragraph [ref=e158]: 0K
+          - generic [ref=e160]:
+            - heading "You Can Be Part of the Family" [level=3] [ref=e161]
+            - button "Join Now" [ref=e162] [cursor=pointer]
+        - generic [ref=e165]:
+          - generic [ref=e166]:
+            - heading "What Are You Waiting For?" [level=2] [ref=e167]
+            - paragraph [ref=e168]: Go ahead and discover everything about Damietta.
+          - button "Explore Now" [ref=e169] [cursor=pointer]
+    - contentinfo [ref=e170]:
+      - generic [ref=e171]:
+        - generic [ref=e172]:
+          - paragraph [ref=e173]: Rawayie Domyat
+          - paragraph [ref=e174]: An independent editorial platform from the heart of Damietta
+        - navigation "Rawayie Domyat" [ref=e175]:
+          - link "Home" [ref=e176] [cursor=pointer]:
+            - /url: /en
+          - link "Articles" [ref=e177] [cursor=pointer]:
+            - /url: /en/articles
+          - link "Categories" [ref=e178] [cursor=pointer]:
+            - /url: /en/categories
+          - link "Search" [ref=e179] [cursor=pointer]:
+            - /url: /en/search
+      - paragraph [ref=e181]: © 2026 Rawayie Domyat
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=e36] [cursor=pointer]
+  - alert [ref=e40]

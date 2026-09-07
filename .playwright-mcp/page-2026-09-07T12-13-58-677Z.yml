@@ -1,0 +1,29 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - link "logo Rawayie Domyat" [ref=e6] [cursor=pointer]:
+      - /url: /en
+      - img "logo" [ref=e7]
+      - generic [ref=e8]: Rawayie Domyat
+    - generic [ref=e10]:
+      - generic [ref=e12]:
+        - heading "Log in" [level=1] [ref=e13]
+        - paragraph [ref=e14]: An independent editorial platform from the heart of Damietta
+      - generic [ref=e15]:
+        - generic [ref=e17]:
+          - generic [ref=e18]: Email
+          - textbox "Email" [ref=e19]:
+            - /placeholder: name@example.com
+        - generic [ref=e21]:
+          - generic [ref=e22]:
+            - generic [ref=e23]: Password
+            - link "Forgot password?" [ref=e24] [cursor=pointer]:
+              - /url: /en/forgot-password
+          - textbox "Password" [ref=e25]:
+            - /placeholder: ••••••••
+        - button "Log in" [ref=e27]
+      - generic [ref=e28]:
+        - generic [ref=e29]: Don't have an account?
+        - link "Sign up" [ref=e30] [cursor=pointer]:
+          - /url: /en/register
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=e36] [cursor=pointer]

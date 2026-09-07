@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 
 import { ArticleEditorForm } from "@/features/articles/components/article-editor-form";
 import { getMyArticles } from "@/lib/api/articles";
@@ -29,10 +30,24 @@ export default async function ArticleEditPage({
   const { locale, id } = await params;
   const cookieStore = await cookies();
 
-  const list = await getMyArticles(
-    { limit: MY_ARTICLES_FIND_PAGE, locale: "ALL" },
-    { cookie: cookieStore.toString() },
-  );
+  let list;
+  try {
+    list = await getMyArticles(
+      { limit: MY_ARTICLES_FIND_PAGE, locale: "ALL" },
+      { cookie: cookieStore.toString() },
+    );
+  } catch (err) {
+    const isAuthError =
+      (err && typeof err === "object" && "statusCode" in err && (err as { statusCode: number }).statusCode === 401) ||
+      (err && typeof err === "object" && "name" in err && (err as { name: string }).name === "SessionExpiredError");
+    if (isAuthError) {
+      redirect({
+        href: { pathname: "/login", query: { next: `/studio/articles/${id}/edit` } },
+        locale,
+      });
+    }
+    throw err;
+  }
   const article = list.items.find((a) => a.id === id);
   if (!article) notFound();
 

@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -29,6 +30,7 @@ import { Link } from "@/i18n/navigation";
 function RegisterFormInner() {
   const t = useTranslations("auth.register");
   const siteT = useTranslations("site");
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refetch } = useSession();
@@ -44,7 +46,11 @@ function RegisterFormInner() {
     onSuccess: () => {
       refetch();
       setShowVerifyBanner(true);
-      const next = searchParams.get("next") ?? "/";
+      // see login-form — strip a locale prefix from ?next so next-intl's
+      // router.push doesn't double it.
+      const rawNext = searchParams.get("next") ?? "/";
+      const next =
+        rawNext.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
       router.push(next);
     },
     onError: (err) => {

@@ -3,88 +3,99 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils/format-date";
 import type { ArticleFlatView } from "@/types/api/article";
-import { Calendar, Eye } from "lucide-react";
+import { ArrowRight, Calendar, Eye } from "lucide-react";
 import { BookmarkButton } from "./bookmark-button";
 
-/**
- * §30 — ArticleFlatView now carries a server-resolved `cover: { id, url, alt }`
- * (backend §11.6; §39.15 resolved). Render `cover.url` verbatim and fall back
- * to the site-default image when it's null. Never N+1 `GET /media/:id` here —
- * the URL is already resolved by the API.
- */
 export function ArticleCard({
   article,
   headingLevel = "h3",
+  categoryName,
 }: {
   article: ArticleFlatView;
   headingLevel?: "h2" | "h3";
+  categoryName?: string;
 }) {
   const locale = useLocale() as "ar" | "en";
   const t = useTranslations("common");
   const Heading = headingLevel;
 
   return (
-    <div className="group bg-card border border-border/40 hover:border-primary/30 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-lg flex flex-col sm:flex-row gap-6 items-start relative overflow-hidden">
-      {/* Cover Image */}
-      <div className="w-full sm:w-48 h-32 bg-accent/20 rounded-xl shrink-0 overflow-hidden relative border border-border/40">
+    <article className="group relative flex flex-col h-full rounded-2xl border border-border/70 bg-card/80 backdrop-blur-xs transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1 overflow-hidden">
+      {/* Cover Image with Category Pill & Bookmark Button */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40 border-b border-border/40">
         <Image
           src={article.cover?.url ?? "/images/article-fallback.webp"}
           alt={article.cover?.alt ?? article.title ?? ""}
-          width={480}
-          height={270}
+          width={640}
+          height={400}
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Real category badge if article has category */}
+        {categoryName && (
+          <span className="absolute top-3 start-3 z-10 inline-flex items-center rounded-full border border-border/60 bg-background/90 px-3 py-1 text-xs font-semibold text-primary shadow-xs backdrop-blur-md">
+            {categoryName}
+          </span>
+        )}
+
+        {/* Interactive Bookmark Button */}
+        <div className="absolute top-3 end-3 z-10">
+          <BookmarkButton articleId={article.id} />
+        </div>
       </div>
 
-      <div className="flex-1 flex flex-col h-full w-full">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
+      {/* Card Body */}
+      <div className="flex flex-col flex-1 p-5 sm:p-6">
+        {/* Author and Date Meta Row */}
+        <div className="flex items-center justify-between gap-2 mb-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="size-6 rounded-md bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 uppercase">
+              {article.author.name?.charAt(0) ?? "—"}
+            </span>
+            <span className="font-semibold text-foreground/85 truncate">
               {article.author.name}
             </span>
-            <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground/60">
-              <span className="flex items-center gap-1">
-                <Eye size={12} className="text-primary/40" />
-                {article.viewCount}
-              </span>
-            </div>
           </div>
+
           {article.publishedAt && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
-              <Calendar size={12} />
+            <div className="flex items-center gap-1 shrink-0 text-muted-foreground/80">
+              <Calendar className="size-3" />
               <time role="time" dateTime={article.publishedAt}>
                 {formatDate(article.publishedAt, locale)}
               </time>
             </div>
           )}
-          <BookmarkButton articleId={article.id} />
         </div>
 
-        <Heading className="text-xl sm:text-2xl font-bold mb-3 group-hover:text-primary transition-colors leading-tight">
+        {/* Title */}
+        <Heading className="text-lg sm:text-xl font-bold font-heading text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2 mb-2">
           {article.title}
         </Heading>
 
+        {/* Excerpt (rendered only if present, strictly no fake text) */}
         {article.excerpt && (
-          <p className="text-muted-foreground text-sm line-clamp-2 mb-6">
+          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-5">
             {article.excerpt}
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between w-full">
+        {/* Card Footer: View Count & Stretched Read Link */}
+        <div className="mt-auto pt-4 border-t border-border/50 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
+            <Eye className="size-3.5 text-primary/70" />
+            <span>{article.viewCount}</span>
+          </span>
+
           <Link
             href={`/articles/${article.slug}`}
-            className="inline-flex items-center justify-center text-sm font-medium border border-primary/20 hover:border-primary bg-background hover:bg-primary hover:text-primary-foreground rounded-full h-9 px-6 transition-all duration-300"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 transition-colors group/link after:absolute after:inset-0 after:z-0"
           >
-            {t("readMore")}
+            <span>{t("readMore")}</span>
+            <ArrowRight className="size-3.5 rtl:rotate-180 transition-transform duration-200 group-hover/link:translate-x-0.5 rtl:group-hover/link:-translate-x-0.5" />
           </Link>
-
-          <div className="flex sm:hidden items-center gap-1.5 text-xs text-muted-foreground/60">
-            <Eye size={14} className="text-primary/40" />
-            <span>{article.viewCount}</span>
-          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

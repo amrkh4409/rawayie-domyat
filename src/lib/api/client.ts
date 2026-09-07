@@ -89,6 +89,12 @@ async function parseErrorBody(response: Response): Promise<ApiError> {
 let refreshInFlight: Promise<void> | null = null;
 
 async function refreshSession(): Promise<void> {
+  if (typeof window === "undefined") {
+    // Server Components cannot rotate sessions — credentials:'include' has no
+    // cookie jar on the server, and Server Components cannot set cookies (§10.1 / §34).
+    throw new SessionExpiredError();
+  }
+
   refreshInFlight ??= (async () => {
     const response = await globalThis.fetch(`${API_URL}/auth/refresh`, {
       method: "POST",
@@ -159,7 +165,9 @@ async function rawFetch<T>(
     throw new NetworkError();
   }
 
-  if (response.status === 401 && allowAuthRetry && !isCsrfExempt(path)) {
+  const isBrowser = typeof window !== "undefined";
+
+  if (isBrowser && response.status === 401 && allowAuthRetry && !isCsrfExempt(path)) {
     await refreshSession();
     // Exactly ONE retry per original request (§8.2).
     return rawFetch<T>(path, options, false);

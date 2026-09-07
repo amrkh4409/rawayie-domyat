@@ -1,0 +1,245 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - complementary:
+          - generic:
+            - link:
+              - /url: /en/admin/dashboard
+              - generic:
+                - generic: Rawayie Domyat
+                - generic: Admin Panel
+            - generic: Super Admin
+          - navigation:
+            - generic: Main Menu
+            - list:
+              - listitem:
+                - link:
+                  - /url: /en/admin/dashboard
+                  - generic: Dashboard
+              - listitem:
+                - link:
+                  - /url: /en/admin/articles
+                  - generic: Articles
+              - listitem:
+                - link:
+                  - /url: /en/admin/comments
+                  - generic: Comments
+              - listitem:
+                - link:
+                  - /url: /en/admin/categories
+                  - generic: Categories
+              - listitem:
+                - link:
+                  - /url: /en/admin/tags
+                  - generic: Tags
+              - listitem:
+                - link:
+                  - /url: /en/admin/media
+                  - generic: Media
+              - listitem:
+                - link:
+                  - /url: /en/admin/users
+                  - generic: Users
+              - listitem:
+                - link:
+                  - /url: /en/admin/audit-log
+                  - generic: Audit Log
+          - generic:
+            - link:
+              - /url: /en
+              - generic: Back to site
+              - generic: Public website
+    - generic:
+      - banner:
+        - generic:
+          - generic:
+            - generic:
+              - generic: Dashboard
+              - generic: /
+            - heading [level=2]: Tags
+        - generic:
+          - link:
+            - /url: /en
+            - generic: Back to site
+          - button
+          - button:
+            - generic: عربي
+            - generic: العربية
+          - button
+          - button:
+            - generic: M
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Keywords & Tags
+                    - heading [level=1]: Manage Tags
+                    - paragraph: Manage article keywords and tags to make editorial search, classification and content linking on Rawaya Domyat easier.
+                  - button:
+                    - generic: New tag
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=2]:
+                        - generic: Registered tags
+                        - generic: "11"
+                      - paragraph: Tags link and surface similar articles.
+                  - generic:
+                    - generic:
+                      - textbox:
+                        - /placeholder: Search by name or slug...
+                    - generic:
+                      - button:
+                        - generic: Cards
+                      - button:
+                        - generic: Table
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Family-friendly
+                        - generic:
+                          - generic: family-friendly
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Budget
+                        - generic:
+                          - generic: budget
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Adventure
+                        - generic:
+                          - generic: adventure
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: welcome
+                        - generic:
+                          - generic: welcome
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: welcom
+                        - generic:
+                          - generic: welcom
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: new
+                        - generic:
+                          - generic: new
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: veno
+                        - generic:
+                          - generic: veno
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: and
+                        - generic:
+                          - generic: and
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: dsf
+                        - generic:
+                          - generic: dsf
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: welcomeain
+                        - generic:
+                          - generic: welcomeain
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: places
+                        - generic:
+                          - generic: places
+                          - button:
+                            - generic: Copy
+                    - generic:
+                      - button:
+                        - generic: Delete
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f3e220] [cursor=pointer]
+  - alert
+  - dialog [ref=f3e399]:
+    - generic [ref=f3e400]:
+      - heading "New tag" [level=2] [ref=f3e401]
+      - paragraph [ref=f3e406]: Enter the tag name in both Arabic and English.
+    - generic [ref=f3e407]:
+      - generic [ref=f3e408]:
+        - tablist [ref=f3e409]:
+          - tab "Arabic Content (AR)" [selected] [ref=f3e410]
+          - tab "English Content (EN)" [ref=f3e413]
+        - tabpanel "Arabic Content (AR)" [ref=f3e416]:
+          - generic [ref=f3e417]:
+            - text: Name (Arabic) *
+            - textbox "Name (Arabic)" [active] [ref=f3e418]:
+              - /placeholder: e.g. صناعة الأثاث
+            - paragraph [ref=f3e419]: The tag name readers will see on the article pages.
+      - generic [ref=f3e420]:
+        - button "Cancel" [ref=f3e421]
+        - button "New tag" [disabled]
+    - button "Close" [ref=f3e423]

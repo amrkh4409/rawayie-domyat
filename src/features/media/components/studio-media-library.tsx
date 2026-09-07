@@ -452,7 +452,10 @@ export function StudioMediaLibrary() {
         <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
           {data && (
             <span className="text-xs text-muted-foreground font-semibold">
-              {filteredItems.length} من {data.total} صورة
+              {t("countOf", {
+                shown: filteredItems.length,
+                total: data.total ?? 0,
+              })}
             </span>
           )}
 
@@ -513,7 +516,7 @@ export function StudioMediaLibrary() {
               </h3>
               <p className="text-xs text-muted-foreground">
                 {searchFilter
-                  ? "لا توجد نتائج مطابقة لكلمات البحث."
+                  ? t("noSearchResults")
                   : t("emptyDescription")}
               </p>
             </div>
@@ -526,7 +529,7 @@ export function StudioMediaLibrary() {
                 onClick={() => setSearchFilter("")}
                 className="mt-2 rounded-xl text-xs font-bold"
               >
-                مسح البحث
+                {t("clearSearch")}
               </Button>
             ) : (
               <Button
@@ -678,7 +681,7 @@ export function StudioMediaLibrary() {
               <table className="w-full text-start text-xs">
                 <thead className="border-b border-border/50 bg-muted/30 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                   <tr>
-                    <th className="p-4 text-start">الصورة</th>
+                    <th className="p-4 text-start">{t("image")}</th>
                     <th className="p-4 text-start">{t("alt")}</th>
                     <th className="p-4 text-start">{t("dimensions")}</th>
                     <th className="p-4 text-start">{t("fileSize")}</th>
@@ -862,10 +865,10 @@ export function StudioMediaLibrary() {
                     }
                     className="gap-1.5 rounded-xl text-xs font-bold shrink-0"
                   >
-                    {copiedId === activeMediaDetail.id ? (
+                      {copiedId === activeMediaDetail.id ? (
                       <>
                         <Check className="size-3.5 text-emerald-500" />
-                        <span>تم النسخ</span>
+                        <span>{t("copied")}</span>
                       </>
                     ) : (
                       <>
@@ -968,7 +971,7 @@ export function StudioMediaLibrary() {
               {deleteMutation.isPending ? (
                 <>
                   <Loader2 className="size-3.5 animate-spin" />
-                  <span>جارٍ الحذف...</span>
+                  <span>{t("deleting")}</span>
                 </>
               ) : (
                 <>

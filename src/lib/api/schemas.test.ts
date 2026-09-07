@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/csrf";
 import { normalizeList } from "@/lib/api/normalize";
 import {
+  auditLogParamsSchema,
   createArticleSchema,
   createCommentSchema,
   loginSchema,
@@ -141,6 +142,35 @@ describe("boundary schemas encode documented constraints", () => {
     expect(mediaListParamsSchema.parse({ limit: 1000 })).toEqual({ page: 1, limit: 20 });
     expect(mediaListParamsSchema.parse({ page: -1 })).toEqual({ page: 1, limit: 20 });
     expect(mediaListParamsSchema.parse({ page: NaN })).toEqual({ page: 1, limit: 20 });
+  });
+
+  it("coerces audit-log page/limit; out-of-range limit falls back to the default like /media (§39.13)", () => {
+    expect(auditLogParamsSchema.parse({ page: 2, limit: 35 })).toEqual({ page: 2, limit: 35 });
+
+    // page:-5 → 1 before any network call (M11 audit-log requirement).
+    expect(auditLogParamsSchema.parse({ page: -5 })).toMatchObject({ page: 1, limit: 20 });
+    expect(auditLogParamsSchema.parse({ page: "garbage" })).toMatchObject({ page: 1 });
+    // Over the server cap (50) is garbage → replaced with the default, never
+    // forwarded (identical to mediaListParamsSchema's >100 handling).
+    expect(auditLogParamsSchema.parse({ limit: 1000 })).toMatchObject({ page: 1, limit: 20 });
+
+    // Filters pass through untouched when present, absent otherwise.
+    const withFilters = auditLogParamsSchema.parse({
+      page: 1,
+      entityType: "Comment",
+      actorId: "user-1",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-01-31T00:00:00.000Z",
+    });
+    expect(withFilters).toEqual({
+      page: 1,
+      limit: 20,
+      entityType: "Comment",
+      actorId: "user-1",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-01-31T00:00:00.000Z",
+    });
+    expect(auditLogParamsSchema.parse({}).entityType).toBeUndefined();
   });
 
   it("register rejects bad input with three DISTINCT field errors before any network call (M4 §26)", () => {

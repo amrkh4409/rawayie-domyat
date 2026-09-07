@@ -51,7 +51,7 @@ export function ModerationQueueTable() {
     mutationFn: approveComment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "moderation-queue"] });
-      toast.success("تمت الموافقة على التعليق ونشره بنجاح");
+      toast.success(t("approveSuccess"));
     },
     onError: handleError,
   });
@@ -61,7 +61,9 @@ export function ModerationQueueTable() {
       rejectComment(id, { reason: reason || undefined, markAsSpam: markSpam }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "moderation-queue"] });
-      toast.success(markSpam ? "تم تصنيف التعليق كسبام" : "تم رفض التعليق");
+      toast.success(
+        markSpam ? t("rejectSpamSuccess") : t("rejectSuccess"),
+      );
       setRejectTarget(null);
       setReason("");
       setMarkSpam(false);
@@ -76,7 +78,7 @@ export function ModerationQueueTable() {
       <EmptyState
         icon={CheckCircle2}
         title={t("queueEmpty")}
-        description="لا توجد أي تعليقات معلقة تتطلب المراجعة في الوقت الحالي."
+        description={t("queueEmptyDescription")}
       />
     );
   }
@@ -86,10 +88,10 @@ export function ModerationQueueTable() {
       <div className="flex items-center justify-between pb-3 border-b border-border/60">
         <div className="flex items-center gap-2 text-sm font-bold text-foreground">
           <MessageSquare className="size-4 text-primary" />
-          <span>التعليقات المعلقة ({data.items.length})</span>
+          <span>{t("pendingComments", { count: data.items.length })}</span>
         </div>
         <span className="text-xs text-muted-foreground">
-          اختر قبول للنشر الفوري أو رفض لإخفاء التعليق
+          {t("queueHint")}
         </span>
       </div>
 
@@ -100,7 +102,7 @@ export function ModerationQueueTable() {
               <TableHead className="font-bold text-foreground w-[40%]">{t("comment")}</TableHead>
               <TableHead className="font-bold text-foreground w-[30%]">{t("article")}</TableHead>
               <TableHead className="font-bold text-foreground w-[15%]">{t("author")}</TableHead>
-              <TableHead className="text-end font-bold text-foreground w-[15%]">الإجراء</TableHead>
+              <TableHead className="text-end font-bold text-foreground w-[15%]">{t("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -112,7 +114,7 @@ export function ModerationQueueTable() {
                       {item.content}
                     </p>
                     <span className="text-[11px] text-muted-foreground block">
-                      المعرف: #{item.id}
+                      {t("id", { id: item.id })}
                     </span>
                   </div>
                 </TableCell>
@@ -177,7 +179,7 @@ export function ModerationQueueTable() {
               <span>{t("reject")}</span>
             </DialogTitle>
             <DialogDescription>
-              يرجى توضيح سبب الرفض أو تصنيف التعليق كمحتوى مزعج (سبام).
+              {t("rejectDescription")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">

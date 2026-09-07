@@ -5,6 +5,31 @@
     "backToSite": "Back to site",
     "publicSite": "Public website"
   },
+  "footer": {
+    "badge": "Editorial & Cultural Platform",
+    "description": "An independent platform documenting the heritage, culture, and landmarks of Damietta Governorate, from the historic shores of Ras El Bar and the Nile confluence, to the craftsmanship of furniture and sweets.",
+    "exploreTitle": "Explore",
+    "communityTitle": "Community & Studio",
+    "heritageTitle": "Damietta Heritage",
+    "articles": "All Articles",
+    "categories": "Categories & Topics",
+    "search": "Advanced Search",
+    "studio": "Writer's Studio",
+    "bookmarks": "Saved Bookmarks",
+    "login": "Sign In",
+    "register": "Create Account",
+    "rasElBar": "Ras El Bar & El Lesan",
+    "furniture": "Damietta Furniture Craft",
+    "sweets": "Traditional Damietta Sweets",
+    "landmarks": "Historical Landmarks",
+    "rights": "All rights reserved for Rawaya Domyat platform.",
+    "craftedIn": "Crafted with passion in Damietta, Egypt",
+    "backToTop": "Back to top",
+    "coastalPill1": "Ras El Bar Coast",
+    "coastalPill2": "Furniture & Sweets",
+    "coastalPill3": "Nile & Sea Confluence",
+    "coastalPill4": "Heritage & Literature"
+  },
   "home": {
     "welcome": "Welcome to Rawayie Domyat",
     "description": "The site is under construction — articles, sections, and features are coming soon.",
@@ -37,12 +62,19 @@
   "core": {
     "home": {
       "hero": {
+        "badge": "Independent Editorial & Cultural Platform from Damietta",
         "title": "Welcome to Rawaya Domyat",
         "subtitle": "Our website takes you on a journey through the corridors of history and culture in Damietta Governorate. Do you wish to explore?",
-        "cta": "Explore Now"
+        "cta": "Explore Now",
+        "secondaryCta": "Join the Community",
+        "pill1": "Heritage & History",
+        "pill2": "Furniture & Sweets",
+        "pill3": "Ras El Bar Coast",
+        "pill4": "Nile & Sea Confluence"
       },
       "features": {
         "heading": "What You'll Find Here",
+        "headingQuestion": "What Will You Discover in Rawayie Domyat?",
         "item1": {
           "title": "Famous Personalities",
           "description": "Highlighting prominent figures in various fields from Damietta, such as literature, art, and sports."
@@ -92,23 +124,36 @@
         "para1": "Through this website, we aim to shed light on the iconic places and brilliant figures who enriched the fabric of this charming city. We strive to be a bridge connecting the past to the present, and to showcase to the world the beauty and wonders of Damietta in a style worthy of its historical and cultural standing.",
         "para2": "<b>Explore famous figures:</b> Discover the stories of great achievers and creators who rose from Damietta. <b>Explore tourist spots:</b> Embark on an exploratory journey to tourist attractions in Damietta. <b>Enjoy craft stories:</b> Discover traditional crafts and handiwork reflecting the identity of Damietta.",
         "para3": "Embark on this delightful journey and enjoy the beauty of Damietta!",
-        "cta": "Explore More"
+        "cta": "Explore More",
+        "pillar1Title": "Heritage Documentation",
+        "pillar1Desc": "Preserving the history and iconic landmarks of Damietta.",
+        "pillar2Title": "Famous Figures",
+        "pillar2Desc": "Stories of pioneers in literature, crafts, and arts across generations.",
+        "pillar3Title": "Artisan Mastery",
+        "pillar3Desc": "The heritage secrets of worldwide renowned furniture and confectioneries."
       },
       "stats": {
         "members": "Number of Joined Members",
         "joinTitle": "You Can Be Part of the Family",
-        "join": "Join Now"
+        "join": "Join Now",
+        "articles": "Documented Stories",
+        "categories": "Covered Themes",
+        "engagement": "Daily Interactions"
       },
       "explore": {
         "title": "What Are You Waiting For?",
         "subtitle": "Go ahead and discover everything about Damietta",
-        "cta": "Explore Now"
+        "cta": "Explore Now",
+        "secondaryCta": "Browse All Categories"
       }
     }
   },
   "articles": {
     "listing": {
       "title": "Articles",
+      "badge": "Articles & Stories Archive",
+      "totalCount": "{count} documented stories",
+      "subtitle": "Explore the latest documented editorial, historical, and cultural stories about Damietta across all categories.",
       "resultsFor": "Search results for \"{query}\""
     },
     "filters": {
@@ -118,7 +163,13 @@
       "allCategories": "All categories",
       "categoryLabel": "Category",
       "sortLabel": "Sort by",
-      "searchPlaceholder": "Search articles..."
+      "searchPlaceholder": "Search articles...",
+      "clearSearch": "Clear search",
+      "clearAll": "Clear all filters",
+      "activeCategory": "Category: {name}",
+      "activeSearch": "Search: \"{query}\"",
+      "resultsCount": "Showing {count} articles",
+      "all": "All"
     },
     "detail": {
       "moreInCategory": "More in this category",
@@ -156,7 +207,13 @@
     },
     "empty": {
       "title": "No articles found",
-      "description": "Try adjusting your search"
+      "description": "Try adjusting your search criteria",
+      "noSearchTitle": "No results found for “{query}”",
+      "noSearchDesc": "We couldn't find any articles matching your search. Please check your spelling or try different search keywords.",
+      "noSearchCategoryDesc": "No articles match “{query}” within the “{category}” category.",
+      "searchAllCategories": "Search all categories",
+      "clearSearch": "Browse all articles",
+      "suggestedTopics": "Available topics in the archive:"
     }
   },
   "categories": {
@@ -166,6 +223,10 @@
     "descriptionFallback": "Explore more details about this topic in Damietta.",
     "backToCategories": "Back to categories",
     "noArticles": "No articles in this category yet",
+    "badge": "Editorial Section",
+    "allCategories": "All Categories",
+    "browseOtherCategories": "Explore other categories",
+    "viewAllArticles": "View all platform articles",
     "empty": {
       "title": "No categories yet"
     }
@@ -273,6 +334,12 @@
       "uploadDate": "Upload Date",
       "alt": "Alt Text",
       "noAlt": "No alt text",
+      "image": "Image",
+      "countOf": "{shown} of {total} images",
+      "noSearchResults": "No media matches your search.",
+      "clearSearch": "Clear search",
+      "copied": "Copied",
+      "deleting": "Deleting...",
       "deleteConfirmTitle": "Delete this image?",
       "deleteConfirmMessage": "Are you sure you want to permanently delete this image from your library?",
       "deleteSuccess": "Image successfully deleted",
@@ -306,6 +373,10 @@
       "createTagDialogDesc": "Enter tag names in Arabic and English to keep content properly indexed.",
       "nameAr": "Name in Arabic",
       "nameEn": "Name in English",
+      "nameArPlaceholder": "مثال: السياحة البيئية، الحرف اليدوية",
+      "nameEnPlaceholder": "e.g. Ecotourism, Handcrafts",
+      "tagNameArPlaceholder": "مثال: بحيرات، أثاث، حلويات",
+      "tagNameEnPlaceholder": "e.g. Lakes, Furniture, Sweets",
       "createTagAction": "Create & Add Tag",
       "addCategory": "Add New Category",
       "createCategoryDialogTitle": "Create New Category",
@@ -352,6 +423,9 @@
       "beforeUnload": "You have unsaved changes. Are you sure you want to leave?",
       "blankDraft": "New draft",
       "studio": "Studio",
+      "dashboardLink": "Dashboard",
+      "platformEditor": "Platform editor",
+      "userLabel": "User #{id}",
       "articles": "Articles",
       "newArticle": "New article",
       "untitled": "Untitled article",
@@ -497,6 +571,7 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {page} of {total}",
+      "showingRange": "Showing {from}–{to} of {total} articles",
       "loadMore": "Load more"
     },
     "theme": {
@@ -688,6 +763,8 @@
       "emptyFilteredDescription": "We couldn't find any notifications matching your current filter or search.",
       "loadError": "Couldn't load notifications",
       "loadErrorDescription": "Something went wrong connecting to the server. Please try again later.",
+      "viewAll": "View all notifications",
+      "newBadge": "{count} new",
       "markAllRead": "Mark all as read",
       "markedAll": "All notifications marked as read",
       "markAllFailed": "Couldn't update notifications",
@@ -788,6 +865,11 @@
     "altPlaceholder": "Descriptive alt text for image (optional)...",
     "altLabel": "Alt Text",
     "noAlt": "No alt text",
+    "image": "Image",
+    "dimensionsLabel": "Dimensions",
+    "uploader": "Uploader",
+    "actions": "Actions",
+    "openNewTab": "Open in new tab",
     "copiedUrl": "Image URL copied to clipboard",
     "copiedId": "Media ID copied to clipboard",
     "inspect": "Inspect Details",
@@ -823,7 +905,8 @@
       "users": "Users",
       "auditLog": "Audit Log",
       "panel": "Admin Panel",
-      "mainMenu": "Main Menu"
+      "mainMenu": "Main Menu",
+      "mobileMenu": "Admin menu"
     },
     "articles": {
       "title": "Manage Articles",
@@ -834,16 +917,52 @@
       "rejectPrivateNote": "This reason is for your moderation workflow only — it will not be shown to the author.",
       "rejectConfirm": "Reject article",
       "featured": "Featured article",
-      "featuredHint": "This article will appear in the homepage's featured section"
+      "featuredHint": "This article will appear in the homepage's featured section",
+      "managerBadge": "Content & Editorial Management",
+      "managerDescription": "Browse, review and approve all platform articles while tracking supported languages and publish states.",
+      "newArticle": "New article",
+      "filterAll": "All",
+      "statusPendingReview": "Pending review",
+      "statusDraft": "Drafts",
+      "statusPublished": "Published",
+      "statusRejected": "Rejected",
+      "statusArchived": "Archived",
+      "langAll": "All languages",
+      "langAr": "Arabic",
+      "langEn": "English",
+      "langBoth": "Bilingual",
+      "langSingle": "Single language",
+      "langLabelAr": "Arabic",
+      "langLabelEn": "English",
+      "resetFilters": "Reset filters",
+      "searchPlaceholder": "Search by title or slug...",
+      "language": "Language:",
+      "emptyFiltered": "No articles match the selected filter options.",
+      "emptyManager": "No articles are registered in the admin list yet.",
+      "untitled": "(untitled)",
+      "review": "Review",
+      "paginationRange": "Showing {from} - {to} of {total} articles",
+      "paginationNavAria": "Pagination navigation",
+      "previous": "Previous",
+      "next": "Next"
     },
     "comments": {
       "queueTitle": "Moderation Queue",
       "queueEmpty": "No comments waiting for review — nice work",
+      "queueEmptyDescription": "There are no pending comments requiring review right now.",
+      "pendingComments": "Pending comments ({count})",
+      "queueHint": "Choose Approve to publish instantly or Reject to hide the comment",
       "comment": "Comment",
       "article": "Article",
       "author": "Author",
+      "actions": "Action",
+      "id": "ID: #{id}",
       "approve": "Approve",
+      "approveSuccess": "Comment approved and published successfully",
       "reject": "Reject",
+      "rejectSuccess": "Comment rejected",
+      "rejectSpamSuccess": "Comment marked as spam",
+      "rejectDescription": "Please clarify the reason for rejecting or mark the comment as spam.",
       "markSpam": "Mark as spam",
       "reasonOptional": "Reason (optional)"
     },
@@ -897,6 +1016,7 @@
     "tags": {
       "title": "Manage Tags",
       "newTag": "New tag",
+      "editDialogDescription": "Enter the tag name in both Arabic and English.",
       "name": "Name",
       "delete": "Delete",
       "deleteConfirm": "Are you sure you want to delete this tag?",
@@ -943,6 +1063,265 @@
       "previous": "Previous",
       "next": "Next",
       "nameRequiredError": "Please enter a tag name in Arabic or English at least."
+    },
+    "dashboard": {
+      "title": "Editorial Dashboard",
+      "subtitle": "Manage and publish content, moderate comments, and track the growth of Rawaya Domyat editorial platform.",
+      "badge": "Command & Editorial Center",
+      "overview": "Overview",
+      "systemActive": "System operational",
+      "byStatus": "Articles by status",
+      "publishedArticles": "Published Articles",
+      "pendingReview": "Pending Review",
+      "draftArticles": "Drafts",
+      "archivedArticles": "Archived",
+      "pendingComments": "Pending Comments",
+      "totalUsers": "Total Users",
+      "actionRequired": "Action required",
+      "allReviewed": "All clear",
+      "topArticles": "Top Performing Articles",
+      "topArticlesSubtitle": "Most read and bookmarked editorial stories across the platform",
+      "views": "Views",
+      "bookmarks": "Bookmarks",
+      "viewArticle": "Preview",
+      "userStats": "Community & Growth Analytics",
+      "userStatsSubtitle": "Track user registrations and editorial team activity over time",
+      "registrations": "Registrations",
+      "activeAuthors": "Active Authors",
+      "authorsSubtitle": "Active editorial team members",
+      "quickActions": "Quick Management Tools",
+      "quickActionsSubtitle": "Instant access to core editorial and moderation workflows",
+      "actions": {
+        "newArticle": "New Article",
+        "reviewQueue": "Review Articles",
+        "commentsQueue": "Moderate Comments",
+        "usersManagement": "Users & Roles",
+        "mediaLibrary": "Media Library",
+        "categories": "Categories",
+        "tags": "Tags & Taxonomy",
+        "auditLog": "System Audit Log"
+      },
+      "systemIntelligence": "System Governance & Assets",
+      "systemIntelligenceSubtitle": "Technical specifications, access control, media assets, and security logs",
+      "mediaInfo": {
+        "title": "Media Library & Assets",
+        "description": "Manage editorial image assets with automatic WebP compression, aspect ratio inspection, and secure size boundaries.",
+        "specs": "WebP · JPEG · PNG — 5MB Max",
+        "action": "Explore Media"
+      },
+      "usersInfo": {
+        "title": "Users & Role Permissions",
+        "description": "Community governance under strict hierarchical role enforcement, ceiling role assignments, and ban controls.",
+        "specs": "USER < AUTHOR < EDITOR < ADMIN < SUPER_ADMIN",
+        "action": "Manage Users"
+      },
+      "auditInfo": {
+        "title": "System Audit Log",
+        "description": "Immutable audit trail documenting sensitive administrative events, moderation actions, and role changes with IP logging.",
+        "specs": "Immutable tamper-proof audit trail with timestamps",
+        "action": "View Audit Log"
+      },
+      "welcomePrefix": "Welcome, ",
+      "defaultUserName": "Editor",
+      "roleLabels": {
+        "superAdmin": "Super Admin",
+        "admin": "Platform Admin",
+        "editor": "Certified Editor"
+      },
+      "roleShortLabels": {
+        "superAdmin": "Super Admin",
+        "admin": "Admin",
+        "editor": "Editor",
+        "author": "Author",
+        "user": "Reader"
+      },
+      "browse": "Browse",
+      "managementAreasCount": "{count} management areas",
+      "quickActionDescriptions": {
+        "commentsQueue": "Moderate reader comments, approve them, and block spam messages",
+        "mediaLibrary": "Upload and manage article images, dimensions, and alt texts",
+        "categories": "Organize content tabs, icons, and editorial descriptions",
+        "auditLog": "A record of sensitive operations, role changes, and moderation actions"
+      },
+      "quickActionCategories": {
+        "commentsQueue": "Engagement & Comments",
+        "mediaLibrary": "Digital Assets",
+        "categories": "Structure & Taxonomy",
+        "auditLog": "Security & Oversight"
+      },
+      "articlesPendingApproval": "{count} articles pending approval",
+      "commentsAwaitingApproval": "{count} comments awaiting approval",
+      "totalUsersSubtitle": "Registered members, authors and readers",
+      "communityBadge": "Community",
+      "topArticlesEmptyDescription": "Not enough reads have been recorded yet to rank the most popular articles.",
+      "topArticlesCount": "Top {count} articles",
+      "liveBadge": "Live",
+      "totalRegistrations": "Total registrations",
+      "authorMomentum": "Steady author engagement",
+      "registrationPace": "· Periodic registration pace",
+      "peakDay": "Peak day: {count} registrations",
+      "latestUsersTitle": "Latest Members & Registrations",
+      "latestUsersSubtitle": "The last 5 accounts registered on the platform and their roles",
+      "viewAll": "View all",
+      "latestUsersEmpty": "No new registrations yet.",
+      "rolesCeilingHint": "Manage permissions and assignment ceiling",
+      "usersDashboardLink": "Users & roles panel ←",
+      "latestAuditTitle": "Recent System Activity & Operations",
+      "latestAuditSubtitle": "The latest 8 audited moderation operations and security changes",
+      "viewFullLog": "View the full log",
+      "latestAuditEmpty": "No audit entries have been recorded yet.",
+      "entityLabel": "Entity:",
+      "systemActor": "System",
+      "immutableFooter": "Immutable log documenting the actor and IP address",
+      "fullAuditLink": "Full audit log ←",
+      "mediaWidget": {
+        "title": "Media Library",
+        "subtitle": "Digital assets & processing",
+        "libraryLink": "Library",
+        "latestUploads": "Latest uploaded media",
+        "assetsCount": "{count} assets",
+        "thumbnailFallbackTitle": "Image from the library",
+        "thumbnailFallbackAlt": "Media asset",
+        "emptyRepo": "The repository is ready to receive images and assets",
+        "supportedFormats": "Supported formats",
+        "maxFileSizeLabel": "Max size",
+        "maxFileSizeValue": "5 MB",
+        "autoProcessing": "Smart automatic processing",
+        "autoProcessingHint": "Automatic compression and conversion to ultra-efficient WebP with SEO alt-text preparation.",
+        "uploadAction": "Upload media in the Studio",
+        "manageAll": "Manage all media & assets ←"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "badge": "Community & Role Governance",
+      "description": "Manage platform member accounts, assign roles and permissions, and monitor active and banned statuses.",
+      "userCount": "{count} users",
+      "search": "Search by name or email",
+      "allRoles": "All roles",
+      "status": "Status",
+      "active": "Active",
+      "banned": "Banned",
+      "joined": "Joined",
+      "backToUsers": "Back to users",
+      "userDetails": "User details",
+      "accountInfo": "Account details",
+      "roleGovernance": "Role & Permissions Governance",
+      "roleCeilingNotice": "Governance ceiling: You cannot assign roles above your administrative tier.",
+      "moderation": "Account Status & Moderation",
+      "moderationNotice": "Banning an account prevents the user from logging in and interacting on the platform.",
+      "dangerZone": "Danger Zone",
+      "dangerNotice": "Permanent deletion (Super Admin only) anonymizes the identity and revokes all access.",
+      "verified": "Email verified",
+      "unverified": "Email not verified",
+      "emailStatus": "Email status",
+      "bio": "Bio",
+      "noBio": "No bio written yet.",
+      "lastUpdated": "Last updated",
+      "userId": "User ID",
+      "copyId": "Copy ID",
+      "copiedId": "User ID copied",
+      "showingRange": "Showing {from}–{to} of {total} users",
+      "perPage": "{count} / page",
+      "firstPage": "First page",
+      "lastPage": "Last page",
+      "pageIndicator": "Page {page} of {total}",
+      "detail": {
+        "role": "Role",
+        "assignRole": "Change role",
+        "assignRoleDesc": "Select the appropriate role and access tier for this account within your allowed administrative ceiling.",
+        "currentRoleLabel": "Current role",
+        "newRoleLabel": "Selected new role",
+        "cancel": "Cancel",
+        "ban": "Ban",
+        "unban": "Unban",
+        "banConfirm": "Ban this user?",
+        "unbanConfirm": "Unban this user?",
+        "banWarningDetails": "Account permissions will be suspended immediately, preventing the user from logging in or interacting until unbanned.",
+        "unbanSuccessDetails": "The suspension will be lifted and full account access will be restored, allowing the user to log in immediately.",
+        "delete": "Delete user",
+        "deleteConfirm": "This user will be permanently deleted. Are you sure?",
+        "deleteWarning": "This action cannot be undone",
+        "deleteImpactTitle": "Permanent deletion impacts:",
+        "deleteImpact1": "Permanently removes the account and profile from the database",
+        "deleteImpact2": "Immediately terminates all active sessions and revokes all permissions",
+        "deleteImpact3": "This action is irreversible and the account data cannot be recovered",
+        "cannotBanSuperAdmin": "You cannot ban a super admin",
+        "cannotAssignAboveCeiling": "You cannot assign this role",
+        "roleUpdateSuccess": "User role updated successfully",
+        "banSuccess": "User account suspended successfully",
+        "unbanSuccess": "User account suspension lifted successfully",
+        "banImpactTitle": "What happens after banning the account?",
+        "banImpact1": "Instant suspension of login for all sessions",
+        "banImpact2": "Freezes publishing, commenting, and editorial review permissions",
+        "banImpact3": "Admins and super admins can lift the ban at any time later",
+        "unbanImpactTitle": "What happens after lifting the ban?",
+        "unbanImpact1": "Immediate restoration of the ability to log in and access the platform",
+        "unbanImpact2": "Re-enables interaction, commenting, and publishing permissions per the user's role",
+        "roleMeta": {
+          "superAdmin": {
+            "title": "Super Admin",
+            "desc": "Comprehensive oversight of the platform, accounts, permissions, and sensitive audit records.",
+            "tier": "Top tier (5/5)"
+          },
+          "admin": {
+            "title": "Platform Admin",
+            "desc": "Manage users, categories, content review, and organize workspaces.",
+            "tier": "Administrative tier (4/5)"
+          },
+          "editor": {
+            "title": "Certified Editor",
+            "desc": "Review and approve author articles, schedule, and publish editorial content.",
+            "tier": "Editorial tier (3/5)"
+          },
+          "author": {
+            "title": "Content Author",
+            "desc": "Create and edit personal drafts and submit them to the editorial board for approval.",
+            "tier": "Writing tier (2/5)"
+          },
+          "user": {
+            "title": "Reader & Member",
+            "desc": "Browse content, engage with comments, and save articles to favorites.",
+            "tier": "Base tier (1/5)"
+          }
+        }
+      }
+    },
+    "auditLog": {
+      "title": "Audit Log",
+      "badge": "Security & Governance",
+      "description": "Comprehensive, immutable audit trail documenting all administrative actions, permission changes, and content mutations across the platform.",
+      "action": "Action",
+      "entity": "Entity",
+      "actor": "User",
+      "date": "Date",
+      "filterEntityType": "Entity type",
+      "search": "Search actions, actors, or entity IDs...",
+      "allEntities": "All Entities",
+      "allActions": "All Actions",
+      "ip": "IP Address",
+      "metadata": "Metadata",
+      "noMetadata": "No extra metadata",
+      "system": "System",
+      "recordsCount": "{count} logged actions",
+      "immutableBadge": "Immutable audit log",
+      "viewDetails": "View details",
+      "metadataTitle": "Action details & metadata",
+      "loadMore": "Load more",
+      "copiedToClipboard": "Record ID copied to clipboard",
+      "clearFilter": "Clear filter",
+      "emptyFiltered": "No results match the current search or filters.",
+      "copyIdTitle": "Copy ID",
+      "metadataDescription": "Recorded data and metadata for this audit action.",
+      "idLabel": "ID:",
+      "copyData": "Copy data",
+      "pillarIpTitle": "IP & Actor",
+      "pillarIpDescription": "Full documentation of the actor and network address",
+      "pillarAppendTitle": "Append-Only",
+      "pillarAppendDescription": "Immutable moderation record",
+      "empty": {
+        "title": "No log entries"
+      }
     }
   }
 }

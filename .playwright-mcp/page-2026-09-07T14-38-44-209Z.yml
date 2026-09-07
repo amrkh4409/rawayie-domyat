@@ -1,0 +1,173 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - complementary [ref=f3e5]:
+      - generic [ref=f3e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f3e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f3e8]:
+            - generic [ref=f3e9]: Rawayie Domyat
+            - generic [ref=f3e10]: Admin Panel
+        - generic [ref=f3e11]: Super Admin
+      - navigation "Admin menu" [ref=f3e15]:
+        - generic [ref=f3e16]: Main Menu
+        - list [ref=f3e17]:
+          - listitem [ref=f3e18]:
+            - link "Dashboard" [ref=f3e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f3e26]:
+            - link "Articles" [ref=f3e27] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f3e32]:
+            - link "Comments" [ref=f3e33] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f3e38]:
+            - link "Categories" [ref=f3e39] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f3e46]:
+            - link "Tags" [ref=f3e47] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f3e54]:
+            - link "Media" [ref=f3e55] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f3e61]:
+            - link "Users" [ref=f3e62] [cursor=pointer]:
+              - /url: /en/admin/users
+          - listitem [ref=f3e69]:
+            - link "Audit Log" [ref=f3e70] [cursor=pointer]:
+              - /url: /en/admin/audit-log
+      - link "Back to site Public website" [ref=f3e76] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f3e77]: Back to site
+        - generic [ref=f3e83]: Public website
+    - generic [ref=f3e84]:
+      - banner [ref=f3e85]:
+        - generic [ref=f3e87]:
+          - generic [ref=f3e88]:
+            - generic [ref=f3e89]: Dashboard
+            - generic [ref=f3e94]: /
+          - heading "Tags" [level=2] [ref=f3e95]
+        - generic [ref=f3e96]:
+          - link "Back to site" [ref=f3e97] [cursor=pointer]:
+            - /url: /en
+          - button "Switch to light mode" [ref=f3e224]
+          - button "التبديل إلى العربية" [ref=f3e108] [cursor=pointer]:
+            - generic [ref=f3e112]: عربي
+            - generic [ref=f3e113]: العربية
+          - button "Notifications" [ref=f3e114]
+          - button "Profile" [expanded] [ref=f3e115] [cursor=pointer]:
+            - generic [ref=f3e116]: M
+      - main [ref=f3e118]:
+        - generic [ref=f3e120]:
+          - generic [ref=f3e123]:
+            - generic [ref=f3e124]:
+              - generic [ref=f3e125]: Keywords & Tags
+              - heading "Manage Tags" [level=1] [ref=f3e130]
+              - paragraph [ref=f3e131]: Manage article keywords and tags to make editorial search, classification and content linking on Rawaya Domyat easier.
+            - button "New tag" [ref=f3e132]
+          - generic [ref=f3e135]:
+            - generic [ref=f3e136]:
+              - generic [ref=f3e143]:
+                - heading "Registered tags 11" [level=2] [ref=f3e229]:
+                  - generic [ref=f3e145]: Registered tags
+                  - generic [ref=f3e230]: "11"
+                - paragraph [ref=f3e146]: Tags link and surface similar articles.
+              - generic [ref=f3e147]:
+                - textbox "Filter tags" [ref=f3e152]:
+                  - /placeholder: Search by name or slug...
+                - generic [ref=f3e153]:
+                  - button "Cards" [ref=f3e154]
+                  - button "Table" [ref=f3e156]
+            - generic [ref=f3e231]:
+              - generic [ref=f3e232]:
+                - generic [ref=f3e238]:
+                  - generic [ref=f3e239]: Family-friendly
+                  - generic [ref=f3e240]:
+                    - generic [ref=f3e241]: family-friendly
+                    - button "Copy" [ref=f3e242]
+                - button "Delete" [ref=f3e245]
+              - generic [ref=f3e247]:
+                - generic [ref=f3e253]:
+                  - generic [ref=f3e254]: Budget
+                  - generic [ref=f3e255]:
+                    - generic [ref=f3e256]: budget
+                    - button "Copy" [ref=f3e257]
+                - button "Delete" [ref=f3e260]
+              - generic [ref=f3e262]:
+                - generic [ref=f3e268]:
+                  - generic [ref=f3e269]: Adventure
+                  - generic [ref=f3e270]:
+                    - generic [ref=f3e271]: adventure
+                    - button "Copy" [ref=f3e272]
+                - button "Delete" [ref=f3e275]
+              - generic [ref=f3e277]:
+                - generic [ref=f3e283]:
+                  - generic [ref=f3e284]: welcome
+                  - generic [ref=f3e285]:
+                    - generic [ref=f3e286]: welcome
+                    - button "Copy" [ref=f3e287]
+                - button "Delete" [ref=f3e290]
+              - generic [ref=f3e292]:
+                - generic [ref=f3e298]:
+                  - generic [ref=f3e299]: welcom
+                  - generic [ref=f3e300]:
+                    - generic [ref=f3e301]: welcom
+                    - button "Copy" [ref=f3e302]
+                - button "Delete" [ref=f3e305]
+              - generic [ref=f3e307]:
+                - generic [ref=f3e313]:
+                  - generic [ref=f3e314]: new
+                  - generic [ref=f3e315]:
+                    - generic [ref=f3e316]: new
+                    - button "Copy" [ref=f3e317]
+                - button "Delete" [ref=f3e320]
+              - generic [ref=f3e322]:
+                - generic [ref=f3e328]:
+                  - generic [ref=f3e329]: veno
+                  - generic [ref=f3e330]:
+                    - generic [ref=f3e331]: veno
+                    - button "Copy" [ref=f3e332]
+                - button "Delete" [ref=f3e335]
+              - generic [ref=f3e337]:
+                - generic [ref=f3e343]:
+                  - generic [ref=f3e344]: and
+                  - generic [ref=f3e345]:
+                    - generic [ref=f3e346]: and
+                    - button "Copy" [ref=f3e347]
+                - button "Delete" [ref=f3e350]
+              - generic [ref=f3e352]:
+                - generic [ref=f3e358]:
+                  - generic [ref=f3e359]: dsf
+                  - generic [ref=f3e360]:
+                    - generic [ref=f3e361]: dsf
+                    - button "Copy" [ref=f3e362]
+                - button "Delete" [ref=f3e365]
+              - generic [ref=f3e367]:
+                - generic [ref=f3e373]:
+                  - generic [ref=f3e374]: welcomeain
+                  - generic [ref=f3e375]:
+                    - generic [ref=f3e376]: welcomeain
+                    - button "Copy" [ref=f3e377]
+                - button "Delete" [ref=f3e380]
+              - generic [ref=f3e382]:
+                - generic [ref=f3e388]:
+                  - generic [ref=f3e389]: places
+                  - generic [ref=f3e390]:
+                    - generic [ref=f3e391]: places
+                    - button "Copy" [ref=f3e392]
+                - button "Delete" [ref=f3e395]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f3e220] [cursor=pointer]
+  - alert [ref=f3e397]
+  - menu "Profile" [active] [ref=f3e426]:
+    - generic [ref=f3e428]:
+      - paragraph [ref=f3e429]: Maha Nassar
+      - paragraph [ref=f3e430]: maha.superadmin@rawayie.test
+    - separator [ref=f3e431]
+    - generic [ref=f3e432]:
+      - menuitem "Profile" [ref=f3e433] [cursor=pointer]
+      - menuitem "My Articles" [ref=f3e435] [cursor=pointer]
+      - menuitem "My Bookmarks" [ref=f3e437] [cursor=pointer]
+      - menuitem "Notifications" [ref=f3e439] [cursor=pointer]
+      - menuitem "Settings" [ref=f3e441] [cursor=pointer]
+    - separator [ref=f3e443]
+    - menuitem "Log out" [ref=f3e444] [cursor=pointer]

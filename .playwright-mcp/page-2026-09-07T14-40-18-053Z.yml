@@ -1,0 +1,424 @@
+- generic [ref=f8e1]:
+  - generic [ref=f8e2]:
+    - complementary [ref=f8e5]:
+      - generic [ref=f8e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f8e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f8e8]:
+            - generic [ref=f8e9]: Rawayie Domyat
+            - generic [ref=f8e10]: Admin Panel
+        - generic [ref=f8e11]: Super Admin
+      - navigation "Admin menu" [ref=f8e15]:
+        - generic [ref=f8e16]: Main Menu
+        - list [ref=f8e17]:
+          - listitem [ref=f8e18]:
+            - link "Dashboard" [ref=f8e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f8e27]:
+            - link "Articles" [ref=f8e28] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f8e33]:
+            - link "Comments" [ref=f8e34] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f8e39]:
+            - link "Categories" [ref=f8e40] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f8e47]:
+            - link "Tags" [ref=f8e48] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f8e54]:
+            - link "Media" [ref=f8e55] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f8e61]:
+            - link "Users" [ref=f8e62] [cursor=pointer]:
+              - /url: /en/admin/users
+          - listitem [ref=f8e69]:
+            - link "Audit Log" [ref=f8e70] [cursor=pointer]:
+              - /url: /en/admin/audit-log
+      - link "Back to site Public website" [ref=f8e76] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f8e77]: Back to site
+        - generic [ref=f8e83]: Public website
+    - generic [ref=f8e84]:
+      - banner [ref=f8e85]:
+        - generic [ref=f8e87]:
+          - generic [ref=f8e88]:
+            - generic [ref=f8e89]: Dashboard
+            - generic [ref=f8e94]: /
+          - heading "Dashboard" [level=2] [ref=f8e95]
+        - generic [ref=f8e96]:
+          - link "Back to site" [ref=f8e97] [cursor=pointer]:
+            - /url: /en
+          - button "Switch to light mode" [ref=f8e107]
+          - button "التبديل إلى العربية" [ref=f8e112] [cursor=pointer]:
+            - generic [ref=f8e116]: عربي
+            - generic [ref=f8e117]: العربية
+          - button "Notifications" [ref=f8e118]
+          - button "Profile" [expanded] [ref=f8e119] [cursor=pointer]:
+            - generic [ref=f8e120]: M
+      - main [ref=f8e122]:
+        - generic [ref=f8e123]:
+          - heading "Editorial Dashboard" [level=1] [ref=f8e124]
+          - generic [ref=f8e126]:
+            - generic [ref=f8e127]:
+              - generic [ref=f8e128]:
+                - generic [ref=f8e129]: Command & Editorial Center
+                - generic [ref=f8e134]: مشرف عام
+                - generic [ref=f8e136]: System operational
+              - heading "مرحباً، Maha Nassar" [level=1] [ref=f8e139]
+              - paragraph [ref=f8e140]: Manage and publish content, moderate comments, and track the growth of Rawaya Domyat editorial platform.
+            - generic [ref=f8e141]:
+              - link "New Article" [ref=f8e142] [cursor=pointer]:
+                - /url: /en/studio/articles/new
+              - link "Review Articles" [ref=f8e144] [cursor=pointer]:
+                - /url: /en/admin/articles
+              - link "Moderate Comments" [ref=f8e146] [cursor=pointer]:
+                - /url: /en/admin/comments
+          - generic [ref=f8e149]:
+            - link "Articles by status 10 / 4 10 Published Articles · 4 Drafts Overview" [ref=f8e150] [cursor=pointer]:
+              - /url: /admin/articles
+              - generic [ref=f8e151]:
+                - generic [ref=f8e153]:
+                  - paragraph [ref=f8e154]: Articles by status
+                  - generic [ref=f8e155]: 10 / 4
+                - generic [ref=f8e161]:
+                  - generic [ref=f8e162]: 10 Published Articles · 4 Drafts
+                  - generic [ref=f8e163]: Overview
+            - link "Pending Review 0 All clear All clear" [ref=f8e164] [cursor=pointer]:
+              - /url: /admin/articles?status=PENDING_REVIEW
+              - generic [ref=f8e165]:
+                - generic [ref=f8e167]:
+                  - paragraph [ref=f8e168]: Pending Review
+                  - generic [ref=f8e169]: "0"
+                - generic [ref=f8e176]:
+                  - generic [ref=f8e177]: All clear
+                  - generic [ref=f8e178]: All clear
+            - link "Pending Comments 0 All clear All clear" [ref=f8e179] [cursor=pointer]:
+              - /url: /admin/comments
+              - generic [ref=f8e180]:
+                - generic [ref=f8e182]:
+                  - paragraph [ref=f8e183]: Pending Comments
+                  - generic [ref=f8e184]: "0"
+                - generic [ref=f8e189]:
+                  - generic [ref=f8e190]: All clear
+                  - generic [ref=f8e191]: All clear
+            - link "Total Users 12 أعضاء وكتّاب وقراء مسجلين المجتمع" [ref=f8e192] [cursor=pointer]:
+              - /url: /admin/users
+              - generic [ref=f8e193]:
+                - generic [ref=f8e195]:
+                  - paragraph [ref=f8e196]: Total Users
+                  - generic [ref=f8e197]: "12"
+                - generic [ref=f8e205]:
+                  - generic [ref=f8e206]: أعضاء وكتّاب وقراء مسجلين
+                  - generic [ref=f8e207]: المجتمع
+          - generic [ref=f8e466]:
+            - generic [ref=f8e467]:
+              - generic [ref=f8e468]:
+                - generic [ref=f8e469]:
+                  - heading "Community & Growth Analytics" [level=2] [ref=f8e474]
+                  - generic [ref=f8e475]: مباشر
+                - paragraph [ref=f8e476]: Track user registrations and editorial team activity over time
+              - generic [ref=f8e477]:
+                - generic [ref=f8e485]:
+                  - paragraph [ref=f8e486]: Active Authors
+                  - paragraph [ref=f8e487]: "8"
+                - generic [ref=f8e495]:
+                  - paragraph [ref=f8e496]: إجمالي التسجيلات
+                  - paragraph [ref=f8e497]: "13"
+                - generic [ref=f8e498]: تفاعل مستمر للكتّاب
+            - generic [ref=f8e504]:
+              - generic [ref=f8e505]:
+                - generic [ref=f8e506]:
+                  - generic [ref=f8e508]: Registrations
+                  - generic [ref=f8e509]: · وتيرة التسجيل الدورية
+                - generic [ref=f8e510]: "أعلى ذروة: 6 تسجيل"
+              - application [ref=f8e514]:
+                - generic [ref=f8e529]:
+                  - generic [ref=f8e530]:
+                    - generic [ref=f8e531]: August 15, 2026
+                    - generic [ref=f8e533]: August 16, 2026
+                    - generic [ref=f8e535]: August 19, 2026
+                    - generic [ref=f8e537]: August 25, 2026
+                    - generic [ref=f8e539]: August 27, 2026
+                  - generic [ref=f8e541]:
+                    - generic [ref=f8e542]: "0"
+                    - generic [ref=f8e544]: "2"
+                    - generic [ref=f8e546]: "4"
+                    - generic [ref=f8e548]: "6"
+                    - generic [ref=f8e550]: "8"
+          - generic [ref=f8e208]:
+            - generic [ref=f8e209]:
+              - generic [ref=f8e210]:
+                - heading "Quick Management Tools" [level=2] [ref=f8e211]
+                - paragraph [ref=f8e216]: Instant access to core editorial and moderation workflows
+              - generic [ref=f8e217]: 4 مساحات إدارة
+            - generic [ref=f8e218]:
+              - link "التفاعل والتعليقات Moderate Comments مراقبة تعليقات القراء، الاعتماد، وحجب الرسائل المزعجة" [ref=f8e219] [cursor=pointer]:
+                - /url: /en/admin/comments
+                - generic [ref=f8e229]:
+                  - generic [ref=f8e230]: التفاعل والتعليقات
+                  - heading "Moderate Comments" [level=3] [ref=f8e232]
+                  - paragraph [ref=f8e233]: مراقبة تعليقات القراء، الاعتماد، وحجب الرسائل المزعجة
+              - link "الأصول الرقمية Media Library رفع وإدارة صور المقالات، الأبعاد، والنصوص البديلة" [ref=f8e234] [cursor=pointer]:
+                - /url: /en/admin/media
+                - generic [ref=f8e246]:
+                  - generic [ref=f8e247]: الأصول الرقمية
+                  - heading "Media Library" [level=3] [ref=f8e249]
+                  - paragraph [ref=f8e250]: رفع وإدارة صور المقالات، الأبعاد، والنصوص البديلة
+              - link "الهيكل والتصنيفات Categories تنظيم تبويبات المحتوى، الأيقونات، والأوصاف التحريرية" [ref=f8e251] [cursor=pointer]:
+                - /url: /en/admin/categories
+                - generic [ref=f8e264]:
+                  - generic [ref=f8e265]: الهيكل والتصنيفات
+                  - heading "Categories" [level=3] [ref=f8e267]
+                  - paragraph [ref=f8e268]: تنظيم تبويبات المحتوى، الأيقونات، والأوصاف التحريرية
+              - link "الأمان والرقابة System Audit Log سجل العمليات الحساسة، تغييرات الأدوار، وحركات الرقابة" [ref=f8e269] [cursor=pointer]:
+                - /url: /en/admin/audit-log
+                - generic [ref=f8e279]:
+                  - generic [ref=f8e280]: الأمان والرقابة
+                  - heading "System Audit Log" [level=3] [ref=f8e282]
+                  - paragraph [ref=f8e283]: سجل العمليات الحساسة، تغييرات الأدوار، وحركات الرقابة
+          - generic [ref=f8e284]:
+            - generic [ref=f8e552]:
+              - generic [ref=f8e553]:
+                - generic [ref=f8e554]:
+                  - heading "Top Performing Articles" [level=2] [ref=f8e555]
+                  - paragraph [ref=f8e560]: Most read and bookmarked editorial stories across the platform
+                - generic [ref=f8e561]: أفضل 5 مقالات
+              - table [ref=f8e564]:
+                - rowgroup [ref=f8e565]:
+                  - row [ref=f8e566]:
+                    - columnheader "#" [ref=f8e567]
+                    - columnheader "Top Performing Articles" [ref=f8e568]
+                    - columnheader "Views" [ref=f8e569]
+                    - columnheader "Bookmarks" [ref=f8e570]
+                    - columnheader "Preview" [ref=f8e571]
+                - rowgroup [ref=f8e573]:
+                  - row [ref=f8e574]:
+                    - cell "#1" [ref=f8e575]
+                    - cell [ref=f8e580]:
+                      - link "دليل الشواطئ" [ref=f8e581] [cursor=pointer]:
+                        - /url: /en/articles/beach-guide-published
+                    - cell "181" [ref=f8e582]
+                    - cell "0" [ref=f8e588]
+                    - cell [ref=f8e593]:
+                      - link "Preview" [ref=f8e594] [cursor=pointer]:
+                        - /url: /en/articles/beach-guide-published
+                  - row [ref=f8e600]:
+                    - cell "#2" [ref=f8e601]
+                    - cell [ref=f8e610]:
+                      - link:
+                        - /url: /en/articles/old-city-guide-published
+                    - cell "58" [ref=f8e611]
+                    - cell "0" [ref=f8e617]
+                    - cell [ref=f8e622]:
+                      - link "Preview" [ref=f8e623] [cursor=pointer]:
+                        - /url: /en/articles/old-city-guide-published
+                  - row [ref=f8e629]:
+                    - cell "#3" [ref=f8e630]
+                    - cell [ref=f8e639]:
+                      - link "مطاعم البحر" [ref=f8e640] [cursor=pointer]:
+                        - /url: /en/articles/seaside-restaurants-published
+                    - cell "37" [ref=f8e641]
+                    - cell "1" [ref=f8e647]
+                    - cell [ref=f8e652]:
+                      - link "Preview" [ref=f8e653] [cursor=pointer]:
+                        - /url: /en/articles/seaside-restaurants-published
+                  - row [ref=f8e659]:
+                    - cell "#4" [ref=f8e660]
+                    - cell [ref=f8e663]:
+                      - link "طابية عرابي" [ref=f8e664] [cursor=pointer]:
+                        - /url: /en/articles/tabyh-araby
+                    - cell "24" [ref=f8e665]
+                    - cell "1" [ref=f8e671]
+                    - cell [ref=f8e676]:
+                      - link "Preview" [ref=f8e677] [cursor=pointer]:
+                        - /url: /en/articles/tabyh-araby
+                  - row [ref=f8e683]:
+                    - cell "#5" [ref=f8e684]
+                    - cell [ref=f8e687]:
+                      - link "ll" [ref=f8e688] [cursor=pointer]:
+                        - /url: /en/articles/ll
+                    - cell "13" [ref=f8e689]
+                    - cell "0" [ref=f8e695]
+                    - cell [ref=f8e700]:
+                      - link "Preview" [ref=f8e701] [cursor=pointer]:
+                        - /url: /en/articles/ll
+            - generic [ref=f8e290]:
+              - generic [ref=f8e291]:
+                - generic [ref=f8e299]:
+                  - heading "أحدث الأعضاء والمسجلين" [level=3] [ref=f8e300]
+                  - paragraph [ref=f8e301]: آخر 5 حسابات مسجلة في المنصة وأدوارهم
+                - link "عرض الكل" [ref=f8e302] [cursor=pointer]:
+                  - /url: /en/admin/users
+              - generic [ref=f8e307]:
+                - generic [ref=f8e707]:
+                  - generic [ref=f8e708]:
+                    - generic [ref=f8e709]: A
+                    - generic [ref=f8e711]:
+                      - paragraph [ref=f8e712]: Amr Khaled Alnajjar
+                      - paragraph [ref=f8e713]: amrkh4409@gmail.com
+                  - generic [ref=f8e714]:
+                    - generic [ref=f8e715]: August 27, 2026
+                    - generic [ref=f8e716]: مشرف عام
+                - generic [ref=f8e717]:
+                  - generic [ref=f8e718]:
+                    - generic [ref=f8e719]: F
+                    - generic [ref=f8e721]:
+                      - paragraph [ref=f8e722]: Fix Test
+                      - paragraph [ref=f8e723]: fix-test-20260825195854@test.com
+                  - generic [ref=f8e724]:
+                    - generic [ref=f8e725]: August 25, 2026
+                    - generic [ref=f8e726]: محرر
+                - generic [ref=f8e727]:
+                  - generic [ref=f8e728]:
+                    - generic [ref=f8e729]: P
+                    - generic [ref=f8e731]:
+                      - paragraph [ref=f8e732]: Proxy Test
+                      - paragraph [ref=f8e733]: proxy-test-20260825195757@test.com
+                  - generic [ref=f8e734]:
+                    - generic [ref=f8e735]: August 25, 2026
+                    - generic [ref=f8e736]: قارئ
+                - generic [ref=f8e737]:
+                  - generic [ref=f8e738]:
+                    - generic [ref=f8e739]: A
+                    - generic [ref=f8e741]:
+                      - paragraph [ref=f8e742]: Amr Khaled Abbas
+                      - paragraph [ref=f8e743]: amrw4409@gmail.com
+                  - generic [ref=f8e744]:
+                    - generic [ref=f8e745]: August 19, 2026
+                    - generic [ref=f8e746]: كاتب
+                - generic [ref=f8e747]:
+                  - generic [ref=f8e748]:
+                    - generic [ref=f8e749]: A
+                    - generic [ref=f8e751]:
+                      - paragraph [ref=f8e752]: ayman
+                      - paragraph [ref=f8e753]: ayman@gmail.com
+                  - generic [ref=f8e754]:
+                    - generic [ref=f8e755]: August 16, 2026
+                    - generic [ref=f8e756]: قارئ
+              - generic [ref=f8e343]:
+                - generic [ref=f8e344]: إدارة الصلاحيات وسقف التعيينات
+                - link "لوحة المستخدمين والأدوار ←" [ref=f8e345] [cursor=pointer]:
+                  - /url: /en/admin/users
+            - generic [ref=f8e347]:
+              - generic [ref=f8e348]:
+                - generic [ref=f8e355]:
+                  - heading "مكتبة الوسائط" [level=3] [ref=f8e356]
+                  - paragraph [ref=f8e357]: الأصول الرقمية والمعالجة
+                - link "المكتبة" [ref=f8e358] [cursor=pointer]:
+                  - /url: /en/admin/media
+              - generic [ref=f8e363]:
+                - generic [ref=f8e364]:
+                  - generic [ref=f8e365]:
+                    - generic [ref=f8e366]: أحدث الوسائط المرفوعة
+                    - generic [ref=f8e757]: 7 أصل
+                  - generic [ref=f8e367]:
+                    - link [ref=f8e758] [cursor=pointer]:
+                      - /url: https://pub-94b045f60c684aceaf33eac281b8eb20.r2.dev/o9o1ccfvsgp2vkdhhqoaum0w.webp
+                      - img "gg" [ref=f8e759]
+                    - link [ref=f8e764] [cursor=pointer]:
+                      - /url: https://pub-94b045f60c684aceaf33eac281b8eb20.r2.dev/u68y31zadf67w17vsfy2brhh.webp
+                      - img "أصل وسائط" [ref=f8e765]
+                    - link [ref=f8e770] [cursor=pointer]:
+                      - /url: https://pub-94b045f60c684aceaf33eac281b8eb20.r2.dev/n6rt7zcm7nbth5v5l2ev142b.webp
+                      - img "أصل وسائط" [ref=f8e771]
+                - generic [ref=f8e371]:
+                  - generic [ref=f8e372]:
+                    - generic [ref=f8e373]: الصيغ المعتمدة
+                    - paragraph [ref=f8e378]: WebP, PNG, JPEG
+                  - generic [ref=f8e379]:
+                    - generic [ref=f8e380]: الحد الأقصى
+                    - paragraph [ref=f8e384]: 5 ميجابايت
+                - generic [ref=f8e385]:
+                  - generic [ref=f8e386]: معالجة تلقائية ذكية
+                  - paragraph [ref=f8e391]: ضغط وتحويل تلقائي إلى صيغة WebP فائقة الكفاءة مع تهيئة نصوص SEO البديلة.
+              - generic [ref=f8e392]:
+                - link "رفع وسائط بالاستوديو" [ref=f8e393] [cursor=pointer]:
+                  - /url: /en/studio/media
+                - link "إدارة كافة الوسائط والأصول ←" [ref=f8e398] [cursor=pointer]:
+                  - /url: /en/admin/media
+            - generic [ref=f8e401]:
+              - generic [ref=f8e402]:
+                - generic [ref=f8e408]:
+                  - heading "سجل أنشطة وعمليات النظام الحديثة" [level=3] [ref=f8e409]
+                  - paragraph [ref=f8e410]: آخر 8 عمليات رقابية وتغييرات أمنية موثقة في النظام
+                - link "عرض السجل بالكامل" [ref=f8e411] [cursor=pointer]:
+                  - /url: /en/admin/audit-log
+              - generic [ref=f8e416]:
+                - generic [ref=f8e776]:
+                  - generic [ref=f8e777]:
+                    - generic [ref=f8e778]: user unbanned
+                    - generic [ref=f8e779]: "الكيان: user"
+                  - generic [ref=f8e780]:
+                    - generic [ref=f8e781]: Amr Khaled Alnajjar
+                    - generic [ref=f8e786]: September 7, 2026
+                - generic [ref=f8e791]:
+                  - generic [ref=f8e792]:
+                    - generic [ref=f8e793]: user role changed
+                    - generic [ref=f8e794]: "الكيان: user"
+                  - generic [ref=f8e795]:
+                    - generic [ref=f8e796]: Amr Khaled Alnajjar
+                    - generic [ref=f8e801]: September 7, 2026
+                - generic [ref=f8e806]:
+                  - generic [ref=f8e807]:
+                    - generic [ref=f8e808]: user role changed
+                    - generic [ref=f8e809]: "الكيان: user"
+                  - generic [ref=f8e810]:
+                    - generic [ref=f8e811]: Amr Khaled Alnajjar
+                    - generic [ref=f8e816]: September 7, 2026
+                - generic [ref=f8e821]:
+                  - generic [ref=f8e822]:
+                    - generic [ref=f8e823]: user role changed
+                    - generic [ref=f8e824]: "الكيان: user"
+                  - generic [ref=f8e825]:
+                    - generic [ref=f8e826]: Amr Khaled Alnajjar
+                    - generic [ref=f8e831]: September 7, 2026
+                - generic [ref=f8e836]:
+                  - generic [ref=f8e837]:
+                    - generic [ref=f8e838]: user role changed
+                    - generic [ref=f8e839]: "الكيان: user"
+                  - generic [ref=f8e840]:
+                    - generic [ref=f8e841]: Amr Khaled Alnajjar
+                    - generic [ref=f8e846]: September 7, 2026
+                - generic [ref=f8e851]:
+                  - generic [ref=f8e852]:
+                    - generic [ref=f8e853]: user banned
+                    - generic [ref=f8e854]: "الكيان: user"
+                  - generic [ref=f8e855]:
+                    - generic [ref=f8e856]: Amr Khaled Alnajjar
+                    - generic [ref=f8e861]: September 7, 2026
+                - generic [ref=f8e866]:
+                  - generic [ref=f8e867]:
+                    - generic [ref=f8e868]: user unbanned
+                    - generic [ref=f8e869]: "الكيان: user"
+                  - generic [ref=f8e870]:
+                    - generic [ref=f8e871]: Amr Khaled Alnajjar
+                    - generic [ref=f8e876]: September 7, 2026
+                - generic [ref=f8e881]:
+                  - generic [ref=f8e882]:
+                    - generic [ref=f8e883]: user role changed
+                    - generic [ref=f8e884]: "الكيان: user"
+                  - generic [ref=f8e885]:
+                    - generic [ref=f8e886]: Amr Khaled Alnajjar
+                    - generic [ref=f8e891]: September 7, 2026
+              - generic [ref=f8e452]:
+                - generic [ref=f8e453]: سجل غير قابل للتعديل يوثق الفاعل ومعرّف الـ IP
+                - link "سجل التدقيق الشامل ←" [ref=f8e454] [cursor=pointer]:
+                  - /url: /en/admin/audit-log
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f8e460] [cursor=pointer]
+  - alert [ref=f8e464]
+  - generic [aria-hidden] [ref=f8e896]: "0"
+  - menu "Profile" [active] [ref=f8e898]:
+    - generic [ref=f8e900]:
+      - paragraph [ref=f8e901]: Maha Nassar
+      - paragraph [ref=f8e902]: maha.superadmin@rawayie.test
+    - separator [ref=f8e903]
+    - generic [ref=f8e904]:
+      - menuitem "Profile" [ref=f8e905] [cursor=pointer]
+      - menuitem "My Articles" [ref=f8e907] [cursor=pointer]
+      - menuitem "My Bookmarks" [ref=f8e909] [cursor=pointer]
+      - menuitem "Notifications" [ref=f8e911] [cursor=pointer]
+      - menuitem "Settings" [ref=f8e913] [cursor=pointer]
+    - separator [ref=f8e915]
+    - menuitem "Log out" [ref=f8e916] [cursor=pointer]

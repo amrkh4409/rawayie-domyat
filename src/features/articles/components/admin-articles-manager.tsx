@@ -28,20 +28,20 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
-const STATUS_FILTERS: { key: "ALL" | ArticleStatus; label: string }[] = [
-  { key: "ALL", label: "الكل" },
-  { key: "PENDING_REVIEW", label: "قيد المراجعة" },
-  { key: "DRAFT", label: "مسودات" },
-  { key: "PUBLISHED", label: "منشور" },
-  { key: "REJECTED", label: "مرفوض" },
-  { key: "ARCHIVED", label: "مؤرشف" },
+const STATUS_FILTERS: { key: "ALL" | ArticleStatus; labelKey: string }[] = [
+  { key: "ALL", labelKey: "filterAll" },
+  { key: "PENDING_REVIEW", labelKey: "statusPendingReview" },
+  { key: "DRAFT", labelKey: "statusDraft" },
+  { key: "PUBLISHED", labelKey: "statusPublished" },
+  { key: "REJECTED", labelKey: "statusRejected" },
+  { key: "ARCHIVED", labelKey: "statusArchived" },
 ];
 
-const LANG_FILTERS: { key: "ALL" | "AR" | "EN" | "BOTH"; label: string }[] = [
-  { key: "ALL", label: "كل اللغات" },
-  { key: "AR", label: "العربية" },
-  { key: "EN", label: "English" },
-  { key: "BOTH", label: "ثنائي اللغة" },
+const LANG_FILTERS: { key: "ALL" | "AR" | "EN" | "BOTH"; labelKey: string }[] = [
+  { key: "ALL", labelKey: "langAll" },
+  { key: "AR", labelKey: "langAr" },
+  { key: "EN", labelKey: "langEn" },
+  { key: "BOTH", labelKey: "langBoth" },
 ];
 
 interface AdminArticlesManagerProps {
@@ -132,13 +132,13 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary">
                 <Sparkles className="size-3.5" />
-                <span>إدارة المحتوى والتحرير</span>
+                <span>{t("managerBadge")}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-foreground">
                 {t("title")}
               </h1>
               <p className="text-sm text-muted-foreground max-w-xl">
-                استعراض ومراجعة واعتماد جميع مقالات المنصة مع تتبع اللغات المدعومة وحالات النشر.
+                {t("managerDescription")}
               </p>
             </div>
 
@@ -148,7 +148,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                 className="inline-flex items-center gap-2 rounded-2xl border border-primary/50 bg-primary px-4 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <FileEdit className="size-4" />
-                <span>مقال جديد</span>
+                <span>{t("newArticle")}</span>
               </Link>
             </div>
           </div>
@@ -175,7 +175,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                       : "bg-muted/30 border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
-                  <span>{filter.label}</span>
+                  <span>{t(filter.labelKey)}</span>
                   <span
                     className={cn(
                       "rounded-md px-1.5 py-0.2 text-[11px] font-mono",
@@ -198,7 +198,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                 className="ms-auto h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5 rounded-xl border border-dashed border-border/70"
               >
                 <RotateCcw className="size-3" />
-                <span>إعادة ضبط</span>
+                <span>{t("resetFilters")}</span>
               </Button>
             )}
           </div>
@@ -214,7 +214,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="ابحث بالعنوان أو المعرف (Slug)..."
+                placeholder={t("searchPlaceholder")}
                 className="ps-9 pe-9 rounded-xl bg-background text-xs sm:text-sm h-9 border-border/70 focus-visible:ring-1"
               />
               {searchQuery && (
@@ -232,7 +232,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
                 <Languages className="size-3.5 text-primary" />
-                <span>اللغة:</span>
+                <span>{t("language")}</span>
               </span>
               <div className="inline-flex rounded-xl border border-border/70 bg-muted/20 p-0.5">
                 {LANG_FILTERS.map((lang) => (
@@ -247,7 +247,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {lang.label}
+                    {t(lang.labelKey)}
                   </button>
                 ))}
               </div>
@@ -264,8 +264,8 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
             title={t("title")}
             description={
               hasActiveFilters
-                ? "لا توجد مقالات مطابقة لخيارات التصفية المحددة."
-                : "لا توجد مقالات مسجلة في قائمة الإدارة حالياً."
+                ? t("emptyFiltered")
+                : t("emptyManager")
             }
           />
         </FadeInUp>
@@ -276,7 +276,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
             const enTranslation = article.translations.find((tr) => tr.locale === "EN");
             const hasAR = Boolean(arTranslation?.title?.trim());
             const hasEN = Boolean(enTranslation?.title?.trim());
-            const primaryTitle = arTranslation?.title || enTranslation?.title || "(بدون عنوان)";
+            const primaryTitle = arTranslation?.title || enTranslation?.title || t("untitled");
 
             return (
               <div
@@ -316,7 +316,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-2.5 py-0.5 text-xs font-medium text-foreground/90"
                           >
                             <span className="size-1.5 rounded-full bg-primary shrink-0" />
-                            <span>العربية</span>
+                            <span>{t("langLabelAr")}</span>
                           </span>
                         )}
 
@@ -326,19 +326,19 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-2.5 py-0.5 text-xs font-medium text-foreground/90"
                           >
                             <span className="size-1.5 rounded-full bg-blue-500 shrink-0" />
-                            <span>English</span>
+                            <span>{t("langLabelEn")}</span>
                           </span>
                         )}
 
                         {article.isComplete ? (
                           <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-0.5 text-xs font-semibold text-primary">
                             <Globe className="size-3 text-primary shrink-0" />
-                            <span>ثنائي اللغة</span>
+                            <span>{t("langBoth")}</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/30 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                             <span className="size-1.5 rounded-full bg-amber-500/80 shrink-0" />
-                            <span>لغة واحدة</span>
+                            <span>{t("langSingle")}</span>
                           </span>
                         )}
                       </div>
@@ -354,7 +354,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                     href={`/admin/articles/${article.id}`}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-background px-4 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                   >
-                    <span>مراجعة</span>
+                    <span>{t("review")}</span>
                     <ArrowLeft className="size-3.5 rtl:rotate-180" />
                   </Link>
                 </div>
@@ -369,10 +369,14 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
         <FadeInUp delay={0.15}>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/50">
             <div className="text-xs text-muted-foreground font-medium">
-              عرض {(validPage - 1) * PAGE_SIZE + 1} - {Math.min(validPage * PAGE_SIZE, filteredArticles.length)} من إجمالي {filteredArticles.length} مقال
+              {t("paginationRange", {
+                from: (validPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(validPage * PAGE_SIZE, filteredArticles.length),
+                total: filteredArticles.length,
+              })}
             </div>
 
-            <nav className="flex items-center gap-2" aria-label="التنقل بين الصفحات">
+            <nav className="flex items-center gap-2" aria-label={t("paginationNavAria")}>
               <Button
                 variant="outline"
                 size="sm"
@@ -381,7 +385,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                 className="rounded-xl gap-1 text-xs font-bold border-border/80"
               >
                 <ChevronRight className="size-4 rtl:rotate-180" />
-                <span>السابق</span>
+                <span>{t("previous")}</span>
               </Button>
 
               <div className="flex items-center gap-1 px-2">
@@ -409,7 +413,7 @@ export function AdminArticlesManager({ articles }: AdminArticlesManagerProps) {
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 className="rounded-xl gap-1 text-xs font-bold border-border/80"
               >
-                <span>التالي</span>
+                <span>{t("next")}</span>
                 <ChevronLeft className="size-4 rtl:rotate-180" />
               </Button>
             </nav>

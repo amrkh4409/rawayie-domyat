@@ -39,11 +39,12 @@
   --input: #dce4f1;
   --ring: #8ab6f9;
 
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Categorical chart palette (light) — sea blue → teal → sand → clay → navy */
+  --chart-1: oklch(0.55 0.15 252);
+  --chart-2: oklch(0.6 0.11 175);
+  --chart-3: oklch(0.72 0.11 80);
+  --chart-4: oklch(0.58 0.17 35);
+  --chart-5: oklch(0.42 0.1 262);
 
   --sidebar: #fbfcff;
   --sidebar-foreground: #24283b;
@@ -90,11 +91,12 @@
   --input: oklch(1 0 0 / 18%);
   --ring: #4da3ff;
 
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Categorical chart palette (dark) — lighter variants for contrast on cards */
+  --chart-1: oklch(0.72 0.14 252);
+  --chart-2: oklch(0.78 0.1 175);
+  --chart-3: oklch(0.85 0.1 80);
+  --chart-4: oklch(0.76 0.15 35);
+  --chart-5: oklch(0.6 0.09 262);
 
   --sidebar: #171b26;
   --sidebar-foreground: #e4e7ee;
@@ -142,11 +144,12 @@
     --input: oklch(1 0 0 / 18%);
     --ring: #4da3ff;
 
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* Categorical chart palette (dark) — lighter variants for contrast on cards */
+    --chart-1: oklch(0.72 0.14 252);
+    --chart-2: oklch(0.78 0.1 175);
+    --chart-3: oklch(0.85 0.1 80);
+    --chart-4: oklch(0.76 0.15 35);
+    --chart-5: oklch(0.6 0.09 262);
 
     --sidebar: #171b26;
     --sidebar-foreground: #e4e7ee;
@@ -470,5 +473,33 @@
 .scroll-fade-bottom {
   mask-image: linear-gradient(to top, transparent 0%, black 2rem);
   -webkit-mask-image: linear-gradient(to top, transparent 0%, black 2rem);
+}
+
+/* ─── Scrollbar Utilities ────────────────────────────────────────────── */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.2);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
 }
 

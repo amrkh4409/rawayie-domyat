@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 
 import { ArticleEditorForm } from "@/features/articles/components/article-editor-form";
 import { getAdminArticles } from "@/lib/api/articles";
@@ -24,18 +25,32 @@ export default async function AdminArticleDetailPage({
   const cookieStore = await cookies();
   const apiLocale: Locale = locale === "en" ? "EN" : "AR";
 
-  const [list, adminList] = await Promise.all([
-    // Flat view — header title + author name.
-    getAdminArticles(
-      { limit: ADMIN_ARTICLES_FIND_PAGE },
-      { cookie: cookieStore.toString() },
-    ),
-    // ALL view — full admin article for the editor form.
-    getAdminArticles(
-      { limit: ADMIN_ARTICLES_FIND_PAGE, locale: "ALL" },
-      { cookie: cookieStore.toString() },
-    ),
-  ]);
+  let list, adminList;
+  try {
+    [list, adminList] = await Promise.all([
+      // Flat view — header title + author name.
+      getAdminArticles(
+        { limit: ADMIN_ARTICLES_FIND_PAGE },
+        { cookie: cookieStore.toString() },
+      ),
+      // ALL view — full admin article for the editor form.
+      getAdminArticles(
+        { limit: ADMIN_ARTICLES_FIND_PAGE, locale: "ALL" },
+        { cookie: cookieStore.toString() },
+      ),
+    ]);
+  } catch (err) {
+    const isAuthError =
+      (err && typeof err === "object" && "statusCode" in err && (err as { statusCode: number }).statusCode === 401) ||
+      (err && typeof err === "object" && "name" in err && (err as { name: string }).name === "SessionExpiredError");
+    if (isAuthError) {
+      redirect({
+        href: { pathname: "/login", query: { next: `/admin/articles/${id}` } },
+        locale,
+      });
+    }
+    throw err;
+  }
 
   const article = adminList.items.find((a) => a.id === id);
   if (!article) notFound();

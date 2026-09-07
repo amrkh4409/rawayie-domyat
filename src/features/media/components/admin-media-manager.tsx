@@ -737,12 +737,12 @@ export function AdminMediaManager() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/40 hover:bg-transparent">
-                    <TableHead className="w-16 text-start">الصورة</TableHead>
+                    <TableHead className="w-16 text-start">{t("image")}</TableHead>
                     <TableHead className="text-start">{t("altLabel")}</TableHead>
-                    <TableHead className="text-start">الأبعاد</TableHead>
+                    <TableHead className="text-start">{t("dimensionsLabel")}</TableHead>
                     <TableHead className="text-start">{t("fileSize")}</TableHead>
-                    <TableHead className="text-start">الرافع</TableHead>
-                    <TableHead className="text-end">الإجراءات</TableHead>
+                    <TableHead className="text-start">{t("uploader")}</TableHead>
+                    <TableHead className="text-end">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -891,7 +891,7 @@ export function AdminMediaManager() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
                 <div className="space-y-0.5 rounded-xl border border-border/40 bg-muted/10 p-3">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                    الأبعاد
+                    {t("dimensionsLabel")}
                   </span>
                   <p className="font-mono font-bold text-foreground">
                     {activeMediaDetail.width && activeMediaDetail.height
@@ -920,7 +920,7 @@ export function AdminMediaManager() {
 
                 <div className="space-y-0.5 rounded-xl border border-border/40 bg-muted/10 p-3">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                    الرافع
+                    {t("uploader")}
                   </span>
                   <p className="truncate font-bold text-foreground">
                     {activeMediaDetail.uploadedByName}
@@ -971,7 +971,7 @@ export function AdminMediaManager() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-foreground hover:bg-accent/80 transition-colors"
               >
-                <span>فتح في نافذة جديدة</span>
+                <span>{t("openNewTab")}</span>
                 <ExternalLink className="size-3.5" />
               </a>
             )}

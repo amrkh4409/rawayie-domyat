@@ -1,0 +1,93 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - complementary:
+          - generic:
+            - link:
+              - /url: /en/admin/dashboard
+              - generic:
+                - generic: Rawayie Domyat
+                - generic: Admin Panel
+            - generic: Admin
+          - navigation:
+            - generic: Main Menu
+            - list:
+              - listitem:
+                - link:
+                  - /url: /en/admin/dashboard
+                  - generic: Dashboard
+              - listitem:
+                - link:
+                  - /url: /en/admin/articles
+                  - generic: Articles
+              - listitem:
+                - link:
+                  - /url: /en/admin/comments
+                  - generic: Comments
+              - listitem:
+                - link:
+                  - /url: /en/admin/categories
+                  - generic: Categories
+              - listitem:
+                - link:
+                  - /url: /en/admin/tags
+                  - generic: Tags
+              - listitem:
+                - link:
+                  - /url: /en/admin/media
+                  - generic: Media
+              - listitem:
+                - link:
+                  - /url: /en/admin/users
+                  - generic: Users
+          - generic:
+            - link:
+              - /url: /en
+              - generic: Back to site
+              - generic: Public website
+    - generic:
+      - banner:
+        - generic:
+          - generic:
+            - generic:
+              - generic: Dashboard
+              - generic: /
+            - heading [level=2]: Users
+        - generic:
+          - link:
+            - /url: /en
+            - generic: Back to site
+          - button
+          - button:
+            - generic: عربي
+            - generic: العربية
+          - button:
+            - generic: "6"
+          - button:
+            - generic: O
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - heading [level=1]: Maha Nassar
+              - paragraph: maha.superadmin@rawayie.test
+              - generic: SUPER_ADMIN
+            - generic:
+              - button [expanded]: Change role
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f7e127] [cursor=pointer]
+  - alert
+  - generic [aria-hidden]:
+    - dialog:
+      - generic:
+        - heading [level=2]: Change role
+      - combobox [expanded]
+      - generic:
+        - button [disabled]: Change role
+      - button:
+        - generic: Close
+  - listbox [ref=f7e147]:
+    - option "USER" [active] [ref=f7e148]
+    - option "AUTHOR" [ref=f7e150]
+    - option "EDITOR" [ref=f7e152]

@@ -1,0 +1,98 @@
+- generic [ref=f12e1]:
+  - generic [ref=f12e2]:
+    - complementary [ref=f12e5]:
+      - generic [ref=f12e6]:
+        - link "Rawayie Domyat Admin Panel" [ref=f12e7] [cursor=pointer]:
+          - /url: /en/admin/dashboard
+          - generic [ref=f12e8]:
+            - generic [ref=f12e9]: Rawayie Domyat
+            - generic [ref=f12e10]: Admin Panel
+        - generic [ref=f12e11]: Super Admin
+      - navigation "Admin menu" [ref=f12e15]:
+        - generic [ref=f12e16]: Main Menu
+        - list [ref=f12e17]:
+          - listitem [ref=f12e18]:
+            - link "Dashboard" [ref=f12e19] [cursor=pointer]:
+              - /url: /en/admin/dashboard
+          - listitem [ref=f12e27]:
+            - link "Articles" [ref=f12e28] [cursor=pointer]:
+              - /url: /en/admin/articles
+          - listitem [ref=f12e33]:
+            - link "Comments" [ref=f12e34] [cursor=pointer]:
+              - /url: /en/admin/comments
+          - listitem [ref=f12e39]:
+            - link "Categories" [ref=f12e40] [cursor=pointer]:
+              - /url: /en/admin/categories
+          - listitem [ref=f12e47]:
+            - link "Tags" [ref=f12e48] [cursor=pointer]:
+              - /url: /en/admin/tags
+          - listitem [ref=f12e54]:
+            - link "Media" [ref=f12e55] [cursor=pointer]:
+              - /url: /en/admin/media
+          - listitem [ref=f12e61]:
+            - link "Users" [ref=f12e62] [cursor=pointer]:
+              - /url: /en/admin/users
+          - listitem [ref=f12e69]:
+            - link "Audit Log" [active] [ref=f12e70] [cursor=pointer]:
+              - /url: /en/admin/audit-log
+      - link "Back to site Public website" [ref=f12e76] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=f12e77]: Back to site
+        - generic [ref=f12e83]: Public website
+    - generic [ref=f12e84]:
+      - banner [ref=f12e85]:
+        - generic [ref=f12e87]:
+          - generic [ref=f12e88]:
+            - generic [ref=f12e89]: Dashboard
+            - generic [ref=f12e94]: /
+          - heading "Audit Log" [level=2] [ref=f12e255]
+        - generic [ref=f12e96]:
+          - link "Back to site" [ref=f12e97] [cursor=pointer]:
+            - /url: /en
+          - button "Switch to light mode" [ref=f12e107]
+          - button "التبديل إلى العربية" [ref=f12e112] [cursor=pointer]:
+            - generic [ref=f12e116]: عربي
+            - generic [ref=f12e117]: العربية
+          - button "Notifications" [ref=f12e118]
+          - button "Profile" [ref=f12e119] [cursor=pointer]:
+            - generic [ref=f12e120]: M
+      - main [ref=f12e122]:
+        - generic [ref=f12e257]:
+          - heading "Audit Log" [level=1] [ref=f12e258]
+          - table [ref=f12e261]:
+            - rowgroup [ref=f12e262]:
+              - row [ref=f12e263]:
+                - columnheader [ref=f12e264]
+                - columnheader [ref=f12e266]
+                - columnheader [ref=f12e268]
+                - columnheader [ref=f12e270]
+            - rowgroup [ref=f12e272]:
+              - row [ref=f12e273]:
+                - cell [ref=f12e274]
+                - cell [ref=f12e276]
+                - cell [ref=f12e278]
+                - cell [ref=f12e280]
+              - row [ref=f12e282]:
+                - cell [ref=f12e283]
+                - cell [ref=f12e285]
+                - cell [ref=f12e287]
+                - cell [ref=f12e289]
+              - row [ref=f12e291]:
+                - cell [ref=f12e292]
+                - cell [ref=f12e294]
+                - cell [ref=f12e296]
+                - cell [ref=f12e298]
+              - row [ref=f12e300]:
+                - cell [ref=f12e301]
+                - cell [ref=f12e303]
+                - cell [ref=f12e305]
+                - cell [ref=f12e307]
+              - row [ref=f12e309]:
+                - cell [ref=f12e310]
+                - cell [ref=f12e312]
+                - cell [ref=f12e314]
+                - cell [ref=f12e316]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f12e191] [cursor=pointer]
+  - alert [ref=f12e195]: Audit Log
+  - generic [aria-hidden] [ref=f12e253]: "0"
