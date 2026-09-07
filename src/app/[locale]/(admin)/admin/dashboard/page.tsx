@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -12,6 +13,11 @@ import { MediaStatusWidget } from "@/features/dashboard/components/media-status-
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireMinRole } from "@/lib/auth/require-role";
 import { cn } from "@/lib/utils";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return { title: t("dashboard") };
+}
 
 export default async function AdminDashboardPage({
   params,

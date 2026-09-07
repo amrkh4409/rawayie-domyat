@@ -7,6 +7,7 @@ import { dirFor, routing } from "@/i18n/routing";
 import { cairoSans, latinFallback } from "@/lib/fonts";
 import { getServerSession } from "@/lib/auth/session";
 import { Toaster } from "@/components/ui/sonner";
+import { A11yRouteAnnouncer } from "@/components/shared/a11y-route-announcer";
 
 import { AppProviders } from "../providers";
 import "../globals.css";
@@ -56,6 +57,7 @@ export default async function LocaleLayout({
         <script async src="/theme-bootstrap.js" />
         <NextIntlClientProvider>
           <AppProviders initialUser={initialUser}>
+            <A11yRouteAnnouncer />
             {children}
             <Toaster />
           </AppProviders>

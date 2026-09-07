@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { MessagesSquare, Sparkles } from "lucide-react";
 
 import { ModerationQueueTable } from "@/features/comments/components/moderation-queue-table";
 import { FadeInUp } from "@/components/shared/gsap-animations";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return { title: t("comments") };
+}
 
 export default async function AdminCommentsPage() {
   const t = await getTranslations("admin.comments");

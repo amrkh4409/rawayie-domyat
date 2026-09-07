@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 import { StudioShell } from "@/features/studio/components/studio-shell";
 import { StudioMediaLibrary } from "@/features/media/components/studio-media-library";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("studio.nav");
+  return { title: t("media") };
+}
 
 /**
  * /studio/media — Author Media Studio.

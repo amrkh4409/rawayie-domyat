@@ -1,6 +1,23 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
 import { requireMinRole } from "@/lib/auth/require-role";
 import { AdminSidebar } from "@/features/dashboard/components/admin-sidebar";
 import { AdminHeader } from "@/features/dashboard/components/admin-header";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return {
+    title: {
+      template: `%s | ${t("panel")}`,
+      default: t("panel"),
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default async function AdminLayout({
   children,

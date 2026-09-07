@@ -51,7 +51,12 @@ export async function generateMetadata({
     title: category.name ?? undefined,
     description: category.description ?? undefined,
     alternates: {
-      languages: { ar: `/categories/${slug}`, en: `/en/categories/${slug}` },
+      canonical: locale === "en" ? `/en/categories/${slug}` : `/categories/${slug}`,
+      languages: {
+        ar: `/categories/${slug}`,
+        en: `/en/categories/${slug}`,
+        "x-default": `/categories/${slug}`,
+      },
     },
   };
 }

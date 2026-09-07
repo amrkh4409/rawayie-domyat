@@ -21,6 +21,8 @@ export default function robots(): MetadataRoute.Robots {
         "/en/bookmarks",
         "/notifications",
         "/en/notifications",
+        "/components",
+        "/en/components",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

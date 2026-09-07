@@ -15,7 +15,7 @@ export default function AuthLayout({
   const homeT = useTranslations("home");
 
   return (
-    <div className="flex min-h-screen w-full bg-background text-foreground">
+    <main className="flex min-h-screen w-full bg-background text-foreground">
       {/* Visual Estuary Panel (Desktop Only) */}
       <div className="relative hidden flex-col justify-between overflow-hidden border-e border-border/15 bg-linear-to-tr from-[#101420] via-[#1a233a] to-[#12141c] p-12 text-white lg:flex lg:w-1/2">
         {/* Nile & Sea flowing ambient background blobs */}
@@ -76,6 +76,6 @@ export default function AuthLayout({
           {children}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

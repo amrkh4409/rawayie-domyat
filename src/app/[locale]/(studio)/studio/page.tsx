@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { StudioShell } from "@/features/studio/components/studio-shell";
 import { StudioDashboardOverview } from "@/features/studio/components/studio-dashboard-overview";
 import { getMyArticles } from "@/lib/api/articles";
 import { getMyMedia } from "@/lib/api/media";
 import type { ArticleFlatView } from "@/types/api/article";
 import type { MediaResponseDto } from "@/types/api/media";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("studio.nav");
+  return { title: t("overview") };
+}
 
 /**
  * /studio — Author Control Room & Mini Dashboard.

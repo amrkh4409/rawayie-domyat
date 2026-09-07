@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Shield } from "lucide-react";
 
 import { UserTable } from "@/features/users/components/user-table";
 import { requireMinRole } from "@/lib/auth/require-role";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return { title: t("users") };
+}
 
 export default async function AdminUsersPage({
   params,

@@ -1,4 +1,21 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
 import { requireMinRole } from "@/lib/auth/require-role";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("studio.nav");
+  return {
+    title: {
+      template: `%s | ${t("studio")}`,
+      default: t("studio"),
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 /**
  * M6 — the author studio: AUTHOR+ only (mirrors the backend @MinRole(AUTHOR)
@@ -18,5 +35,5 @@ export default async function StudioLayout({
 
   await requireMinRole("AUTHOR", "/studio", locale);
 
-  return <div className="min-h-screen w-full">{children}</div>;
+  return <div className="min-h-screen w-full"><main className="w-full">{children}</main></div>;
 }

@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Activity, Database, Fingerprint, ShieldCheck } from "lucide-react";
 
 import { AuditLogTable } from "@/features/dashboard/components/audit-log-table";
 import { Badge } from "@/components/ui/badge";
 import { requireMinRole } from "@/lib/auth/require-role";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return { title: t("auditLog") };
+}
 
 export default async function AdminAuditLogPage({
   params,

@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { getAdminArticles } from "@/lib/api/articles";
 import { AdminArticlesManager } from "@/features/articles/components/admin-articles-manager";
 
 import { redirect } from "@/i18n/navigation";
 
 const ADMIN_ARTICLES_FETCH_LIMIT = 100;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.nav");
+  return { title: t("articles") };
+}
 
 export default async function AdminArticlesPage({
   params,

@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { StudioShell } from "@/features/studio/components/studio-shell";
 import { StudioArticlesManager } from "@/features/studio/components/studio-articles-manager";
 import { getMyArticles } from "@/lib/api/articles";
@@ -9,6 +11,11 @@ const PAGE_SIZE = 24;
 function resolvePage(raw: string | undefined): number {
   const n = Number(raw);
   return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("studio.nav");
+  return { title: t("articles") };
 }
 
 /**

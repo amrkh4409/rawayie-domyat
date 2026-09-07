@@ -54,7 +54,12 @@ export async function generateMetadata({
     title: article.title ?? undefined,
     description: article.excerpt ?? undefined,
     alternates: {
-      languages: { ar: `/articles/${slug}`, en: `/en/articles/${slug}` },
+      canonical: locale === "en" ? `/en/articles/${slug}` : `/articles/${slug}`,
+      languages: {
+        ar: `/articles/${slug}`,
+        en: `/en/articles/${slug}`,
+        "x-default": `/articles/${slug}`,
+      },
     },
     openGraph: {
       type: "article",
@@ -73,6 +78,7 @@ export default async function ArticleDetailPage({
   const apiLocale = locale.toUpperCase() as Locale;
   const t = await getTranslations("articles.detail");
   const commonT = await getTranslations("common");
+  const siteT = await getTranslations("site");
 
   const article = await getArticle(slug, apiLocale);
   if (!article) notFound();
@@ -101,8 +107,14 @@ export default async function ArticleDetailPage({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
+    description: article.excerpt ?? undefined,
+    image: article.cover?.url ?? "/images/article-fallback.webp",
     datePublished: article.publishedAt,
     author: { "@type": "Person", name: article.author.name },
+    publisher: {
+      "@type": "Organization",
+      name: siteT("name"),
+    },
   };
 
   const backText = t("backToAllIn", {
