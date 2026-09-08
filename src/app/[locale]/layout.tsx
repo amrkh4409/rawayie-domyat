@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -58,6 +59,19 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col">
         <script async src="/theme-bootstrap.js" />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-CY4X1P1ZD8"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-CY4X1P1ZD8');
+          `}
+        </Script>
         <NextIntlClientProvider>
           <AppProviders initialUser={initialUser}>
             <A11yRouteAnnouncer />
