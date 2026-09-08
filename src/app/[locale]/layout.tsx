@@ -33,6 +33,9 @@ export async function generateMetadata({
       template: `%s · ${t("name")}`,
     },
     description: t("tagline"),
+    verification: {
+      google: "7GMu47S4smR2oWN-RRTagjqN7zT-Y18Pjoz_5QCRKgo",
+    },
   };
 }
 
