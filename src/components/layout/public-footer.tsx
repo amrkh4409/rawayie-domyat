@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Anchor, Compass } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
+import { CookieTriggerButton } from "@/features/legal/components/cookie-trigger-button";
 import { ScrollToTopButton } from "./scroll-to-top-button";
 
 export async function PublicFooter() {
@@ -13,6 +14,8 @@ export async function PublicFooter() {
     { href: "/articles", label: t("articles") },
     { href: "/categories", label: t("categories") },
     { href: "/search", label: t("search") },
+    { href: "/terms", label: t("terms") },
+    { href: "/privacy", label: t("privacy") },
   ];
 
   return (
@@ -122,8 +125,8 @@ export async function PublicFooter() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="py-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground text-center sm:text-start">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4">
+        <div className="py-6 border-t border-border/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground text-center md:text-start">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-4">
             <p>
               © {new Date().getFullYear()} {siteT("name")}. {t("rights")}
             </p>
@@ -132,6 +135,18 @@ export async function PublicFooter() {
               <Anchor className="size-3 text-primary" />
               <span>{t("craftedIn")}</span>
             </span>
+            <span className="hidden sm:inline text-border">|</span>
+            <div className="flex items-center gap-3">
+              <Link href="/terms" className="hover:text-primary transition-colors">
+                {t("terms")}
+              </Link>
+              <span>•</span>
+              <Link href="/privacy" className="hover:text-primary transition-colors">
+                {t("privacy")}
+              </Link>
+              <span>•</span>
+              <CookieTriggerButton variant="link" label={t("cookieSettings")} />
+            </div>
           </div>
 
           <ScrollToTopButton label={t("backToTop")} />

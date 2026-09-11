@@ -9,6 +9,7 @@ import { cairoSans, latinFallback } from "@/lib/fonts";
 import { getServerSession } from "@/lib/auth/session";
 import { Toaster } from "@/components/ui/sonner";
 import { A11yRouteAnnouncer } from "@/components/shared/a11y-route-announcer";
+import { CookieConsent } from "@/components/shared/cookie-consent";
 
 import { AppProviders } from "../providers";
 import "../globals.css";
@@ -76,6 +77,7 @@ export default async function LocaleLayout({
           <AppProviders initialUser={initialUser}>
             <A11yRouteAnnouncer />
             {children}
+            <CookieConsent />
             <Toaster />
           </AppProviders>
         </NextIntlClientProvider>

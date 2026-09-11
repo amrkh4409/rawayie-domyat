@@ -28,7 +28,10 @@
     "coastalPill1": "Ras El Bar Coast",
     "coastalPill2": "Furniture & Sweets",
     "coastalPill3": "Nile & Sea Confluence",
-    "coastalPill4": "Heritage & Literature"
+    "coastalPill4": "Heritage & Literature",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "cookieSettings": "Cookie Preferences"
   },
   "home": {
     "welcome": "Welcome to Rawayie Domyat",
@@ -1340,5 +1343,161 @@
         "title": "No log entries"
       }
     }
+  },
+  "terms": {
+    "badge": "Official Legal Document",
+    "title": "Terms of Service & Use",
+    "subtitle": "Rules and guidelines governing the use of Rawaya Domyat platform and participation in its cultural and editorial community",
+    "lastUpdated": "Last updated: September 2026",
+    "readingTime": "7 min read",
+    "print": "Print document",
+    "tabs": {
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
+    "tocTitle": "Document Contents",
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance and Scope of Service",
+        "p1": "Welcome to 'Rawaya Domyat'. By accessing or using our website and associated services, you expressly agree without limitation to abide by these Terms, our Privacy Policy, and all applicable laws and regulations in the Arab Republic of Egypt.",
+        "p2": "The platform is dedicated to documenting the literary, historical, and craftsmanship heritage of Damietta Governorate and providing independent journalism. If you do not agree to these terms, please discontinue using the platform."
+      },
+      "intellectualProperty": {
+        "title": "2. Intellectual Property and Copyright",
+        "p1": "All articles, investigative reports, photographs, illustrations, trademarks, and visual designs published on Rawaya Domyat are protected under Egyptian and international copyright and intellectual property laws.",
+        "p2": "Readers may quote brief excerpts from our articles for non-commercial critical, educational, or news purposes, provided that clear and explicit attribution to 'Rawaya Domyat' is accompanied by a direct link to the original piece. Automated scraping, wholesale reproduction, or commercial republication is strictly prohibited without prior written consent from the editorial board."
+      },
+      "userConduct": {
+        "title": "3. Comments Code of Conduct and Contributions",
+        "p1": "We strive to foster a respectful and constructive environment reflecting the rich culture of Damietta. When submitting comments or interacting with articles, users agree not to post abusive, defamatory, discriminatory, religiously or racially offensive content, or unauthorized advertisements.",
+        "p2": "All comments are subject to moderation by the editorial team. The platform reserves full right to reject, hold, or delete any contribution violating our community standards, and to ban repeat offenders without prior notice."
+      },
+      "userAccounts": {
+        "title": "4. User Accounts and Authors",
+        "p1": "Registration requires accurate, true, and up-to-date information. Users are solely responsible for maintaining the confidentiality of their login credentials and all activities occurring under their account.",
+        "p2": "For registered contributors in Writer's Studio, authors represent and warrant that submitted content is their original creation and grant the platform an exclusive editorial license to publish, translate, and archive the work."
+      },
+      "disclaimer": {
+        "title": "5. Disclaimers and Limitation of Liability",
+        "p1": "Rawaya Domyat exercises diligence and editorial scrutiny to ensure the historical and factual accuracy of content. However, the service is provided 'as is' without warranties of any kind regarding completeness or inadvertent errors.",
+        "p2": "Opinions expressed in bylined articles represent the views of their respective authors and do not necessarily reflect the official stance of Rawaya Domyat or its editorial board."
+      },
+      "modifications": {
+        "title": "6. Modifications and Termination",
+        "p1": "The platform reserves the right to update or modify these Terms at any time in accordance with operational evolutions or legal mandates. Revisions become effective upon posting with an updated revision date.",
+        "p2": "Your continued use of the platform following the posting of changes constitutes acceptance of the revised Terms."
+      },
+      "governingLaw": {
+        "title": "7. Governing Law and Jurisdiction",
+        "p1": "These Terms shall be governed by and construed in accordance with the laws of the Arab Republic of Egypt.",
+        "p2": "The Egyptian courts located in Damietta Governorate shall have exclusive jurisdiction over any disputes or claims arising out of or related to the platform."
+      },
+      "contact": {
+        "title": "8. Legal Inquiries & Contact",
+        "p1": "If you have any legal questions or inquiries regarding these Terms of Service, please contact our dedicated legal team at:",
+        "email": "legal@rawayadomyat.com"
+      }
+    },
+    "contactCard": {
+      "title": "Have a legal inquiry?",
+      "description": "Our legal team and editorial board are always available to address questions regarding copyright and publishing standards.",
+      "cta": "Contact Us"
+    }
+  },
+  "privacy": {
+    "badge": "Data Protection & Privacy",
+    "title": "Privacy Policy & Confidentiality",
+    "subtitle": "We are committed to protecting your privacy and ensuring complete transparency in how your data is collected, utilized, and safeguarded on Rawaya Domyat",
+    "lastUpdated": "Last updated: September 2026",
+    "readingTime": "6 min read",
+    "print": "Print document",
+    "manageCookies": "Manage Cookie Preferences",
+    "tabs": {
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
+    "tocTitle": "Policy Table of Contents",
+    "sections": {
+      "overview": {
+        "title": "1. Our Privacy Commitment",
+        "p1": "At Rawaya Domyat, the privacy of our readers and authors is fundamental. This document transparently outlines the information we collect, why we collect it, how we protect it, and your full rights over your personal data.",
+        "p2": "We adhere to all legal requirements for data protection in the Arab Republic of Egypt and global best practices in digital security."
+      },
+      "dataCollected": {
+        "title": "2. Information We Collect",
+        "p1": "Information you provide directly: When creating an account, reaching out, or submitting a profile (e.g. name, email address, avatar, and author biography).",
+        "p2": "Usage and interaction data: Articles saved in your bookmarks, submitted comments, and theme preferences (dark/light mode).",
+        "p3": "Automated technical data: Browser type, operating system, anonymized IP address, and pages visited gathered via secure cookies."
+      },
+      "dataUsage": {
+        "title": "3. How We Use Your Information",
+        "p1": "Delivering and enhancing the editorial platform: Operating your account, synchronizing bookmarks, and moderating discussions.",
+        "p2": "Communications and alerts: Notifying you when readers reply to your comments or when stories in followed topics are published.",
+        "p3": "Analytics and platform development: Understanding the cultural and editorial topics of highest interest to our Damietta audience, without sharing individual data."
+      },
+      "cookies": {
+        "title": "4. Cookies and Similar Technologies",
+        "p1": "We use cookies to enhance your browsing experience. This includes essential cookies required for session authentication, CSRF security, and storing your theme preference.",
+        "p2": "We also use standard analytics cookies (such as anonymized Google Analytics) to measure readership trends. You have complete control to accept or reject non-essential cookies at any time.",
+        "actionText": "You can update your cookie preferences at any time by clicking below:"
+      },
+      "dataSharing": {
+        "title": "5. Third-Party Sharing and Disclosure",
+        "p1": "We do not sell, rent, or trade our readers' or authors' personal data to any commercial or advertising third parties.",
+        "p2": "We may only share limited data with trusted infrastructure service providers (such as secure cloud hosting and transactional email services) bound by strict confidentiality obligations."
+      },
+      "dataSecurity": {
+        "title": "6. Data Security and Retention",
+        "p1": "We deploy industry-standard encryption protocols (HTTPS / SSL/TLS) and secure HttpOnly cookies to protect your browsing sessions against unauthorized access.",
+        "p2": "Passwords are cryptographic hashes created with modern hashing algorithms; no platform staff member has access to your plaintext password."
+      },
+      "userRights": {
+        "title": "7. Your Rights and Data Choices",
+        "p1": "You hold the right at any time to: access your stored personal information, update profile details, or request full account deletion and erasure of associated data via account settings or by contacting our team.",
+        "p2": "You may also opt out of newsletters or email communications at any time with a single click."
+      },
+      "minors": {
+        "title": "8. Children's Privacy",
+        "p1": "Our editorial platform is aimed at the general public. We do not knowingly collect identifiable information from children under the age of 13. If discovered, we promptly take steps to delete the account and associated records."
+      },
+      "contact": {
+        "title": "9. Contact the Data Protection Officer",
+        "p1": "If you have any questions or wish to exercise your data privacy rights, please reach out to our Data Protection Officer at:",
+        "email": "privacy@rawayadomyat.com"
+      }
+    },
+    "contactCard": {
+      "title": "Your Privacy Matters",
+      "description": "Our support team and Data Protection Officer are readily available to answer questions and fulfill data management requests.",
+      "cta": "Contact DPO"
+    }
+  },
+  "cookieConsent": {
+    "title": "We value your privacy",
+    "description": "We use cookies to elevate your reading experience on Rawaya Domyat, secure your account, and understand how readers interact with our editorial journalism.",
+    "privacyLink": "Privacy Policy",
+    "termsLink": "Terms of Service",
+    "acceptAll": "Accept All",
+    "rejectOptional": "Essential Only",
+    "customize": "Customize Settings",
+    "dialog": {
+      "title": "Cookie Preferences",
+      "description": "Choose which cookie categories you allow the platform to utilize during your visits.",
+      "save": "Save Preferences",
+      "alwaysActive": "Always Active",
+      "essential": {
+        "title": "Essential Cookies",
+        "description": "Strictly necessary for security, user authentication, CSRF validation, and maintaining your appearance settings."
+      },
+      "analytics": {
+        "title": "Analytics Cookies",
+        "description": "Enables anonymous measurement of visitor numbers and trending stories to improve our Damietta editorial content."
+      },
+      "preferences": {
+        "title": "Preferences Cookies",
+        "description": "Remembers your personalized reading layout, font preferences, and customized experience options."
+      }
+    }
   }
 }
+
