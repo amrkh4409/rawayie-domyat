@@ -50,3 +50,27 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export const PLACE_STATUSES = [
+  "DRAFT",
+  "PUBLISHED",
+  "ARCHIVED",
+] as const;
+
+export type PlaceStatus = (typeof PLACE_STATUSES)[number];
+
+export const PLACE_MEDIA_TYPES = ["IMAGE", "VIDEO"] as const;
+
+export type PlaceMediaType = (typeof PLACE_MEDIA_TYPES)[number];
+
+export const PLACE_MEDIA_PROVIDERS = [
+  "UPLOAD",
+  "YOUTUBE",
+  "EXTERNAL",
+] as const;
+
+export type PlaceMediaProvider = (typeof PLACE_MEDIA_PROVIDERS)[number];
+
+export const PLACE_SORTS = ["newest", "mostViewed", "featured"] as const;
+
+export type PlaceSort = (typeof PLACE_SORTS)[number];
