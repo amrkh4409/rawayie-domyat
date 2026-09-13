@@ -8,6 +8,8 @@ import {
   Home,
   Images,
   LayoutDashboard,
+  MapPin,
+  Tags,
   Menu,
   PenTool,
   Plus,
@@ -38,6 +40,8 @@ export function StudioNavbar() {
   const isArticles = pathname.startsWith("/studio/articles") && !pathname.includes("/new");
   const isNewArticle = pathname === "/studio/articles/new";
   const isMedia = pathname.startsWith("/studio/media");
+  const isPlaces = pathname.startsWith("/studio/places");
+  const isPlaceCategories = pathname.startsWith("/studio/place-categories");
 
   const navTabs = [
     {
@@ -51,6 +55,18 @@ export function StudioNavbar() {
       label: t("articles"),
       icon: FileText,
       active: isArticles,
+    },
+    {
+      href: "/studio/places",
+      label: t("places"),
+      icon: MapPin,
+      active: isPlaces,
+    },
+    {
+      href: "/studio/place-categories",
+      label: t("placeCategories"),
+      icon: Tags,
+      active: isPlaceCategories,
     },
     {
       href: "/studio/media",

@@ -12,3 +12,7 @@ export * from "./place-mini-map";
 export * from "./place-media-gallery";
 export * from "./place-detail-hero";
 export * from "./place-json-ld";
+export * from "./place-location-picker";
+export * from "./place-editor-form";
+export * from "./studio-places-manager";
+export * from "./studio-place-categories-manager";
