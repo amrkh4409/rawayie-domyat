@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
+import { FadeInUp } from "@/components/shared/gsap-animations";
 import { PlaceLocationPicker } from "./place-location-picker";
 import type { PlaceCategoryView } from "@/types/api/place-category";
 import type { CreatePlaceBody, PlaceDetailView, PlaceMediaInput } from "@/types/api/place";
@@ -143,12 +144,12 @@ export function PlaceEditorForm({
     e.preventDefault();
 
     if (!arName.trim()) {
-      toast.error(t("arabicName") + " مطلوب");
+      toast.error(t("arabicName"));
       return;
     }
 
     if (!categoryId) {
-      toast.error(t("category") + " مطلوب");
+      toast.error(t("category"));
       return;
     }
 
@@ -204,528 +205,522 @@ export function PlaceEditorForm({
   return (
     <form onSubmit={handleSubmit} className={cn("flex flex-col gap-8", className)}>
       {/* 1. Basic Metadata */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <h3 className="font-bold text-base text-foreground border-b border-border/50 pb-3">
-          {t("basicInfo")}
-        </h3>
+      <FadeInUp>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <h3 className="font-bold font-heading text-base text-foreground border-b border-border/50 pb-3">
+            {t("basicInfo")}
+          </h3>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Category Selector */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("category")}</label>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Category Selector */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("category")}</label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Status Selector */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("status")}</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as PlaceStatus)}
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              >
+                <option value="PUBLISHED">{t("statusPublished")}</option>
+                <option value="DRAFT">{t("statusDraft")}</option>
+                <option value="ARCHIVED">{t("statusArchived")}</option>
+              </select>
+            </div>
           </div>
 
-          {/* Status Selector */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("status")}</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as PlaceStatus)}
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-            >
-              <option value="PUBLISHED">منشور (Published)</option>
-              <option value="DRAFT">مسودة (Draft)</option>
-              <option value="ARCHIVED">مؤرشف (Archived)</option>
-            </select>
+          {/* Featured & Verified Toggles */}
+          <div className="flex flex-wrap items-center gap-6 pt-2">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
+              />
+              <span>{t("featured")}</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
+              <input
+                type="checkbox"
+                checked={isVerified}
+                onChange={(e) => setIsVerified(e.target.checked)}
+                className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
+              />
+              <span>{t("verified")}</span>
+            </label>
           </div>
-        </div>
-
-        {/* Featured & Verified Toggles */}
-        <div className="flex flex-wrap items-center gap-6 pt-2">
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
-            <input
-              type="checkbox"
-              checked={isFeatured}
-              onChange={(e) => setIsFeatured(e.target.checked)}
-              className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
-            />
-            <span>{t("featured")}</span>
-          </label>
-
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
-            <input
-              type="checkbox"
-              checked={isVerified}
-              onChange={(e) => setIsVerified(e.target.checked)}
-              className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
-            />
-            <span>{t("verified")}</span>
-          </label>
-        </div>
-      </section>
+        </section>
+      </FadeInUp>
 
       {/* 2. Bilingual Content Tabs */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <div className="flex items-center justify-between border-b border-border/50 pb-3">
-          <h3 className="font-bold text-base text-foreground">محتوى المكان</h3>
-          <div className="flex rounded-xl bg-muted p-0.5 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setActiveTab("ar")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors cursor-pointer",
-                activeTab === "ar" ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground",
-              )}
-            >
-              العربية (AR)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("en")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors cursor-pointer",
-                activeTab === "en" ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground",
-              )}
-            >
-              English (EN)
-            </button>
-          </div>
-        </div>
-
-        {activeTab === "ar" ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("arabicName")} *
-              </label>
-              <input
-                type="text"
-                required
-                value={arName}
-                onChange={(e) => setArName(e.target.value)}
-                placeholder="مثال: جامع عمرو بن العاص، منارة رأس البر"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("arabicShortDesc")}
-              </label>
-              <input
-                type="text"
-                value={arShortDesc}
-                onChange={(e) => setArShortDesc(e.target.value)}
-                placeholder="سطر واحد يلخص المكان"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("arabicDesc")}
-              </label>
-              <textarea
-                rows={4}
-                value={arDesc}
-                onChange={(e) => setArDesc(e.target.value)}
-                placeholder="نظرة عامة مفصلة عن المكان وتاريخه وأهميته..."
-                className="rounded-xl border border-border/80 bg-background p-3 text-xs text-foreground leading-relaxed focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("arabicAddress")}
-              </label>
-              <input
-                type="text"
-                value={arAddress}
-                onChange={(e) => setArAddress(e.target.value)}
-                placeholder="مثال: ممشى اللسان السياحي، رأس البر"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4" dir="ltr">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("englishName")}
-              </label>
-              <input
-                type="text"
-                value={enName}
-                onChange={(e) => setEnName(e.target.value)}
-                placeholder="e.g. Ras El Bar Lighthouse"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("englishShortDesc")}
-              </label>
-              <input
-                type="text"
-                value={enShortDesc}
-                onChange={(e) => setEnShortDesc(e.target.value)}
-                placeholder="One sentence summary"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("englishDesc")}
-              </label>
-              <textarea
-                rows={4}
-                value={enDesc}
-                onChange={(e) => setEnDesc(e.target.value)}
-                placeholder="Detailed description..."
-                className="rounded-xl border border-border/80 bg-background p-3 text-xs text-foreground leading-relaxed focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-foreground">
-                {t("englishAddress")}
-              </label>
-              <input
-                type="text"
-                value={enAddress}
-                onChange={(e) => setEnAddress(e.target.value)}
-                placeholder="e.g. El Lesan Promenade, Ras El Bar"
-                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 3. Location Picker */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <h3 className="font-bold text-base text-foreground border-b border-border/50 pb-3">
-          {t("coordinates")}
-        </h3>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("latitude")}</label>
-            <input
-              type="number"
-              step="any"
-              required
-              value={latitude}
-              onChange={(e) => setLatitude(Number(e.target.value))}
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-mono text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("longitude")}</label>
-            <input
-              type="number"
-              step="any"
-              required
-              value={longitude}
-              onChange={(e) => setLongitude(Number(e.target.value))}
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-mono text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-            />
-          </div>
-        </div>
-
-        <PlaceLocationPicker
-          latitude={latitude}
-          longitude={longitude}
-          onChange={(lat, lng) => {
-            setLatitude(lat);
-            setLongitude(lng);
-          }}
-        />
-      </section>
-
-      {/* 4. Contact & Social Information */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <h3 className="font-bold text-base text-foreground border-b border-border/50 pb-3">
-          {t("contactInfo")}
-        </h3>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("phone")}</label>
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="057xxxxxxx"
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("email")}</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="contact@place.com"
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("website")}</label>
-            <input
-              type="url"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="https://example.com"
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("googleMapsUrl")}</label>
-            <input
-              type="url"
-              value={googleMapsUrl}
-              onChange={(e) => setGoogleMapsUrl(e.target.value)}
-              placeholder="https://maps.google.com/?q=..."
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("facebook")}</label>
-            <input
-              type="url"
-              value={facebook}
-              onChange={(e) => setFacebook(e.target.value)}
-              placeholder="https://facebook.com/..."
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-foreground">{t("instagram")}</label>
-            <input
-              type="url"
-              value={instagram}
-              onChange={(e) => setInstagram(e.target.value)}
-              placeholder="https://instagram.com/..."
-              className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
-              dir="ltr"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Opening Hours Builder */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <h3 className="font-bold text-base text-foreground border-b border-border/50 pb-3">
-          {t("openingHours")}
-        </h3>
-
-        <div className="flex flex-col gap-3">
-          {DAYS.map((day) => {
-            const sched = openingHours[day] || { open: "09:00", close: "22:00", closed: false };
-            const is24h = sched.open === "00:00" && (sched.close === "23:59" || sched.close === "24:00");
-
-            return (
-              <div
-                key={day}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/50 p-3"
+      <FadeInUp delay={0.05}>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <div className="flex items-center justify-between border-b border-border/50 pb-3">
+            <h3 className="font-bold font-heading text-base text-foreground">
+              {t("basicInfo")}
+            </h3>
+            <div className="flex rounded-xl bg-muted p-0.5 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setActiveTab("ar")}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer",
+                  activeTab === "ar"
+                    ? "bg-background text-foreground shadow-2xs"
+                    : "text-muted-foreground",
+                )}
               >
-                <span className="w-24 text-xs font-bold text-foreground capitalize">
-                  {day}
-                </span>
+                العربية (AR)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("en")}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer",
+                  activeTab === "en"
+                    ? "bg-background text-foreground shadow-2xs"
+                    : "text-muted-foreground",
+                )}
+              >
+                English (EN)
+              </button>
+            </div>
+          </div>
 
-                <div className="flex items-center gap-4">
-                  {/* Closed Toggle */}
-                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(sched.closed)}
-                      onChange={(e) => {
-                        setOpeningHours((prev) => ({
-                          ...prev,
-                          [day]: { ...sched, closed: e.target.checked },
-                        }));
-                      }}
-                      className="size-3.5 rounded-sm"
-                    />
-                    <span>{t("closed")}</span>
-                  </label>
-
-                  {/* 24h Toggle */}
-                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
-                    <input
-                      type="checkbox"
-                      disabled={sched.closed}
-                      checked={is24h}
-                      onChange={(e) => {
-                        setOpeningHours((prev) => ({
-                          ...prev,
-                          [day]: e.target.checked
-                            ? { open: "00:00", close: "23:59", closed: false }
-                            : { open: "09:00", close: "22:00", closed: false },
-                        }));
-                      }}
-                      className="size-3.5 rounded-sm"
-                    />
-                    <span>{t("alwaysOpen")}</span>
-                  </label>
-
-                  {/* Times inputs */}
-                  {!sched.closed && !is24h && (
-                    <div className="flex items-center gap-1.5 text-xs" dir="ltr">
-                      <input
-                        type="time"
-                        value={sched.open || "09:00"}
-                        onChange={(e) =>
-                          setOpeningHours((prev) => ({
-                            ...prev,
-                            [day]: { ...sched, open: e.target.value },
-                          }))
-                        }
-                        className="rounded-lg border border-border bg-card px-2 py-1 text-xs"
-                      />
-                      <span>-</span>
-                      <input
-                        type="time"
-                        value={sched.close || "22:00"}
-                        onChange={(e) =>
-                          setOpeningHours((prev) => ({
-                            ...prev,
-                            [day]: { ...sched, close: e.target.value },
-                          }))
-                        }
-                        className="rounded-lg border border-border bg-card px-2 py-1 text-xs"
-                      />
-                    </div>
-                  )}
-                </div>
+          {activeTab === "ar" ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("arabicName")} *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={arName}
+                  onChange={(e) => setArName(e.target.value)}
+                  placeholder="مثال: جامع البحر، فنار رأس البر"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      {/* 6. Media Gallery Uploader / Links */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-        <h3 className="font-bold text-base text-foreground border-b border-border/50 pb-3">
-          {t("media")}
-        </h3>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("arabicShortDesc")}
+                </label>
+                <input
+                  type="text"
+                  value={arShortDesc}
+                  onChange={(e) => setArShortDesc(e.target.value)}
+                  placeholder="وصف مختصر للمكان يظهر في البطاقات"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
 
-        {/* Add Media Row */}
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={newMediaType}
-            onChange={(e) => setNewMediaType(e.target.value as "IMAGE" | "VIDEO")}
-            className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground"
-          >
-            <option value="IMAGE">{t("image")}</option>
-            <option value="VIDEO">{t("video")}</option>
-          </select>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("arabicDesc")}
+                </label>
+                <textarea
+                  rows={4}
+                  value={arDesc}
+                  onChange={(e) => setArDesc(e.target.value)}
+                  placeholder="تفاصيل تاريخية، مواصفات، ومعلومات إضافية..."
+                  className="w-full rounded-xl border border-border/80 bg-background p-3 text-xs text-foreground leading-relaxed focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
 
-          <input
-            type="url"
-            value={newMediaUrl}
-            onChange={(e) => setNewMediaUrl(e.target.value)}
-            placeholder={t("mediaUrl")}
-            className="h-10 flex-1 min-w-[200px] rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground"
-            dir="ltr"
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("arabicAddress")}
+                </label>
+                <input
+                  type="text"
+                  value={arAddress}
+                  onChange={(e) => setArAddress(e.target.value)}
+                  placeholder="مثال: شارع النيل، رأس البر"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("englishName")}
+                </label>
+                <input
+                  type="text"
+                  value={enName}
+                  onChange={(e) => setEnName(e.target.value)}
+                  placeholder="e.g. Al-Bahr Mosque, Ras El Bar Lighthouse"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("englishShortDesc")}
+                </label>
+                <input
+                  type="text"
+                  value={enShortDesc}
+                  onChange={(e) => setEnShortDesc(e.target.value)}
+                  placeholder="Short description for preview cards"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("englishDesc")}
+                </label>
+                <textarea
+                  rows={4}
+                  value={enDesc}
+                  onChange={(e) => setEnDesc(e.target.value)}
+                  placeholder="Detailed description, historical notes, visitor guide..."
+                  className="w-full rounded-xl border border-border/80 bg-background p-3 text-xs text-foreground leading-relaxed focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-foreground">
+                  {t("englishAddress")}
+                </label>
+                <input
+                  type="text"
+                  value={enAddress}
+                  onChange={(e) => setEnAddress(e.target.value)}
+                  placeholder="e.g. Corniche El Nil, Ras El Bar"
+                  className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      </FadeInUp>
+
+      {/* 3. Location Picker with Map & Presets */}
+      <FadeInUp delay={0.1}>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <h3 className="font-bold font-heading text-base text-foreground border-b border-border/50 pb-3">
+            {t("coordinates")}
+          </h3>
+
+          <PlaceLocationPicker
+            latitude={latitude}
+            longitude={longitude}
+            onChange={(lat, lng) => {
+              setLatitude(lat);
+              setLongitude(lng);
+            }}
           />
 
-          <input
-            type="text"
-            value={newMediaTitle}
-            onChange={(e) => setNewMediaTitle(e.target.value)}
-            placeholder={t("mediaTitle")}
-            className="h-10 w-48 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground"
-          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("latitude")}</label>
+              <input
+                type="number"
+                step="any"
+                value={latitude}
+                onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)}
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-mono text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
 
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("longitude")}</label>
+              <input
+                type="number"
+                step="any"
+                value={longitude}
+                onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)}
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-mono text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+          </div>
+        </section>
+      </FadeInUp>
+
+      {/* 4. Contact & Directions */}
+      <FadeInUp delay={0.15}>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <h3 className="font-bold font-heading text-base text-foreground border-b border-border/50 pb-3">
+            {t("contactInfo")}
+          </h3>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("phone")}</label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="057xxxxxxx"
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("email")}</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="info@example.com"
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("website")}</label>
+              <input
+                type="url"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="https://example.com"
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("googleMapsUrl")}</label>
+              <input
+                type="url"
+                value={googleMapsUrl}
+                onChange={(e) => setGoogleMapsUrl(e.target.value)}
+                placeholder="https://maps.google.com/?q=..."
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("facebook")}</label>
+              <input
+                type="url"
+                value={facebook}
+                onChange={(e) => setFacebook(e.target.value)}
+                placeholder="https://facebook.com/..."
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("instagram")}</label>
+              <input
+                type="url"
+                value={instagram}
+                onChange={(e) => setInstagram(e.target.value)}
+                placeholder="https://instagram.com/..."
+                dir="ltr"
+                className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+          </div>
+        </section>
+      </FadeInUp>
+
+      {/* 5. Weekly Opening Hours */}
+      <FadeInUp delay={0.2}>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <h3 className="font-bold font-heading text-base text-foreground border-b border-border/50 pb-3">
+            {t("openingHours")}
+          </h3>
+
+          <div className="flex flex-col gap-2.5">
+            {DAYS.map((day) => {
+              const sched = openingHours[day] || { open: "09:00", close: "22:00", closed: false };
+              return (
+                <div
+                  key={day}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-muted/20 p-3"
+                >
+                  <span className="w-24 text-xs font-bold text-foreground capitalize">
+                    {day}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={sched.closed || false}
+                        onChange={(e) => {
+                          setOpeningHours((prev) => ({
+                            ...prev,
+                            [day]: { ...sched, closed: e.target.checked },
+                          }));
+                        }}
+                        className="size-3.5 rounded-sm border-border text-destructive focus:ring-destructive/20"
+                      />
+                      <span>{t("closed")}</span>
+                    </label>
+
+                    {!sched.closed && (
+                      <div className="flex items-center gap-2 text-xs">
+                        <input
+                          type="time"
+                          value={sched.open || "09:00"}
+                          onChange={(e) => {
+                            setOpeningHours((prev) => ({
+                              ...prev,
+                              [day]: { ...sched, open: e.target.value },
+                            }));
+                          }}
+                          className="h-8 rounded-lg border border-border/80 bg-background px-2 font-mono text-xs text-foreground"
+                        />
+                        <span className="text-muted-foreground">-</span>
+                        <input
+                          type="time"
+                          value={sched.close || "22:00"}
+                          onChange={(e) => {
+                            setOpeningHours((prev) => ({
+                              ...prev,
+                              [day]: { ...sched, close: e.target.value },
+                            }));
+                          }}
+                          className="h-8 rounded-lg border border-border/80 bg-background px-2 font-mono text-xs text-foreground"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </FadeInUp>
+
+      {/* 6. Media Gallery Items */}
+      <FadeInUp delay={0.25}>
+        <section className="flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <h3 className="font-bold font-heading text-base text-foreground border-b border-border/50 pb-3">
+            {t("media")}
+          </h3>
+
+          {/* Add Media Item Box */}
+          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4">
+            <div className="flex-1 min-w-[200px] flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("mediaUrl")}</label>
+              <input
+                type="url"
+                value={newMediaUrl}
+                onChange={(e) => setNewMediaUrl(e.target.value)}
+                placeholder="https://... (Image or YouTube link)"
+                className="h-9 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground"
+              />
+            </div>
+
+            <div className="w-32 flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("mediaType")}</label>
+              <select
+                value={newMediaType}
+                onChange={(e) => setNewMediaType(e.target.value as any)}
+                className="h-9 rounded-xl border border-border/80 bg-background px-2 text-xs text-foreground"
+              >
+                <option value="IMAGE">{t("image")}</option>
+                <option value="VIDEO">{t("video")}</option>
+              </select>
+            </div>
+
+            <div className="flex-1 min-w-[160px] flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-foreground">{t("mediaTitle")}</label>
+              <input
+                type="text"
+                value={newMediaTitle}
+                onChange={(e) => setNewMediaTitle(e.target.value)}
+                placeholder="Optional title"
+                className="h-9 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddMedia}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors cursor-pointer"
+            >
+              <Plus className="size-3.5" />
+              <span>{t("addMedia")}</span>
+            </button>
+          </div>
+
+          {/* Media Items List */}
+          {mediaList.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {mediaList.map((m, i) => (
+                <div
+                  key={i}
+                  className="relative aspect-video rounded-2xl border border-border/70 bg-muted/40 p-2 flex flex-col justify-between overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-foreground">
+                    <span className="flex items-center gap-1">
+                      {m.type === "VIDEO" ? (
+                        <Video className="size-3 text-primary" />
+                      ) : (
+                        <Camera className="size-3 text-primary" />
+                      )}
+                      <span>{m.type}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMedia(i)}
+                      className="rounded-full bg-destructive/10 p-1 text-destructive hover:bg-destructive/20 cursor-pointer"
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </div>
+                  <span className="line-clamp-2 text-[10px] text-muted-foreground truncate" dir="ltr">
+                    {m.url}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </FadeInUp>
+
+      {/* Submit Button Bar */}
+      <FadeInUp delay={0.3}>
+        <div className="flex items-center justify-end gap-3 border-t border-border/60 pt-6">
           <button
-            type="button"
-            onClick={handleAddMedia}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-secondary px-4 text-xs font-bold text-secondary-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg hover:bg-primary/90 transition-all hover:scale-102 cursor-pointer disabled:opacity-50"
           >
-            <Plus className="size-4" />
-            <span>{t("addMedia")}</span>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>{t("saving")}</span>
+              </>
+            ) : (
+              <>
+                <Check className="size-4" />
+                <span>{t("save")}</span>
+              </>
+            )}
           </button>
         </div>
-
-        {/* Media Items List */}
-        {mediaList.length > 0 && (
-          <div className="flex flex-col gap-2 pt-2">
-            {mediaList.map((item, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-muted/30 p-3 text-xs"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {item.type === "VIDEO" ? (
-                    <Video className="size-4 text-primary shrink-0" />
-                  ) : (
-                    <Camera className="size-4 text-primary shrink-0" />
-                  )}
-                  <span className="font-semibold text-foreground truncate max-w-xs">
-                    {item.title || item.url}
-                  </span>
-                  <span dir="ltr" className="text-[11px] text-muted-foreground truncate max-w-sm">
-                    {item.url}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleRemoveMedia(idx)}
-                  className="text-destructive hover:opacity-80 p-1 cursor-pointer"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Submit Button */}
-      <div className="flex items-center justify-end gap-3 pt-2">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="rounded-2xl border border-border px-6 py-3 text-xs font-bold text-muted-foreground hover:bg-accent transition-colors cursor-pointer"
-        >
-          إلغاء
-        </button>
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-8 py-3 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 transition-all cursor-pointer disabled:opacity-70"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              <span>{t("saving")}</span>
-            </>
-          ) : (
-            <>
-              <Check className="size-4" />
-              <span>{t("save")}</span>
-            </>
-          )}
-        </button>
-      </div>
+      </FadeInUp>
     </form>
   );
 }

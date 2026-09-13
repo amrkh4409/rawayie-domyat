@@ -76,10 +76,10 @@ const mockPlaces: PlaceFlatView[] = [
       slug: "tourism",
       icon: "landmark",
       color: "#0284C7",
-      name: "معالم وسياحة",
+      name: "معالم سياحية",
     },
-    name: "منارة رأس البر",
-    shortDescription: "نقطة اللسان",
+    name: "فنار رأس البر",
+    shortDescription: "منارة ساحلية",
     address: "رأس البر",
     isFallbackLocale: false,
     mediaCount: { images: 1, videos: 0 },
@@ -111,8 +111,8 @@ const mockPlaces: PlaceFlatView[] = [
       name: "مستشفيات",
     },
     name: "مستشفى دمياط التخصصي",
-    shortDescription: "صرح طبي",
-    address: "الأعصر",
+    shortDescription: "مركز طبي",
+    address: "دمياط",
     isFallbackLocale: false,
     mediaCount: { images: 0, videos: 0 },
     createdAt: "2026-09-01T10:00:00Z",
@@ -128,8 +128,8 @@ const mockCategories: PlaceCategoryView[] = [
     color: "#0284C7",
     parentId: null,
     order: 1,
-    name: "معالم وسياحة",
-    description: "أبرز المعالم",
+    name: "معالم سياحية",
+    description: "أماكن سياحية",
     isFallbackLocale: false,
     placeCount: 4,
   },
@@ -141,7 +141,7 @@ const mockCategories: PlaceCategoryView[] = [
     parentId: null,
     order: 2,
     name: "مستشفيات",
-    description: "المراكز الطبية",
+    description: "مرافق صحية",
     isFallbackLocale: false,
     placeCount: 2,
   },
@@ -156,13 +156,13 @@ describe("StudioPlacesManager", () => {
       />,
     );
 
-    expect(screen.getByText("منارة رأس البر")).toBeTruthy();
+    expect(screen.getByText("فنار رأس البر")).toBeTruthy();
     expect(screen.getByText("مستشفى دمياط التخصصي")).toBeTruthy();
 
     const searchInput = screen.getByPlaceholderText("searchPlaceholder");
-    fireEvent.change(searchInput, { target: { value: "منارة" } });
+    fireEvent.change(searchInput, { target: { value: "فنار" } });
 
-    expect(screen.getByText("منارة رأس البر")).toBeTruthy();
+    expect(screen.getByText("فنار رأس البر")).toBeTruthy();
     expect(screen.queryByText("مستشفى دمياط التخصصي")).toBeNull();
   });
 
@@ -177,7 +177,7 @@ describe("StudioPlacesManager", () => {
     const statusSelect = screen.getByDisplayValue("allStatuses");
     fireEvent.change(statusSelect, { target: { value: "DRAFT" } });
 
-    expect(screen.queryByText("منارة رأس البر")).toBeNull();
+    expect(screen.queryByText("فنار رأس البر")).toBeNull();
     expect(screen.getByText("مستشفى دمياط التخصصي")).toBeTruthy();
   });
 });
@@ -190,14 +190,14 @@ describe("StudioPlaceCategoriesManager", () => {
       />,
     );
 
-    expect(screen.getByText("معالم وسياحة")).toBeTruthy();
+    expect(screen.getByText("معالم سياحية")).toBeTruthy();
     expect(screen.getByText("مستشفيات")).toBeTruthy();
 
     const createBtn = screen.getByText("newCategory");
     fireEvent.click(createBtn);
 
     expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("حفظ القسم")).toBeTruthy();
+    expect(screen.getByText("name")).toBeTruthy();
   });
 });
 
@@ -214,8 +214,8 @@ describe("PlaceEditorForm", () => {
     expect(screen.getByTestId("location-picker")).toBeTruthy();
     expect(screen.getByText("save")).toBeTruthy();
 
-    const nameInput = screen.getByPlaceholderText("مثال: جامع عمرو بن العاص، منارة رأس البر");
-    fireEvent.change(nameInput, { target: { value: "حديقة الخالدين" } });
+    const nameInput = screen.getByPlaceholderText("مثال: جامع البحر، فنار رأس البر");
+    fireEvent.change(nameInput, { target: { value: "جامع عمرو بن العاص" } });
 
     const submitBtn = screen.getByText("save").closest("button");
     if (submitBtn) fireEvent.click(submitBtn);

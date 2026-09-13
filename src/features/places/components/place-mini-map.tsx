@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 
 const PlaceMiniMapClient = dynamic(() => import("./place-mini-map-client"), {
   ssr: false,
-  loading: () => <div className="size-full bg-muted/50 animate-pulse rounded-2xl" />,
+  loading: () => (
+    <div className="size-full bg-muted/50 animate-pulse rounded-3xl" />
+  ),
 });
 
 interface PlaceMiniMapProps {
@@ -37,11 +39,11 @@ export function PlaceMiniMap({
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-xs",
+        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-xs transition-all hover:shadow-md",
         className,
       )}
     >
-      <div className="relative h-48 w-full overflow-hidden">
+      <div className="relative h-52 w-full overflow-hidden">
         <PlaceMiniMapClient
           latitude={latitude}
           longitude={longitude}
@@ -54,7 +56,7 @@ export function PlaceMiniMap({
           href={directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="absolute bottom-3 end-3 z-10 inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-background/95 px-3 py-1.5 text-xs font-bold text-foreground shadow-md backdrop-blur-md hover:bg-background transition-colors"
+          className="absolute bottom-3 end-3 z-10 inline-flex items-center gap-1.5 rounded-2xl border border-border/80 bg-background/95 px-3.5 py-2 text-xs font-bold text-foreground shadow-lg backdrop-blur-md hover:bg-background hover:scale-102 transition-all"
         >
           <Navigation className="size-3.5 text-primary" />
           <span>{t("openInGoogleMaps")}</span>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Locate, RotateCcw } from "lucide-react";
+import { Compass, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { Coordinates } from "@/features/places/hooks/use-user-location";
@@ -19,6 +19,13 @@ interface PlaceMapClientProps {
 
 const DAMIETTA_CENTER: [number, number] = [31.4165, 31.8133];
 const DEFAULT_ZOOM = 12;
+
+const DAMIETTA_PRESETS = [
+  { key: "centralDamietta", coords: [31.4165, 31.8133] as [number, number], zoom: 14 },
+  { key: "rasElBar", coords: [31.5165, 31.8188] as [number, number], zoom: 14 },
+  { key: "newDamietta", coords: [31.4385, 31.6668] as [number, number], zoom: 14 },
+  { key: "ezbetElBorg", coords: [31.5036, 31.8415] as [number, number], zoom: 14 },
+];
 
 export default function PlaceMapClient({
   places,
@@ -58,7 +65,6 @@ export default function PlaceMapClient({
 
     // Click outside to deselect
     map.on("click", (e) => {
-      // If clicking directly on map background
       const target = e.originalEvent?.target as HTMLElement | undefined;
       if (target && !target.closest(".custom-place-marker")) {
         onSelectPlace(null);
@@ -92,23 +98,23 @@ export default function PlaceMapClient({
 
     places.forEach((place) => {
       const isSelected = selectedPlace?.id === place.id;
-      const categoryColor = place.category.color || "#0284C7";
+      const categoryColor = place.category.color || "#0075ff";
 
       const markerHtml = `
-        <div class="custom-place-marker relative flex items-center justify-center cursor-pointer transition-transform duration-200 ${
-          isSelected ? "scale-125 z-50" : "hover:scale-110"
+        <div class="custom-place-marker relative flex items-center justify-center cursor-pointer transition-transform duration-300 ${
+          isSelected ? "scale-125 z-50" : "hover:scale-115"
         }">
-          <div class="relative flex items-center justify-center size-9 rounded-full shadow-lg border-2 border-white dark:border-zinc-900 transition-shadow" style="background-color: ${categoryColor};">
+          <div class="relative flex items-center justify-center size-9 rounded-full shadow-xl border-2 border-white dark:border-zinc-900 transition-all" style="background-color: ${categoryColor};">
             ${
               isSelected
-                ? '<span class="absolute -inset-1 rounded-full animate-ping opacity-75" style="background-color: ' +
+                ? '<span class="absolute -inset-2 rounded-full animate-ping opacity-60" style="background-color: ' +
                   categoryColor +
                   ';"></span>'
                 : ""
             }
             <span class="size-3.5 rounded-full bg-white shadow-xs"></span>
           </div>
-          <div class="absolute -bottom-1.5 size-3 rotate-45 border-r-2 border-b-2 border-white dark:border-zinc-900" style="background-color: ${categoryColor};"></div>
+          <div class="absolute -bottom-1.5 size-3 rotate-45 border-r-2 border-b-2 border-white dark:border-zinc-900 shadow-xs" style="background-color: ${categoryColor};"></div>
         </div>
       `;
 
@@ -200,9 +206,33 @@ export default function PlaceMapClient({
     }
   };
 
+  const handleFlyToPreset = (coords: [number, number], zoom: number) => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    map.flyTo(coords, zoom, { duration: 0.8 });
+  };
+
   return (
     <div className={`relative size-full overflow-hidden ${className || ""}`}>
       <div ref={mapContainerRef} className="size-full z-0" />
+
+      {/* Floating Top Bar: Quick Damietta Presets */}
+      <div className="absolute top-3 start-3 z-10 hidden sm:flex items-center gap-1.5 rounded-2xl border border-border/80 bg-background/90 p-1.5 shadow-md backdrop-blur-md">
+        <span className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground px-2">
+          <Compass className="size-3 text-primary" />
+          <span>{t("landmarks")}</span>
+        </span>
+        {DAMIETTA_PRESETS.map((preset) => (
+          <button
+            key={preset.key}
+            type="button"
+            onClick={() => handleFlyToPreset(preset.coords, preset.zoom)}
+            className="rounded-xl px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-accent hover:text-primary transition-colors cursor-pointer"
+          >
+            {t(preset.key)}
+          </button>
+        ))}
+      </div>
 
       {/* Recenter / Reset Button */}
       <button
@@ -210,10 +240,15 @@ export default function PlaceMapClient({
         onClick={handleRecenter}
         title={t("recenterMap")}
         aria-label={t("recenterMap")}
-        className="absolute top-4 end-4 z-10 flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background/90 text-foreground shadow-md backdrop-blur-xs transition-colors hover:bg-background cursor-pointer"
+        className="absolute top-3 end-3 z-10 flex size-9 items-center justify-center rounded-2xl border border-border/80 bg-background/90 text-foreground shadow-md backdrop-blur-md transition-all hover:bg-background hover:scale-105 cursor-pointer"
       >
-        <RotateCcw className="size-4" />
+        <RotateCcw className="size-4 text-primary" />
       </button>
+
+      {/* Bottom info count badge */}
+      <div className="absolute bottom-3 start-3 z-10 rounded-full border border-border/70 bg-background/90 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-md shadow-sm">
+        {t("placesCount", { count: places.length })}
+      </div>
     </div>
   );
 }

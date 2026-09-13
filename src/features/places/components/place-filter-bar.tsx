@@ -27,7 +27,7 @@ export function PlaceFilterBar({
   return (
     <div
       className={cn(
-        "flex w-full items-center gap-2 overflow-x-auto pb-1 scrollbar-none scroll-smooth",
+        "flex w-full items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none scroll-smooth",
         className,
       )}
       role="tablist"
@@ -40,10 +40,10 @@ export function PlaceFilterBar({
         aria-selected={!selectedCategorySlug}
         onClick={() => onSelectCategory(undefined)}
         className={cn(
-          "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer shadow-2xs",
+          "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-200 cursor-pointer shadow-2xs",
           !selectedCategorySlug
-            ? "border-primary bg-primary text-primary-foreground shadow-sm"
-            : "border-border/80 bg-background text-foreground hover:bg-accent hover:border-primary/40",
+            ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
+            : "border-border/80 bg-background/90 text-foreground hover:bg-accent hover:border-primary/40 backdrop-blur-xs",
         )}
       >
         <Compass className="size-3.5" aria-hidden />
@@ -51,9 +51,9 @@ export function PlaceFilterBar({
         {totalPlaces > 0 && (
           <span
             className={cn(
-              "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
+              "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
               !selectedCategorySlug
-                ? "bg-primary-foreground/20 text-primary-foreground"
+                ? "bg-primary-foreground/25 text-primary-foreground"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -73,10 +73,10 @@ export function PlaceFilterBar({
             aria-selected={isSelected}
             onClick={() => onSelectCategory(isSelected ? undefined : cat.slug)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer shadow-2xs",
+              "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-200 cursor-pointer shadow-2xs",
               isSelected
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-border/80 bg-background text-foreground hover:bg-accent hover:border-primary/40",
+                ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
+                : "border-border/80 bg-background/90 text-foreground hover:bg-accent hover:border-primary/40 backdrop-blur-xs",
             )}
           >
             <PlaceCategoryIcon
@@ -87,9 +87,9 @@ export function PlaceFilterBar({
             {cat.placeCount !== undefined && cat.placeCount > 0 && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
+                  "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
                   isSelected
-                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    ? "bg-primary-foreground/25 text-primary-foreground"
                     : "bg-muted text-muted-foreground",
                 )}
               >

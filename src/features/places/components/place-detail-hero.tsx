@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import {
   BadgeCheck,
@@ -15,9 +15,12 @@ import {
   Share2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/components/shared/gsap-animations";
 import type { PlaceDetailView } from "@/types/api/place";
 import { PlaceCategoryIcon } from "./place-category-icon";
 
@@ -30,10 +33,25 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
   const t = useTranslations("places");
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   const directionsUrl =
     place.googleMapsUrl ||
     `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`;
+
+  // GSAP Entrance Choreography
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from("[data-hero-breadcrumb]", { opacity: 0, y: 8, duration: 0.35 })
+        .from("[data-hero-banner]", { opacity: 0, scale: 0.99, duration: 0.6 }, "-=0.15")
+        .from("[data-hero-content]", { opacity: 0, y: 16, duration: 0.45 }, "-=0.25")
+        .from("[data-hero-actions]", { opacity: 0, y: 12, duration: 0.4 }, "-=0.2");
+    },
+    { scope: containerRef, dependencies: [reducedMotion] },
+  );
 
   const handleShare = async () => {
     if (typeof window === "undefined") return;
@@ -63,9 +81,10 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
   const Chevron = locale === "ar" ? ChevronLeft : ChevronRight;
 
   return (
-    <header className={cn("flex flex-col gap-6", className)}>
+    <header ref={containerRef} className={cn("flex flex-col gap-6", className)}>
       {/* Breadcrumbs */}
       <nav
+        data-hero-breadcrumb
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground"
       >
@@ -76,19 +95,23 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
           <span>{t("title")}</span>
         </Link>
         <Chevron className="size-3 text-muted-foreground/60" />
-        <span
-          className="hover:text-primary transition-colors cursor-pointer"
+        <Link
+          href={`/places?category=${place.category.slug}`}
+          className="hover:text-primary transition-colors"
         >
           {place.category.name}
-        </span>
+        </Link>
         <Chevron className="size-3 text-muted-foreground/60" />
         <span className="font-semibold text-foreground line-clamp-1">
           {place.name}
         </span>
       </nav>
 
-      {/* Hero Visual Cover */}
-      <div className="relative aspect-21/9 w-full min-h-[260px] max-h-[460px] overflow-hidden rounded-3xl bg-muted border border-border/60 shadow-lg">
+      {/* Hero Visual Banner */}
+      <div
+        data-hero-banner
+        className="relative aspect-21/9 w-full min-h-[280px] max-h-[480px] overflow-hidden rounded-3xl bg-muted border border-border/70 shadow-xl"
+      >
         {place.coverImageUrl ? (
           <Image
             src={place.coverImageUrl}
@@ -102,40 +125,43 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
           <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/10 via-primary/5 to-muted">
             <PlaceCategoryIcon
               icon={place.category.icon}
-              className="size-20 text-primary/30"
+              className="size-24 text-primary/30"
             />
           </div>
         )}
 
-        {/* Gradient dark overlay at bottom for high legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+        {/* Ambient Dark Vignette for Pristine Legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
-        {/* Top Badges */}
-        <div className="absolute top-4 start-4 flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-bold text-foreground backdrop-blur-md shadow-xs">
+        {/* Category & Status Floating Badges */}
+        <div className="absolute top-4 start-4 flex items-center gap-2 z-10">
+          <div className="flex items-center gap-1.5 rounded-full border border-border/40 bg-background/90 px-3.5 py-1 text-xs font-bold text-foreground backdrop-blur-md shadow-md">
             <span
-              className="size-2 rounded-full"
-              style={{ backgroundColor: place.category.color || "#0284C7" }}
+              className="size-2 rounded-full shadow-2xs"
+              style={{ backgroundColor: place.category.color || "#0075ff" }}
             />
             <span>{place.category.name}</span>
           </div>
 
           {place.isFeatured && (
-            <div className="rounded-full bg-amber-500/95 px-2.5 py-1 text-xs font-bold text-white shadow-xs">
+            <div className="rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-white shadow-md">
               {t("featured")}
             </div>
           )}
         </div>
 
-        {/* Hero Bottom Content Over Banner */}
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col gap-2">
-          <div className="flex items-center gap-2">
+        {/* Hero Bottom Content Banner */}
+        <div
+          data-hero-content
+          className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col gap-2.5 z-10"
+        >
+          <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-heading text-white tracking-tight drop-shadow-sm">
               {place.name || t("unnamedPlace")}
             </h1>
             {place.isVerified && (
               <BadgeCheck
-                className="size-6 sm:size-8 shrink-0 text-sky-400 drop-shadow-xs"
+                className="size-6 sm:size-8 shrink-0 text-sky-400 drop-shadow-md"
                 aria-label={t("verified")}
               />
             )}
@@ -162,15 +188,18 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
         </div>
       </div>
 
-      {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-5">
-        <div className="flex flex-wrap items-center gap-2.5">
+      {/* Action Toolbar with GSAP Animation */}
+      <div
+        data-hero-actions
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-6"
+      >
+        <div className="flex flex-wrap items-center gap-3">
           {/* Primary Directions CTA */}
           <a
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-md hover:bg-primary/90 transition-all hover:scale-102"
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-md hover:bg-primary/90 transition-all hover:scale-102"
           >
             <Navigation className="size-4" />
             <span>{t("directions")}</span>
@@ -180,7 +209,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
           {place.phone && (
             <a
               href={`tel:${place.phone}`}
-              className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground shadow-2xs hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 rounded-2xl border border-border/80 bg-card px-4 py-3 text-xs sm:text-sm font-semibold text-foreground shadow-2xs hover:bg-accent hover:border-primary/40 transition-colors"
             >
               <Phone className="size-4 text-primary" />
               <span>{t("callNow")}</span>
@@ -193,7 +222,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
               href={place.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground shadow-2xs hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 rounded-2xl border border-border/80 bg-card px-4 py-3 text-xs sm:text-sm font-semibold text-foreground shadow-2xs hover:bg-accent hover:border-primary/40 transition-colors"
             >
               <Globe className="size-4 text-primary" />
               <span>{t("visitWebsite")}</span>
@@ -205,7 +234,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-border/80 bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-accent transition-colors cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1.5 rounded-2xl border border-border/80 bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-accent hover:border-primary/40 transition-colors cursor-pointer shadow-2xs"
         >
           {copied ? (
             <>

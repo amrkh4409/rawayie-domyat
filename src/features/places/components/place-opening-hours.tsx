@@ -48,7 +48,10 @@ export function PlaceOpeningHours({
       return { isOpen: false, text: t("closedNow") };
     }
 
-    if (todaySched.open === "00:00" && (todaySched.close === "23:59" || todaySched.close === "24:00")) {
+    if (
+      todaySched.open === "00:00" &&
+      (todaySched.close === "23:59" || todaySched.close === "24:00")
+    ) {
       return { isOpen: true, text: t("alwaysOpen") };
     }
 
@@ -78,21 +81,21 @@ export function PlaceOpeningHours({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-3xl border border-border/70 bg-card p-5 shadow-xs",
+        "flex flex-col gap-4 rounded-3xl border border-border/70 bg-card p-6 shadow-xs transition-all",
         className,
       )}
     >
       {/* Header with status badge */}
-      <div className="flex items-center justify-between border-b border-border/50 pb-3.5">
-        <div className="flex items-center gap-2 text-foreground font-bold text-base">
-          <Clock className="size-4 text-primary" aria-hidden />
+      <div className="flex items-center justify-between border-b border-border/50 pb-4">
+        <div className="flex items-center gap-2.5 text-foreground font-bold font-heading text-base">
+          <Clock className="size-4.5 text-primary" aria-hidden />
           <span>{t("hours")}</span>
         </div>
 
         {openStatus && (
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-2xs",
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-2xs",
               openStatus.isOpen
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : "bg-destructive/15 text-destructive",
@@ -101,9 +104,7 @@ export function PlaceOpeningHours({
             <span
               className={cn(
                 "size-2 rounded-full",
-                openStatus.isOpen
-                  ? "bg-emerald-500 animate-pulse"
-                  : "bg-destructive",
+                openStatus.isOpen ? "bg-emerald-500 animate-pulse" : "bg-destructive",
               )}
             />
             <span>{openStatus.text}</span>
@@ -119,7 +120,10 @@ export function PlaceOpeningHours({
 
           let displayTime = t("closedToday");
           if (sched && !sched.closed) {
-            if (sched.open === "00:00" && (sched.close === "23:59" || sched.close === "24:00")) {
+            if (
+              sched.open === "00:00" &&
+              (sched.close === "23:59" || sched.close === "24:00")
+            ) {
               displayTime = t("alwaysOpen");
             } else if (sched.open && sched.close) {
               displayTime = `${sched.open} - ${sched.close}`;
@@ -130,10 +134,10 @@ export function PlaceOpeningHours({
             <div
               key={day}
               className={cn(
-                "flex items-center justify-between py-1.5 px-3 rounded-xl transition-colors",
+                "flex items-center justify-between py-2 px-3 rounded-2xl transition-colors",
                 isToday
-                  ? "bg-primary/10 font-bold text-foreground"
-                  : "text-muted-foreground",
+                  ? "bg-primary/10 font-bold text-foreground ring-1 ring-primary/20"
+                  : "text-muted-foreground hover:bg-muted/40",
               )}
             >
               <div className="flex items-center gap-2">
@@ -142,7 +146,9 @@ export function PlaceOpeningHours({
                 )}
                 <span>{t(`days.${day}`)}</span>
               </div>
-              <span dir="ltr">{displayTime}</span>
+              <span dir="ltr" className={isToday ? "font-bold text-primary" : undefined}>
+                {displayTime}
+              </span>
             </div>
           );
         })}

@@ -9,6 +9,7 @@ import { getPlaceBySlug, getPlaces } from "@/lib/api/places";
 import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/types/api/enums";
 import type { PlaceDetailView } from "@/types/api/place";
+import { FadeInUp, ScrollReveal, StaggerContainer } from "@/components/shared/gsap-animations";
 import {
   PlaceCard,
   PlaceContactCard,
@@ -95,29 +96,34 @@ export default async function PlaceDetailPage({
     relatedResponse?.items.filter((p) => p.id !== place.id).slice(0, 3) || [];
 
   return (
-    <article className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 space-y-10">
+    <article className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 space-y-12">
       <PlaceJsonLd place={place} />
 
-      {/* Hero Header */}
+      {/* Hero Header with GSAP Timeline Entrance */}
       <PlaceDetailHero place={place} />
 
       {/* Main Content Layout */}
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
         {/* Left/Main Column: Overview & Media Gallery */}
         <div className="space-y-10 lg:col-span-8">
-          {/* Detailed Description */}
+          {/* Detailed Overview */}
           {place.description ? (
-            <section className="flex flex-col gap-4 rounded-3xl border border-border/70 bg-card p-6 sm:p-8 shadow-xs">
-              <h2 className="text-xl font-bold font-heading text-foreground">
-                {t("overview")}
-              </h2>
-              <div className="prose dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-sm sm:text-base whitespace-pre-line">
-                {place.description}
-              </div>
-            </section>
+            <FadeInUp delay={0.15}>
+              <section className="relative flex flex-col gap-4 rounded-3xl border border-border/70 bg-card p-6 sm:p-8 shadow-xs">
+                {/* Subtle Coastal Accent Border at start */}
+                <div className="flex items-center gap-2 border-b border-border/40 pb-3">
+                  <h2 className="text-xl sm:text-2xl font-bold font-heading text-foreground">
+                    {t("overview")}
+                  </h2>
+                </div>
+                <div className="prose dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                  {place.description}
+                </div>
+              </section>
+            </FadeInUp>
           ) : null}
 
-          {/* Media Gallery (Photos + YouTube videos) */}
+          {/* Media Gallery with GSAP ScrollReveal */}
           <PlaceMediaGallery
             media={place.media}
             placeName={place.name || t("unnamedPlace")}
@@ -126,43 +132,52 @@ export default async function PlaceDetailPage({
 
         {/* Right/Sidebar Column: Opening Hours, Contact, Mini Map */}
         <aside className="space-y-6 lg:col-span-4">
-          <PlaceOpeningHours openingHours={place.openingHours} />
+          <FadeInUp delay={0.2}>
+            <PlaceOpeningHours openingHours={place.openingHours} />
+          </FadeInUp>
 
-          <PlaceContactCard place={place} />
+          <FadeInUp delay={0.25}>
+            <PlaceContactCard place={place} />
+          </FadeInUp>
 
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold text-foreground px-1">
-              {t("locationAndDirections")}
-            </h3>
-            <PlaceMiniMap
-              latitude={place.latitude}
-              longitude={place.longitude}
-              name={place.name || t("unnamedPlace")}
-              categoryColor={place.category.color}
-              googleMapsUrl={place.googleMapsUrl}
-            />
-          </div>
+          <FadeInUp delay={0.3}>
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-bold font-heading text-foreground px-1">
+                {t("locationAndDirections")}
+              </h3>
+              <PlaceMiniMap
+                latitude={place.latitude}
+                longitude={place.longitude}
+                name={place.name || t("unnamedPlace")}
+                categoryColor={place.category.color}
+                googleMapsUrl={place.googleMapsUrl}
+              />
+            </div>
+          </FadeInUp>
         </aside>
       </div>
 
-      {/* Related Places Section */}
+      {/* Related Places Section with GSAP ScrollReveal & Stagger */}
       {relatedPlaces.length > 0 && (
-        <section className="space-y-6 border-t border-border/60 pt-10">
+        <ScrollReveal className="space-y-6 border-t border-border/60 pt-10">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold font-heading text-foreground">
               {t("relatedPlaces")}
             </h2>
-            <span className="text-xs font-semibold text-muted-foreground">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
               {place.category.name}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerContainer
+            stagger={0.1}
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {relatedPlaces.map((related) => (
               <PlaceCard key={related.id} place={related} />
             ))}
-          </div>
-        </section>
+          </StaggerContainer>
+        </ScrollReveal>
       )}
     </article>
   );

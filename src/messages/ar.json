@@ -602,7 +602,12 @@
       "save": "حفظ البيانات",
       "saving": "جارٍ الحفظ...",
       "saveSuccess": "تم حفظ المكان بنجاح",
-      "deleteSuccess": "تم حذف المكان بنجاح"
+      "deleteSuccess": "تم حذف المكان بنجاح",
+      "statusPublished": "منشور",
+      "statusDraft": "مسودة",
+      "statusArchived": "مؤرشف",
+      "allCategories": "جميع الأقسام",
+      "toggleFeaturedSuccess": "تم تحديث تمييز المكان بنجاح"
     },
     "placeCategories": {
       "title": "أقسام الأماكن",
@@ -1642,6 +1647,15 @@
       "thursday": "الخميس",
       "friday": "الجمعة",
       "saturday": "السبت"
-    }
+    },
+    "landmarks": "معالم سريعة",
+    "rasElBar": "رأس البر",
+    "centralDamietta": "وسط دمياط",
+    "newDamietta": "دمياط الجديدة",
+    "ezbetElBorg": "عزبة البرج",
+    "damiettaPort": "ميناء دمياط",
+    "dragPinHint": "اسحب المؤشر أو انقر على الخريطة لتحديد الموقع بدقة",
+    "quickPresets": "مواقع مقترحة في دمياط",
+    "curatedGuide": "دليل استكشاف دمياط"
   }
 }

@@ -602,7 +602,12 @@
       "save": "Save Place",
       "saving": "Saving...",
       "saveSuccess": "Place saved successfully",
-      "deleteSuccess": "Place deleted successfully"
+      "deleteSuccess": "Place deleted successfully",
+      "statusPublished": "Published",
+      "statusDraft": "Draft",
+      "statusArchived": "Archived",
+      "allCategories": "All Categories",
+      "toggleFeaturedSuccess": "Place featured status updated successfully"
     },
     "placeCategories": {
       "title": "Place Categories",
@@ -1642,6 +1647,15 @@
       "thursday": "Thursday",
       "friday": "Friday",
       "saturday": "Saturday"
-    }
+    },
+    "landmarks": "Quick Landmarks",
+    "rasElBar": "Ras El Bar",
+    "centralDamietta": "Central Damietta",
+    "newDamietta": "New Damietta",
+    "ezbetElBorg": "Ezbet El Borg",
+    "damiettaPort": "Damietta Port",
+    "dragPinHint": "Drag the pin or click on the map to set exact coordinates",
+    "quickPresets": "Suggested Damietta Locations",
+    "curatedGuide": "Damietta Discovery Guide"
   }
 }
