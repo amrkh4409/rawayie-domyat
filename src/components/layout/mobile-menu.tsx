@@ -123,6 +123,15 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           </div>
         </div>
 
+        {/* Places Link */}
+        <Link
+          href="/places"
+          onClick={close}
+          className="text-base font-semibold py-3 px-3 rounded-xl hover:bg-accent transition-colors block text-foreground"
+        >
+          {t("nav.places")}
+        </Link>
+
         {/* User authenticated block or Login button */}
         {user ? (
           <div className="pt-3 pb-1 flex flex-col gap-2 px-1 border-t border-border/40 mt-1">

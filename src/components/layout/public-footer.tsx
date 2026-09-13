@@ -13,6 +13,7 @@ export async function PublicFooter() {
   const editorialLinks = [
     { href: "/articles", label: t("articles") },
     { href: "/categories", label: t("categories") },
+    { href: "/places", label: t("places") },
     { href: "/search", label: t("search") },
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },

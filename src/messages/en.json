@@ -31,7 +31,8 @@
     "coastalPill4": "Heritage & Literature",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
-    "cookieSettings": "Cookie Preferences"
+    "cookieSettings": "Cookie Preferences",
+    "places": "Places & Maps"
   },
   "home": {
     "welcome": "Welcome to Rawayie Domyat",
@@ -571,7 +572,8 @@
       "searchPlaceholder": "Search articles…",
       "searchSubmit": "Search",
       "menu": "Menu",
-      "unreadCount": "{count, plural, =0 {No unread notifications} one {1 unread notification} other {# unread notifications}}"
+      "unreadCount": "{count, plural, =0 {No unread notifications} one {1 unread notification} other {# unread notifications}}",
+      "places": "Places & Maps"
     },
     "pagination": {
       "label": "Pagination",
@@ -912,7 +914,6 @@
     "processing": "Upload complete, processing...",
     "uploadProgress": "Upload Progress"
   },
-
   "admin": {
     "nav": {
       "label": "Admin menu",
@@ -1498,6 +1499,45 @@
         "description": "Remembers your personalized reading layout, font preferences, and customized experience options."
       }
     }
+  },
+  "places": {
+    "title": "Damietta Places",
+    "subtitle": "Discover the iconic landmarks, services, and hidden gems of Damietta with our interactive map and directions.",
+    "metaTitle": "Damietta Places & Maps | Explore Landmarks & Services",
+    "metaDescription": "Comprehensive interactive guide to top places, attractions, and services in Damietta and Ras El Bar with live maps and directions.",
+    "searchPlaceholder": "Search by name, address, or keyword...",
+    "clearSearch": "Clear search",
+    "nearMe": "Near me",
+    "usingCurrentLocation": "Using your current location",
+    "locating": "Detecting location...",
+    "locationError": "Unable to detect your location",
+    "clearLocation": "Clear location",
+    "filterByCategory": "Filter by category",
+    "allCategories": "All places",
+    "placesCount": "{count, plural, =0 {No places found} one {1 place} other {# places}}",
+    "noPlacesFound": "No places found",
+    "noPlacesDesc": "Try adjusting your search terms or picking another category.",
+    "resetFilters": "Reset filters",
+    "unnamedPlace": "Unnamed place",
+    "featured": "Featured",
+    "verified": "Verified",
+    "km": "km",
+    "viewDetails": "View details",
+    "directions": "Directions",
+    "openInGoogleMaps": "Open in Google Maps",
+    "viewOnMap": "View on map",
+    "showMap": "Map",
+    "showList": "List",
+    "recenterMap": "Recenter on Damietta",
+    "closeCard": "Close",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "contactInfo": "Contact info",
+    "phone": "Phone",
+    "website": "Website",
+    "address": "Address",
+    "hours": "Opening hours",
+    "loadingMap": "Loading map...",
+    "all": "All"
   }
 }
-

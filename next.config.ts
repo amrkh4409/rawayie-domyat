@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "rawayie-domyat-backend.vercel.app" },
       { protocol: "https", hostname: "*.r2.dev" },
       { protocol: "http", hostname: "localhost" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "img.youtube.com" },
     ],
   },
 };
