@@ -90,7 +90,7 @@ export function FadeInUp({
 
 export function StaggerContainer({
   children,
-  selector = "> *",
+  selector = ":scope > *",
   duration = 0.6,
   delay = 0,
   stagger = 0.1,
@@ -102,10 +102,26 @@ export function StaggerContainer({
 
   useGSAP(
     () => {
-      if (prefersReduced) return;
+      if (prefersReduced || !containerRef.current) return;
 
-      const elements = containerRef.current?.querySelectorAll(selector);
-      if (!elements || elements.length === 0) return;
+      let elements: Element[] = [];
+
+      if (!selector || selector === "> *" || selector === ":scope > *") {
+        elements = Array.from(containerRef.current.children);
+      } else {
+        const targetSelector =
+          selector.startsWith(">") || selector.startsWith("+") || selector.startsWith("~")
+            ? `:scope ${selector}`
+            : selector;
+
+        try {
+          elements = Array.from(containerRef.current.querySelectorAll(targetSelector));
+        } catch {
+          elements = Array.from(containerRef.current.children);
+        }
+      }
+
+      if (elements.length === 0) return;
 
       gsap.fromTo(
         elements,
@@ -120,7 +136,7 @@ export function StaggerContainer({
         }
       );
     },
-    { scope: containerRef }
+    { scope: containerRef, dependencies: [selector, prefersReduced] }
   );
 
   return (
