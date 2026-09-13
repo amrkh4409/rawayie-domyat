@@ -84,24 +84,22 @@ const mockCategories: PlaceCategoryView[] = [
     slug: "landmarks",
     icon: "landmark",
     color: "#0284C7",
-    sortOrder: 1,
+    order: 1, parentId: null, isFallbackLocale: false,
     name: "معالم سياحية",
     description: "أبرز معالم دمياط التاريخية",
     placeCount: 4,
-    createdAt: "2026-09-01T10:00:00Z",
-    updatedAt: "2026-09-01T10:00:00Z",
+    
   },
   {
     id: "c2",
     slug: "furniture",
     icon: "armchair",
     color: "#D97706",
-    sortOrder: 2,
+    order: 2, parentId: null, isFallbackLocale: false,
     name: "أثاث ومعارض",
     description: "معارض الأثاث",
     placeCount: 8,
-    createdAt: "2026-09-01T10:00:00Z",
-    updatedAt: "2026-09-01T10:00:00Z",
+    
   },
 ];
 
@@ -208,3 +206,5 @@ describe("PlacePreviewCard", () => {
     expect(handleClose).toHaveBeenCalled();
   });
 });
+
+

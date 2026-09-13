@@ -1538,6 +1538,29 @@
     "address": "Address",
     "hours": "Opening hours",
     "loadingMap": "Loading map...",
-    "all": "All"
+    "all": "All",
+    "backToPlaces": "Back to places",
+    "overview": "Overview",
+    "mediaGallery": "Media gallery",
+    "locationAndDirections": "Location & directions",
+    "relatedPlaces": "Similar places in Damietta",
+    "noMedia": "No extra media available for this place yet",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied!",
+    "share": "Share",
+    "callNow": "Call now",
+    "visitWebsite": "Visit website",
+    "alwaysOpen": "Open 24 hours",
+    "closedToday": "Closed today",
+    "views": "{count, plural, =0 {No views} one {1 view} other {# views}}",
+    "days": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    }
   }
 }

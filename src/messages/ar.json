@@ -1538,6 +1538,29 @@
     "address": "العنوان",
     "hours": "ساعات العمل",
     "loadingMap": "جارٍ تحميل الخريطة...",
-    "all": "الكل"
+    "all": "الكل",
+    "backToPlaces": "العودة إلى دليل الأماكن",
+    "overview": "نظرة عامة",
+    "mediaGallery": "معرض الصور والفيديو",
+    "locationAndDirections": "الموقع والاتجاهات",
+    "relatedPlaces": "أماكن مشابهة في دمياط",
+    "noMedia": "لا توجد وسائط إضافية لهذا المكان حالياً",
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ الرابط!",
+    "share": "مشاركة",
+    "callNow": "اتصال الآن",
+    "visitWebsite": "زيارة الموقع",
+    "alwaysOpen": "مفتوح على مدار 24 ساعة",
+    "closedToday": "مغلق اليوم",
+    "views": "{count, plural, =0 {لا توجد مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {# مشاهدات} many {# مشاهدة} other {# مشاهدة}}",
+    "days": {
+      "sunday": "الأحد",
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت"
+    }
   }
 }
