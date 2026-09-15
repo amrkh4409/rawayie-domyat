@@ -1,0 +1,229 @@
+"use client";
+
+import {
+  Banknote,
+  Bus,
+  Clock,
+  MapPin,
+  Navigation,
+  Route as RouteIcon,
+  Ship,
+  Train,
+  X,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { cn } from "@/lib/utils";
+import type { RouteStopView, TransportRouteDetailView, TransportType } from "@/types/api/transport";
+
+interface RouteInspectorPanelProps {
+  route: TransportRouteDetailView;
+  onClose: () => void;
+  onSelectStop?: (stop: RouteStopView) => void;
+  className?: string;
+}
+
+export function RouteInspectorPanel({
+  route,
+  onClose,
+  onSelectStop,
+  className,
+}: RouteInspectorPanelProps) {
+  const t = useTranslations("map");
+
+  const getTransportIcon = (type: TransportType) => {
+    switch (type) {
+      case "BUS":
+        return <Bus className="size-4" />;
+      case "TRAIN":
+        return <Train className="size-4" />;
+      case "FERRY":
+        return <Ship className="size-4" />;
+      case "MICROBUS":
+      default:
+        return <RouteIcon className="size-4" />;
+    }
+  };
+
+  const getTransportBadgeText = (type: TransportType) => {
+    switch (type) {
+      case "BUS":
+        return t("bus");
+      case "TRAIN":
+        return t("train");
+      case "FERRY":
+        return t("ferry");
+      case "MICROBUS":
+      default:
+        return t("microbus");
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        "pointer-events-auto flex flex-col gap-3.5 rounded-3xl border border-white/20 dark:border-white/10 bg-background/75 p-4 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-sm sm:max-w-md max-h-[82vh] overflow-y-auto scrollbar-thin z-30",
+        className,
+      )}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3">
+        <div className="flex items-center gap-2">
+          <div
+            className="flex size-8 items-center justify-center rounded-xl text-white shadow-none"
+            style={{ backgroundColor: route.color || "#2563eb" }}
+          >
+            {getTransportIcon(route.transportType)}
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                {getTransportBadgeText(route.transportType)}
+              </span>
+              <span className="size-1 rounded-full bg-muted-foreground/40" />
+              <span className="text-[10px] font-medium text-muted-foreground">
+                {route.stops.length} {t("stopsCount")}
+              </span>
+            </div>
+            <h3 className="line-clamp-1 font-bold font-heading text-sm text-foreground">
+              {route.name}
+            </h3>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+          aria-label={t("close")}
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+
+      {/* Via / Corridor note */}
+      {route.via && (
+        <div className="rounded-xl border border-white/10 bg-background/40 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur-md">
+          <span className="font-semibold text-foreground/80">{t("via")}: </span>
+          <span>{route.via}</span>
+        </div>
+      )}
+
+      {/* Metric Badges */}
+      <div className="grid grid-cols-3 gap-2">
+        {route.durationMinutes && (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 p-2 text-center backdrop-blur-md">
+            <Clock className="size-3.5 text-primary mb-1" />
+            <span className="font-bold text-xs text-foreground">
+              {route.durationMinutes} {t("min")}
+            </span>
+            <span className="text-[10px] text-muted-foreground">{t("duration")}</span>
+          </div>
+        )}
+
+        {route.distanceKm && (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 p-2 text-center backdrop-blur-md">
+            <Navigation className="size-3.5 text-primary mb-1" />
+            <span className="font-bold text-xs text-foreground">
+              {route.distanceKm} {t("km")}
+            </span>
+            <span className="text-[10px] text-muted-foreground">{t("distance")}</span>
+          </div>
+        )}
+
+        {route.fare !== null && route.fare !== undefined && (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 p-2 text-center backdrop-blur-md">
+            <Banknote className="size-3.5 text-emerald-500 mb-1" />
+            <span className="font-bold text-xs text-foreground">
+              {route.fare} {route.currency}
+            </span>
+            <span className="text-[10px] text-muted-foreground">{t("fare")}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Schedule Info */}
+      {route.scheduleInfo && (
+        <div className="flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary backdrop-blur-md">
+          <Clock className="size-3.5 shrink-0" />
+          <span className="line-clamp-2">{route.scheduleInfo}</span>
+        </div>
+      )}
+
+      {/* Stops Timeline */}
+      <div className="flex flex-col gap-2 pt-1">
+        <h4 className="font-bold text-xs text-foreground flex items-center justify-between">
+          <span>{t("routeStops")}</span>
+          <span className="text-[10px] font-normal text-muted-foreground">
+            {t("orderedStopsHint")}
+          </span>
+        </h4>
+
+        <div className="relative flex flex-col gap-3 ps-4 before:absolute before:start-1.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-primary before:via-primary/50 before:to-primary">
+          {route.stops.map((stop, idx) => {
+            const isFirst = idx === 0;
+            const isLast = idx === route.stops.length - 1;
+
+            return (
+              <button
+                key={stop.id}
+                type="button"
+                onClick={() => onSelectStop?.(stop)}
+                className="group relative flex items-start justify-between text-start cursor-pointer hover:opacity-80 transition-opacity"
+              >
+                {/* Node Bullet */}
+                <span
+                  className={cn(
+                    "absolute -start-4 top-1 size-3 rounded-full border-2 border-background transition-transform group-hover:scale-125",
+                    isFirst
+                      ? "bg-emerald-500"
+                      : isLast
+                        ? "bg-primary"
+                        : "bg-sky-500",
+                  )}
+                />
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-mono text-muted-foreground">
+                      #{stop.sequence}
+                    </span>
+                    <span className="font-semibold text-xs text-foreground group-hover:text-primary transition-colors">
+                      {stop.place.name}
+                    </span>
+                  </div>
+
+                  {stop.notes && (
+                    <span className="text-[10px] text-muted-foreground">{stop.notes}</span>
+                  )}
+                </div>
+
+                <div className="flex flex-col items-end text-[10px] text-muted-foreground shrink-0 ps-2">
+                  {stop.timeFromStartMinutes !== null && stop.timeFromStartMinutes > 0 && (
+                    <span className="font-mono">+{stop.timeFromStartMinutes} {t("min")}</span>
+                  )}
+                  {stop.fareFromOrigin !== null && stop.fareFromOrigin > 0 && (
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                      {stop.fareFromOrigin} {route.currency}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Clear Route Button */}
+      <div className="mt-1 border-t border-white/15 dark:border-white/10 pt-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 dark:border-white/10 bg-background/60 py-2.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-background/85 transition-all shadow-none backdrop-blur-xl cursor-pointer"
+        >
+          <span>{t("exitRoute")}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

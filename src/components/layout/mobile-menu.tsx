@@ -132,6 +132,15 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           {t("nav.places")}
         </Link>
 
+        {/* Map Link */}
+        <Link
+          href="/map"
+          onClick={close}
+          className="text-base font-semibold py-3 px-3 rounded-xl hover:bg-accent transition-colors block text-foreground"
+        >
+          {t("nav.map")}
+        </Link>
+
         {/* User authenticated block or Login button */}
         {user ? (
           <div className="pt-3 pb-1 flex flex-col gap-2 px-1 border-t border-border/40 mt-1">

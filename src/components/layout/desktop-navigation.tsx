@@ -243,6 +243,21 @@ export function DesktopNavigation({
             {t("nav.places")}
           </Link>
         </li>
+
+        <li>
+          <Link
+            href="/map"
+            aria-current={isActive(pathname, "/map") ? "page" : undefined}
+            className={cn(
+              PILL_CLASSES,
+              isActive(pathname, "/map")
+                ? "bg-primary/10 text-primary"
+                : "text-foreground hover:bg-accent",
+            )}
+          >
+            {t("nav.map")}
+          </Link>
+        </li>
       </ul>
     </nav>
   );
