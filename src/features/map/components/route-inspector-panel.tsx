@@ -76,7 +76,7 @@ export function RouteInspectorPanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col gap-3.5 rounded-3xl border border-white/20 dark:border-white/10 bg-background/75 p-4 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-sm sm:max-w-md max-h-[82vh] overflow-y-auto scrollbar-thin z-30",
+        "pointer-events-auto flex flex-col gap-3.5 rounded-3xl border border-white/20 dark:border-white/10 bg-background/80 dark:bg-background/85 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[380px] md:w-[410px] max-h-[min(70vh,560px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
         className,
       )}
     >

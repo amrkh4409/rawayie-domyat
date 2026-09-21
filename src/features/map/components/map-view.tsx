@@ -1199,7 +1199,7 @@ export default function MapView({
 
       {/* Floating Place Editor Drawer Panel */}
       {mapMode === "PLACE_EDITING" && (
-        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-28 z-30 max-w-[calc(100vw-2rem)] sm:max-w-xl">
+        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 max-w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
           <MapPlaceEditorPanel
             initialCoords={selectedCoords}
             existingPlace={editingPlace}
@@ -1213,7 +1213,7 @@ export default function MapView({
 
       {/* Floating Transport Line Drawer Panel */}
       {(mapMode === "TRANSPORT_DRAWING" || mapMode === "TRANSPORT_EDITING") && (
-        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-28 z-30 max-w-[calc(100vw-2rem)] sm:max-w-xl">
+        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 max-w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
           <MapTransportDrawerPanel
             stops={drawnStops}
             existingRoute={editingTransportRoute}
@@ -1229,7 +1229,7 @@ export default function MapView({
 
       {/* Floating Route Inspector Panel */}
       {mapMode === "NORMAL" && selectedTransitRoute && (
-        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-36 z-30 max-w-[calc(100vw-2rem)] sm:max-w-md">
+        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
           <RouteInspectorPanel
             route={selectedTransitRoute}
             onClose={handleClearTransitRoute}
@@ -1250,7 +1250,7 @@ export default function MapView({
 
       {/* Floating Selected Place Drawer & Separated Available Routes Card */}
       {mapMode === "NORMAL" && !selectedTransitRoute && selectedPlace && (
-        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-36 z-30 flex flex-col md:flex-row items-start gap-3.5 max-w-[calc(100vw-2rem)] max-h-[85vh] sm:max-h-none overflow-y-auto sm:overflow-visible pointer-events-none">
+        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 flex flex-col lg:flex-row items-start gap-3 max-w-[calc(100vw-1.5rem)] sm:max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] overflow-y-auto lg:overflow-visible pr-1 sm:pr-0 scrollbar-thin pointer-events-none">
           {isNavigating ? (
             <TransportPanel
               destination={selectedPlace}

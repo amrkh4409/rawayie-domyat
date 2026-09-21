@@ -282,7 +282,7 @@ export function MapPlaceEditorPanel({
     <>
       <div
         className={cn(
-          "pointer-events-auto flex flex-col gap-4 rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 p-4 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-sm sm:max-w-md max-h-[85vh] overflow-y-auto scrollbar-thin z-30",
+          "pointer-events-auto flex flex-col gap-4 rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[440px] md:w-[480px] max-h-[min(80vh,640px)] sm:max-h-[calc(100dvh-8rem)] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
           className,
         )}
       >

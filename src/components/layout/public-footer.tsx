@@ -1,19 +1,28 @@
-import { headers } from "next/headers";
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Anchor, Compass } from "lucide-react";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { CookieTriggerButton } from "@/features/legal/components/cookie-trigger-button";
 import { ScrollToTopButton } from "./scroll-to-top-button";
 
-export async function PublicFooter() {
-  const headersList = await headers();
-  const pathname = headersList.get("x-pathname") || "";
-  const isMapRoute = pathname.includes("/map");
+export function PublicFooter() {
+  const pathname = usePathname();
+  const isMapRoute =
+    pathname === "/map" ||
+    pathname.startsWith("/map/") ||
+    pathname === "/en/map" ||
+    pathname.startsWith("/en/map/");
 
-  const siteT = await getTranslations("site");
-  const t = await getTranslations("footer");
+  // Completely remove footer on map screen so map occupies full viewport
+  if (isMapRoute) {
+    return null;
+  }
+
+  const siteT = useTranslations("site");
+  const t = useTranslations("footer");
 
   const links = [
     { href: "/articles", label: t("articles") },
@@ -23,53 +32,6 @@ export async function PublicFooter() {
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },
   ];
-
-  // Small & simple footer ONLY on /map route
-  if (isMapRoute) {
-    return (
-      <footer className="border-t border-white/20 dark:border-white/10 bg-background/70 backdrop-blur-xl text-foreground py-3 shadow-none">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center sm:text-start">
-          {/* Brand & Copyright */}
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 font-bold font-heading text-foreground hover:text-primary transition-colors"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo.svg"
-                alt=""
-                width={20}
-                height={20}
-                className="h-4 w-auto"
-              />
-              <span>{siteT("name")}</span>
-            </Link>
-            <span className="text-border">|</span>
-            <span>
-              © {new Date().getFullYear()} {siteT("name")}. {t("rights")}
-            </span>
-          </div>
-
-          {/* Essential Navigation Links */}
-          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 font-medium">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="hover:text-primary transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <span className="text-border">|</span>
-            <CookieTriggerButton variant="link" label={t("cookieSettings")} />
-            <ScrollToTopButton label={t("backToTop")} />
-          </div>
-        </div>
-      </footer>
-    );
-  }
 
   // Full editorial footer on all other pages
   return (
