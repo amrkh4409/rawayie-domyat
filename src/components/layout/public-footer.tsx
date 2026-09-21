@@ -10,6 +10,9 @@ import { ScrollToTopButton } from "./scroll-to-top-button";
 
 export function PublicFooter() {
   const pathname = usePathname();
+  const siteT = useTranslations("site");
+  const t = useTranslations("footer");
+
   const isMapRoute =
     pathname === "/map" ||
     pathname.startsWith("/map/") ||
@@ -20,9 +23,6 @@ export function PublicFooter() {
   if (isMapRoute) {
     return null;
   }
-
-  const siteT = useTranslations("site");
-  const t = useTranslations("footer");
 
   const links = [
     { href: "/articles", label: t("articles") },
