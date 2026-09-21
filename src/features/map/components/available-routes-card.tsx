@@ -76,12 +76,12 @@ export function AvailableRoutesCard({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col gap-3 rounded-3xl border border-white/20 dark:border-white/10 bg-background/80 dark:bg-background/85 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[360px] md:w-[390px] max-h-[min(65vh,520px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[370px] md:w-[400px] max-h-[min(65vh,520px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-hidden z-30 shrink-0",
         className,
       )}
     >
-      {/* Card Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3">
+      {/* Card Header (Fixed at top) */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary border border-primary/25 shadow-none">
             <RouteIcon className="size-4.5" />
@@ -114,9 +114,9 @@ export function AvailableRoutesCard({
         </button>
       </div>
 
-      {/* Filter Pills (if multiple types exist) */}
+      {/* Filter Tags / Pills (Fixed at top, never scrolled away) */}
       {availableTypes.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto py-2 scrollbar-none shrink-0 border-b border-white/10">
           <button
             type="button"
             onClick={() => setActiveFilter("ALL")}
@@ -127,7 +127,7 @@ export function AvailableRoutesCard({
                 : "border-white/10 bg-background/50 text-muted-foreground hover:text-foreground",
             )}
           >
-            {t("allPlaces")} ({routes.length})
+            {t("allRoutes")} ({routes.length})
           </button>
           {availableTypes.map((type) => (
             <button
@@ -148,8 +148,8 @@ export function AvailableRoutesCard({
         </div>
       )}
 
-      {/* Routes List */}
-      <div className="flex flex-col gap-2.5">
+      {/* Routes List (Independently scrollable area) */}
+      <div className="flex flex-col gap-2.5 flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain pt-2 pr-1">
         {filteredRoutes.map((r) => (
           <div
             key={r.id}

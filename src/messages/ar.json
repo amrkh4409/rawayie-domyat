@@ -1734,6 +1734,7 @@
     "locationError": "تعذر تحديد الموقع الجغرافي",
     "clearLocation": "إلغاء الموقع",
     "availableRoutes": "خطوط المواصلات المتاحة",
+    "allRoutes": "جميع الخطوط",
     "routes": "خطوط",
     "viewRoute": "عرض المسار",
     "routeStops": "محطات السير والتوقف",

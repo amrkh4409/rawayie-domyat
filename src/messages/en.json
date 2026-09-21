@@ -1734,6 +1734,7 @@
     "locationError": "Failed to determine location",
     "clearLocation": "Clear location",
     "availableRoutes": "Available Transit Routes",
+    "allRoutes": "All Routes",
     "routes": "routes",
     "viewRoute": "View Route",
     "routeStops": "Route Stops",
