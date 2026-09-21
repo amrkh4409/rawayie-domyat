@@ -41,7 +41,16 @@ import {
   useDeleteTransportRoute,
   useUpdateRouteStops,
 } from "../hooks/use-transport-routes";
-import { createPlaceMarkerElement, getCategorySvg } from "./place-marker-element";
+import {
+  createPlaceMarkerElement,
+  updatePlaceMarkerElement,
+  getCategorySvg,
+} from "./place-marker-element";
+import {
+  evaluateMarkerVisibility,
+  getZoomTier,
+  type ZoomTier,
+} from "../utils/marker-visibility-engine";
 import { isStationOrStandardPlace } from "../utils/transport-filter";
 import { MapControls } from "./map-controls";
 import { MapSearch } from "./map-search";
@@ -367,6 +376,28 @@ export default function MapView({
     return places.filter((place) => isStationOrStandardPlace(place, transportRoutes));
   }, [places, transportRoutes]);
 
+  const selectedPlaceRef = useRef<PlaceFlatView | null>(null);
+  useEffect(() => {
+    selectedPlaceRef.current = selectedPlace;
+  }, [selectedPlace]);
+
+  const currentZoomTierRef = useRef<ZoomTier>("MEDIUM");
+  const visiblePlacesMapRef = useRef<Map<string, PlaceFlatView>>(new Map());
+  useEffect(() => {
+    visiblePlacesMapRef.current = new Map(visiblePlaces.map((p) => [p.id, p]));
+  }, [visiblePlaces]);
+
+  const updateMarkerRepresentations = useCallback((zoomLevel: number) => {
+    const selectedId = selectedPlaceRef.current?.id;
+    markersMapRef.current.forEach((marker, placeId) => {
+      const place = visiblePlacesMapRef.current.get(placeId);
+      if (!place) return;
+      const isSelected = selectedId === place.id;
+      const visibility = evaluateMarkerVisibility(place, zoomLevel, { isSelected });
+      updatePlaceMarkerElement(marker.getElement(), place, visibility, isSelected);
+    });
+  }, []);
+
   // Map viewport & style state
   const [is3D, setIs3D] = useState(false);
   const [customStyle, setCustomStyle] = useState<MapStyleKey | null>(null);
@@ -435,6 +466,22 @@ export default function MapView({
     map.on("load", () => {
       setIsMapReady(true);
       setupRouteLayers(map);
+      currentZoomTierRef.current = getZoomTier(map.getZoom());
+    });
+
+    map.on("zoom", () => {
+      const currentZoom = map.getZoom();
+      const tier = getZoomTier(currentZoom);
+      if (tier !== currentZoomTierRef.current) {
+        currentZoomTierRef.current = tier;
+        updateMarkerRepresentations(currentZoom);
+      }
+    });
+
+    map.on("zoomend", () => {
+      const currentZoom = map.getZoom();
+      currentZoomTierRef.current = getZoomTier(currentZoom);
+      updateMarkerRepresentations(currentZoom);
     });
 
     map.on("error", (e) => {
@@ -765,39 +812,46 @@ export default function MapView({
     const map = mapInstanceRef.current;
     if (!map || !isMapReady) return;
 
+    const currentZoom = map.getZoom();
     const currentMarkerIds = new Set<string>();
 
     visiblePlaces.forEach((place) => {
       currentMarkerIds.add(place.id);
       const isSelected = selectedPlace?.id === place.id;
       const existing = markersMapRef.current.get(place.id);
+      const visibility = evaluateMarkerVisibility(place, currentZoom, { isSelected });
 
       if (existing) {
-        existing.remove();
-        markersMapRef.current.delete(place.id);
+        // High performance: update existing DOM element in place
+        updatePlaceMarkerElement(existing.getElement(), place, visibility, isSelected);
+      } else {
+        const el = createPlaceMarkerElement(
+          place,
+          isSelected,
+          (p) => {
+            if (activeModeRef.current === "TRANSPORT_DRAWING") {
+              handleAddExistingPlaceAsStop(p);
+              return;
+            }
+            setSelectedPlace(p);
+            map.flyTo({
+              center: [p.longitude, p.latitude],
+              zoom: Math.max(map.getZoom(), 14.5),
+              duration: 800,
+            });
+          },
+          visibility,
+        );
+
+        const marker = new mapboxgl.Marker({
+          element: el,
+          anchor: "bottom",
+        })
+          .setLngLat([place.longitude, place.latitude])
+          .addTo(map);
+
+        markersMapRef.current.set(place.id, marker);
       }
-
-      const el = createPlaceMarkerElement(place, isSelected, (p) => {
-        if (activeModeRef.current === "TRANSPORT_DRAWING") {
-          handleAddExistingPlaceAsStop(p);
-          return;
-        }
-        setSelectedPlace(p);
-        map.flyTo({
-          center: [p.longitude, p.latitude],
-          zoom: Math.max(map.getZoom(), 14.5),
-          duration: 800,
-        });
-      });
-
-      const marker = new mapboxgl.Marker({
-        element: el,
-        anchor: "bottom",
-      })
-        .setLngLat([place.longitude, place.latitude])
-        .addTo(map);
-
-      markersMapRef.current.set(place.id, marker);
     });
 
     markersMapRef.current.forEach((marker, id) => {

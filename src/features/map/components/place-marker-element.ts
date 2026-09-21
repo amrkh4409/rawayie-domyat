@@ -1,4 +1,9 @@
 import type { PlaceFlatView } from "@/types/api/place";
+import {
+  type MarkerVisibilityResult,
+  type MarkerRepresentation,
+  evaluateMarkerVisibility,
+} from "../utils/marker-visibility-engine";
 
 const ICONS: Record<string, string> = {
   landmark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
@@ -20,33 +25,74 @@ export function getCategorySvg(icon?: string | null): string {
   return ICONS[key] || ICONS.default;
 }
 
-export function createPlaceMarkerElement(
+function getMarkerDimensions(
+  representation: MarkerRepresentation,
+  showLabel: boolean,
+): { width: string; height: string } {
+  switch (representation) {
+    case "circle":
+      return { width: "18px", height: "18px" };
+    case "small-marker":
+      return { width: "24px", height: "30px" };
+    case "default-marker":
+      return { width: "36px", height: showLabel ? "62px" : "42px" };
+  }
+}
+
+function renderMarkerInnerHtml(
   place: PlaceFlatView,
+  color: string,
+  iconSvg: string,
+  representation: MarkerRepresentation,
   isSelected: boolean,
-  onClick: (place: PlaceFlatView) => void,
-): HTMLDivElement {
-  const container = document.createElement("div");
-  container.className = `rawaya-map-marker group cursor-pointer select-none ${
-    isSelected ? "z-50" : "z-10"
-  }`;
-  container.style.width = "36px";
-  container.style.height = "42px";
-  container.setAttribute("role", "button");
-  container.setAttribute("tabindex", "0");
-  container.setAttribute("aria-label", place.name || "Rawaya place marker");
-  container.setAttribute("data-place-id", place.id);
+  showLabel: boolean,
+): string {
+  const name = place.name || "";
 
-  const color = place.category.color || "#0075ff";
-  const iconSvg = getCategorySvg(place.category.icon);
+  if (representation === "circle") {
+    return `
+      <div class="relative flex items-center justify-center size-3.5 rounded-full border-2 border-white/90 dark:border-zinc-800 transition-all duration-200 group-hover:scale-135 shadow-none select-none" style="background-color: ${color};">
+        <span class="size-1 rounded-full bg-white/95 pointer-events-none"></span>
+        <!-- Hover Tooltip -->
+        <div class="pointer-events-none absolute -top-7 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
+          ${name}
+        </div>
+      </div>
+    `;
+  }
 
-  container.innerHTML = `
-    <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out ${
+  if (representation === "small-marker") {
+    return `
+      <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out group-hover:scale-115 select-none">
+        <!-- Hover Tooltip -->
+        <div class="pointer-events-none absolute -top-7 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
+          ${name}
+        </div>
+        <!-- Mini Pin Head -->
+        <div class="relative flex items-center justify-center size-6 rounded-full border border-white/80 dark:border-zinc-800 text-white shadow-none" style="background-color: ${color};">
+          <div class="size-3.5 flex items-center justify-center scale-75 pointer-events-none">
+            ${iconSvg}
+          </div>
+        </div>
+        <!-- Mini Pin Point -->
+        <div class="size-2 -mt-1 rotate-45 border-r border-b border-white/80 dark:border-zinc-800 shadow-none pointer-events-none" style="background-color: ${color};"></div>
+      </div>
+    `;
+  }
+
+  // DEFAULT MARKER (Full Rawaya Pin)
+  return `
+    <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out select-none ${
       isSelected ? "scale-125" : "group-hover:scale-115"
     }">
-      <!-- Hover Tooltip -->
-      <div class="pointer-events-none absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/80 dark:bg-zinc-900/80 px-2.5 py-0.5 text-[11px] font-bold text-foreground dark:text-zinc-100 shadow-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
-        ${place.name || ""}
-      </div>
+      <!-- Hover Tooltip (shown when permanent label is off) -->
+      ${
+        !showLabel
+          ? `<div class="pointer-events-none absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-zinc-900/85 px-2.5 py-0.5 text-[11px] font-bold text-foreground dark:text-zinc-100 shadow-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
+              ${name}
+            </div>`
+          : ""
+      }
 
       <!-- Marker Pin Head -->
       <div class="relative flex items-center justify-center size-9 rounded-full shadow-none border border-white/70 dark:border-zinc-800 transition-transform text-white" style="background-color: ${color};">
@@ -55,15 +101,120 @@ export function createPlaceMarkerElement(
             ? `<span class="absolute -inset-2.5 rounded-full animate-ping opacity-60 pointer-events-none" style="background-color: ${color};"></span>`
             : ""
         }
-        <div class="size-4 flex items-center justify-center">
+        <div class="size-4 flex items-center justify-center pointer-events-none">
           ${iconSvg}
         </div>
       </div>
 
       <!-- Marker Pin Point -->
-      <div class="size-2.5 -mt-1.5 rotate-45 border-r border-b border-white/70 dark:border-zinc-800 shadow-none" style="background-color: ${color};"></div>
+      <div class="size-2.5 -mt-1.5 rotate-45 border-r border-b border-white/70 dark:border-zinc-800 shadow-none pointer-events-none" style="background-color: ${color};"></div>
     </div>
+    ${
+      showLabel
+        ? `<div class="pointer-events-none mt-1 whitespace-nowrap rounded-full border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-none backdrop-blur-md transition-all duration-200">
+            ${name}
+          </div>`
+        : ""
+    }
   `;
+}
+
+/**
+ * Updates an existing place marker DOM element in place with zero Mapbox recreation overhead.
+ */
+export function updatePlaceMarkerElement(
+  container: HTMLElement,
+  place: PlaceFlatView,
+  visibility: MarkerVisibilityResult,
+  isSelected: boolean,
+): void {
+  const currentRep = container.getAttribute("data-representation");
+  const currentSel = container.getAttribute("data-selected") === "true";
+  const currentShowLabel = container.getAttribute("data-show-label") === "true";
+  const currentVisible = container.style.display !== "none";
+
+  const nextVisible = visibility.visible;
+  const nextRep = visibility.representation;
+  const nextShowLabel = visibility.showLabel;
+
+  if (
+    currentRep === nextRep &&
+    currentSel === isSelected &&
+    currentShowLabel === nextShowLabel &&
+    currentVisible === nextVisible
+  ) {
+    return;
+  }
+
+  container.setAttribute("data-representation", nextRep);
+  container.setAttribute("data-selected", isSelected ? "true" : "false");
+  container.setAttribute("data-show-label", nextShowLabel ? "true" : "false");
+  container.style.display = nextVisible ? "flex" : "none";
+
+  const zClass = isSelected ? "z-50" : nextRep === "circle" ? "z-10" : "z-20";
+  container.className = `rawaya-map-marker group cursor-pointer select-none transition-all duration-200 ${zClass}`;
+
+  const { width, height } = getMarkerDimensions(nextRep, nextShowLabel);
+  container.style.width = width;
+  container.style.height = height;
+
+  const color = place.category?.color || "#0075ff";
+  const iconSvg = getCategorySvg(place.category?.icon);
+
+  container.innerHTML = renderMarkerInnerHtml(
+    place,
+    color,
+    iconSvg,
+    nextRep,
+    isSelected,
+    nextShowLabel,
+  );
+}
+
+/**
+ * Creates an interactive Mapbox place marker DOM element supporting progressive
+ * zoom-based representations (circle, small-marker, default-marker).
+ */
+export function createPlaceMarkerElement(
+  place: PlaceFlatView,
+  isSelected: boolean,
+  onClick: (place: PlaceFlatView) => void,
+  visibility?: MarkerVisibilityResult,
+): HTMLDivElement {
+  const activeVis = visibility || evaluateMarkerVisibility(place, 13, { isSelected });
+
+  const container = document.createElement("div");
+  const zClass = isSelected ? "z-50" : activeVis.representation === "circle" ? "z-10" : "z-20";
+  container.className = `rawaya-map-marker group cursor-pointer select-none transition-all duration-200 ${zClass}`;
+
+  const { width, height } = getMarkerDimensions(activeVis.representation, activeVis.showLabel);
+  container.style.width = width;
+  container.style.height = height;
+  container.style.display = activeVis.visible ? "flex" : "none";
+  container.style.flexDirection = "column";
+  container.style.alignItems = "center";
+  container.style.justifyContent = "flex-end";
+
+  container.setAttribute("role", "button");
+  container.setAttribute("tabindex", "0");
+  container.setAttribute("aria-label", place.name || "Rawaya place marker");
+  container.setAttribute("data-place-id", place.id);
+  container.setAttribute("data-representation", activeVis.representation);
+  container.setAttribute("data-selected", isSelected ? "true" : "false");
+  container.setAttribute("data-show-label", activeVis.showLabel ? "true" : "false");
+  container.setAttribute("data-importance", activeVis.importance);
+
+  const color = place.category?.color || "#0075ff";
+  const iconSvg = getCategorySvg(place.category?.icon);
+
+  container.innerHTML = renderMarkerInnerHtml(
+    place,
+    color,
+    iconSvg,
+    activeVis.representation,
+    isSelected,
+    activeVis.showLabel,
+  );
 
   const handleClick = (e: MouseEvent) => {
     e.stopPropagation();

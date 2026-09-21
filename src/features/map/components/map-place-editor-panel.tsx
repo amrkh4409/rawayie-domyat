@@ -5,6 +5,7 @@ import {
   AlertCircle,
   Camera,
   Check,
+  Compass,
   Globe,
   Loader2,
   Mail,
@@ -343,27 +344,61 @@ export function MapPlaceEditorPanel({
             </div>
           </div>
 
-          {/* Featured & Verified Toggles */}
-          <div className="flex items-center gap-4 py-0.5">
-            <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-                className="size-3.5 rounded-sm border-white/20 text-primary focus:ring-primary/20"
-              />
-              <span>{st("featured")}</span>
-            </label>
+          {/* Map Visibility & Importance Section */}
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-white/15 dark:border-white/10 bg-background/50 dark:bg-background/40 p-3 backdrop-blur-md">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <Compass className="size-3.5 text-primary" />
+                {st("mapVisibility")}
+              </span>
+              <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-muted-foreground hover:text-foreground">
+                <input
+                  type="checkbox"
+                  checked={isVerified}
+                  onChange={(e) => setIsVerified(e.target.checked)}
+                  className="size-3 rounded-sm border-white/20 text-primary focus:ring-primary/20"
+                />
+                <span>{st("verified")}</span>
+              </label>
+            </div>
 
-            <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={isVerified}
-                onChange={(e) => setIsVerified(e.target.checked)}
-                className="size-3.5 rounded-sm border-white/20 text-primary focus:ring-primary/20"
-              />
-              <span>{st("verified")}</span>
-            </label>
+            <div className="flex flex-col gap-1.5 pt-0.5">
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                {st("importance")}
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsFeatured(true)}
+                  className={cn(
+                    "flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-bold transition-all border",
+                    isFeatured
+                      ? "border-primary/50 bg-primary/15 text-primary shadow-none"
+                      : "border-white/10 bg-background/60 text-muted-foreground hover:text-foreground hover:bg-background/80",
+                  )}
+                >
+                  <span className={cn("size-2 rounded-full", isFeatured ? "bg-primary animate-pulse" : "bg-muted-foreground/40")} />
+                  {st("importanceImportant")}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsFeatured(false)}
+                  className={cn(
+                    "flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-bold transition-all border",
+                    !isFeatured
+                      ? "border-primary/50 bg-primary/15 text-primary shadow-none"
+                      : "border-white/10 bg-background/60 text-muted-foreground hover:text-foreground hover:bg-background/80",
+                  )}
+                >
+                  <span className={cn("size-2 rounded-full", !isFeatured ? "bg-primary" : "bg-muted-foreground/40")} />
+                  {st("importanceNormal")}
+                </button>
+              </div>
+              <p className="text-[10.5px] leading-tight text-muted-foreground/80 pt-0.5">
+                {st("mapVisibilityHint")}
+              </p>
+            </div>
           </div>
 
           {/* Bilingual Content Tabs */}

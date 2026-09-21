@@ -6,6 +6,7 @@ import {
   Calendar,
   Camera,
   Check,
+  Compass,
   Globe,
   Loader2,
   Mail,
@@ -243,27 +244,61 @@ export function PlaceEditorForm({
             </div>
           </div>
 
-          {/* Featured & Verified Toggles */}
-          <div className="flex flex-wrap items-center gap-6 pt-2">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-                className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
-              />
-              <span>{t("featured")}</span>
-            </label>
+          {/* Map Visibility & Importance Section */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4 mt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground flex items-center gap-2">
+                <Compass className="size-4 text-primary" />
+                {t("mapVisibility")}
+              </span>
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">
+                <input
+                  type="checkbox"
+                  checked={isVerified}
+                  onChange={(e) => setIsVerified(e.target.checked)}
+                  className="size-3.5 rounded-sm border-border text-primary focus:ring-primary/20"
+                />
+                <span>{t("verified")}</span>
+              </label>
+            </div>
 
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={isVerified}
-                onChange={(e) => setIsVerified(e.target.checked)}
-                className="size-4 rounded-sm border-border text-primary focus:ring-primary/20"
-              />
-              <span>{t("verified")}</span>
-            </label>
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {t("importance")}
+              </span>
+              <div className="grid grid-cols-2 gap-3 max-w-sm">
+                <button
+                  type="button"
+                  onClick={() => setIsFeatured(true)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all border",
+                    isFeatured
+                      ? "border-primary/50 bg-primary/15 text-primary shadow-none"
+                      : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:bg-card",
+                  )}
+                >
+                  <span className={cn("size-2 rounded-full", isFeatured ? "bg-primary animate-pulse" : "bg-muted-foreground/40")} />
+                  {t("importanceImportant")}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsFeatured(false)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all border",
+                    !isFeatured
+                      ? "border-primary/50 bg-primary/15 text-primary shadow-none"
+                      : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:bg-card",
+                  )}
+                >
+                  <span className={cn("size-2 rounded-full", !isFeatured ? "bg-primary" : "bg-muted-foreground/40")} />
+                  {t("importanceNormal")}
+                </button>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground/80">
+                {t("mapVisibilityHint")}
+              </p>
+            </div>
           </div>
         </section>
       </FadeInUp>
