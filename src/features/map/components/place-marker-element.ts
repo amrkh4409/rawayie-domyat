@@ -25,20 +25,17 @@ export function getCategorySvg(icon?: string | null): string {
   return ICONS[key] || ICONS.default;
 }
 
-function getMarkerDimensions(
-  representation: MarkerRepresentation,
-  showLabel: boolean,
-): { width: string; height: string } {
-  switch (representation) {
-    case "circle":
-      return { width: "18px", height: "18px" };
-    case "small-marker":
-      return { width: "24px", height: "30px" };
-    case "default-marker":
-      return { width: "36px", height: showLabel ? "62px" : "42px" };
-  }
-}
-
+/**
+ * Renders the marker's inner content.
+ * CRITICAL ANCHORING DESIGN:
+ * The parent container is locked to 36px width and 42px height with anchor: "bottom".
+ * Mapbox translates the container by (-50%, -100%), placing (18px, 42px) directly on the GPS coordinate.
+ * All representations anchor their exact focus point to bottom: 0 (y = 42px), left: 50% (x = 18px).
+ * - Full Pin tip: exactly at bottom-0, left-50%.
+ * - Mini Pin tip: exactly at bottom-0, left-50%.
+ * - Circle center: centered on bottom-0, left-50% via translate-y-1/2.
+ * This guarantees zero pixel drift when zooming or panning.
+ */
 function renderMarkerInnerHtml(
   place: PlaceFlatView,
   color: string,
@@ -51,23 +48,36 @@ function renderMarkerInnerHtml(
 
   if (representation === "circle") {
     return `
-      <div class="relative flex items-center justify-center size-3.5 rounded-full border-2 border-white/90 dark:border-zinc-800 transition-all duration-200 group-hover:scale-135 shadow-none select-none" style="background-color: ${color};">
-        <span class="size-1 rounded-full bg-white/95 pointer-events-none"></span>
-        <!-- Hover Tooltip -->
-        <div class="pointer-events-none absolute -top-7 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
-          ${name}
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 flex flex-col items-center pointer-events-auto">
+        <div class="relative flex items-center justify-center size-3.5 rounded-full border-2 border-white dark:border-zinc-800 transition-transform duration-150 group-hover:scale-135 shadow-none select-none" style="background-color: ${color};">
+          <span class="size-1 rounded-full bg-white pointer-events-none"></span>
+          <!-- Hover Tooltip -->
+          <div class="pointer-events-none absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
+            ${name}
+          </div>
         </div>
+        ${
+          showLabel
+            ? `<div class="pointer-events-none absolute top-full mt-1.5 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-none backdrop-blur-md">
+                ${name}
+              </div>`
+            : ""
+        }
       </div>
     `;
   }
 
   if (representation === "small-marker") {
     return `
-      <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out group-hover:scale-115 select-none">
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-transform duration-150 ease-out group-hover:scale-115 select-none pointer-events-auto">
         <!-- Hover Tooltip -->
-        <div class="pointer-events-none absolute -top-7 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
-          ${name}
-        </div>
+        ${
+          !showLabel
+            ? `<div class="pointer-events-none absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50 backdrop-blur-md">
+                ${name}
+              </div>`
+            : ""
+        }
         <!-- Mini Pin Head -->
         <div class="relative flex items-center justify-center size-6 rounded-full border border-white/80 dark:border-zinc-800 text-white shadow-none" style="background-color: ${color};">
           <div class="size-3.5 flex items-center justify-center scale-75 pointer-events-none">
@@ -76,13 +86,20 @@ function renderMarkerInnerHtml(
         </div>
         <!-- Mini Pin Point -->
         <div class="size-2 -mt-1 rotate-45 border-r border-b border-white/80 dark:border-zinc-800 shadow-none pointer-events-none" style="background-color: ${color};"></div>
+        ${
+          showLabel
+            ? `<div class="pointer-events-none absolute top-full mt-1.5 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-none backdrop-blur-md">
+                ${name}
+              </div>`
+            : ""
+        }
       </div>
     `;
   }
 
-  // DEFAULT MARKER (Full Rawaya Pin)
+  // DEFAULT MARKER (Standard 36x42px Rawaya Pin)
   return `
-    <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out select-none ${
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-transform duration-150 ease-out select-none pointer-events-auto ${
       isSelected ? "scale-125" : "group-hover:scale-115"
     }">
       <!-- Hover Tooltip (shown when permanent label is off) -->
@@ -108,19 +125,21 @@ function renderMarkerInnerHtml(
 
       <!-- Marker Pin Point -->
       <div class="size-2.5 -mt-1.5 rotate-45 border-r border-b border-white/70 dark:border-zinc-800 shadow-none pointer-events-none" style="background-color: ${color};"></div>
+
+      ${
+        showLabel
+          ? `<div class="pointer-events-none absolute top-full mt-1.5 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-none backdrop-blur-md">
+              ${name}
+            </div>`
+          : ""
+      }
     </div>
-    ${
-      showLabel
-        ? `<div class="pointer-events-none mt-1 whitespace-nowrap rounded-full border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-none backdrop-blur-md transition-all duration-200">
-            ${name}
-          </div>`
-        : ""
-    }
   `;
 }
 
 /**
  * Updates an existing place marker DOM element in place with zero Mapbox recreation overhead.
+ * NEVER alters root container dimensions or transitions so Mapbox transform tracking stays locked.
  */
 export function updatePlaceMarkerElement(
   container: HTMLElement,
@@ -149,14 +168,11 @@ export function updatePlaceMarkerElement(
   container.setAttribute("data-representation", nextRep);
   container.setAttribute("data-selected", isSelected ? "true" : "false");
   container.setAttribute("data-show-label", nextShowLabel ? "true" : "false");
-  container.style.display = nextVisible ? "flex" : "none";
+  container.style.display = nextVisible ? "block" : "none";
 
   const zClass = isSelected ? "z-50" : nextRep === "circle" ? "z-10" : "z-20";
-  container.className = `rawaya-map-marker group cursor-pointer select-none transition-all duration-200 ${zClass}`;
-
-  const { width, height } = getMarkerDimensions(nextRep, nextShowLabel);
-  container.style.width = width;
-  container.style.height = height;
+  // Keep transitions off the root container so map pan/zoom is 100% synchronous
+  container.className = `rawaya-map-marker group cursor-pointer select-none ${zClass}`;
 
   const color = place.category?.color || "#0075ff";
   const iconSvg = getCategorySvg(place.category?.icon);
@@ -174,6 +190,7 @@ export function updatePlaceMarkerElement(
 /**
  * Creates an interactive Mapbox place marker DOM element supporting progressive
  * zoom-based representations (circle, small-marker, default-marker).
+ * Root element has fixed 36x42px dimensions and NO CSS transitions on root.
  */
 export function createPlaceMarkerElement(
   place: PlaceFlatView,
@@ -185,15 +202,15 @@ export function createPlaceMarkerElement(
 
   const container = document.createElement("div");
   const zClass = isSelected ? "z-50" : activeVis.representation === "circle" ? "z-10" : "z-20";
-  container.className = `rawaya-map-marker group cursor-pointer select-none transition-all duration-200 ${zClass}`;
+  // CRITICAL: No transition-all on container! Container handles Mapbox transform without lag.
+  container.className = `rawaya-map-marker group cursor-pointer select-none ${zClass}`;
 
-  const { width, height } = getMarkerDimensions(activeVis.representation, activeVis.showLabel);
-  container.style.width = width;
-  container.style.height = height;
-  container.style.display = activeVis.visible ? "flex" : "none";
-  container.style.flexDirection = "column";
-  container.style.alignItems = "center";
-  container.style.justifyContent = "flex-end";
+  // Fixed 36x42px container geometry for 100% stable Mapbox anchor calculation
+  container.style.width = "36px";
+  container.style.height = "42px";
+  container.style.position = "relative";
+  container.style.transition = "none";
+  container.style.display = activeVis.visible ? "block" : "none";
 
   container.setAttribute("role", "button");
   container.setAttribute("tabindex", "0");
