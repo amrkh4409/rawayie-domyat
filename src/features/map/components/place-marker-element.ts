@@ -139,7 +139,7 @@ function renderMarkerInnerHtml(
 
 /**
  * Updates an existing place marker DOM element in place with zero Mapbox recreation overhead.
- * NEVER alters root container dimensions or transitions so Mapbox transform tracking stays locked.
+ * Crucially preserves Mapbox's absolute positioning and class tokens.
  */
 export function updatePlaceMarkerElement(
   container: HTMLElement,
@@ -170,9 +170,18 @@ export function updatePlaceMarkerElement(
   container.setAttribute("data-show-label", nextShowLabel ? "true" : "false");
   container.style.display = nextVisible ? "block" : "none";
 
+  // Ensure absolute positioning and zero transition on root container
+  container.style.position = "absolute";
+  container.style.top = "0";
+  container.style.left = "0";
+  container.style.willChange = "transform";
+  container.style.width = "36px";
+  container.style.height = "42px";
+  container.style.transition = "none";
+
   const zClass = isSelected ? "z-50" : nextRep === "circle" ? "z-10" : "z-20";
-  // Keep transitions off the root container so map pan/zoom is 100% synchronous
-  container.className = `rawaya-map-marker group cursor-pointer select-none ${zClass}`;
+  // PRESERVE mapboxgl-marker and mapboxgl-marker-anchor-bottom classes!
+  container.className = `mapboxgl-marker mapboxgl-marker-anchor-bottom rawaya-map-marker group cursor-pointer select-none ${zClass}`;
 
   const color = place.category?.color || "#0075ff";
   const iconSvg = getCategorySvg(place.category?.icon);
@@ -190,7 +199,7 @@ export function updatePlaceMarkerElement(
 /**
  * Creates an interactive Mapbox place marker DOM element supporting progressive
  * zoom-based representations (circle, small-marker, default-marker).
- * Root element has fixed 36x42px dimensions and NO CSS transitions on root.
+ * Root element is strictly position: absolute, top: 0, left: 0, with fixed 36x42px dimensions.
  */
 export function createPlaceMarkerElement(
   place: PlaceFlatView,
@@ -202,13 +211,17 @@ export function createPlaceMarkerElement(
 
   const container = document.createElement("div");
   const zClass = isSelected ? "z-50" : activeVis.representation === "circle" ? "z-10" : "z-20";
-  // CRITICAL: No transition-all on container! Container handles Mapbox transform without lag.
-  container.className = `rawaya-map-marker group cursor-pointer select-none ${zClass}`;
 
-  // Fixed 36x42px container geometry for 100% stable Mapbox anchor calculation
+  // PRESERVE mapboxgl-marker classes for Mapbox CSS compatibility
+  container.className = `mapboxgl-marker mapboxgl-marker-anchor-bottom rawaya-map-marker group cursor-pointer select-none ${zClass}`;
+
+  // STRICT absolute positioning: (0, 0) relative to Mapbox canvas container
+  container.style.position = "absolute";
+  container.style.top = "0";
+  container.style.left = "0";
+  container.style.willChange = "transform";
   container.style.width = "36px";
   container.style.height = "42px";
-  container.style.position = "relative";
   container.style.transition = "none";
   container.style.display = activeVis.visible ? "block" : "none";
 
