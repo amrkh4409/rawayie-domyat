@@ -4,22 +4,29 @@ import {
   Banknote,
   Bus,
   Clock,
+  Edit2,
   MapPin,
   Navigation,
   Route as RouteIcon,
   Ship,
   Train,
+  Trash2,
   X,
 } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import type { RouteStopView, TransportRouteDetailView, TransportType } from "@/types/api/transport";
+import { useSession } from "@/providers/session-provider";
+import { ConfirmDialog } from "./unsaved-changes-dialog";
 
 interface RouteInspectorPanelProps {
   route: TransportRouteDetailView;
   onClose: () => void;
   onSelectStop?: (stop: RouteStopView) => void;
+  onEditRoute?: (route: TransportRouteDetailView) => void;
+  onDeleteRoute?: (route: TransportRouteDetailView) => void;
   className?: string;
 }
 
@@ -27,9 +34,16 @@ export function RouteInspectorPanel({
   route,
   onClose,
   onSelectStop,
+  onEditRoute,
+  onDeleteRoute,
   className,
 }: RouteInspectorPanelProps) {
   const t = useTranslations("map");
+  const { user } = useSession();
+  const isAuthorized = Boolean(
+    user && ["EDITOR", "ADMIN", "SUPER_ADMIN"].includes(user.role),
+  );
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const getTransportIcon = (type: TransportType) => {
     switch (type) {
@@ -214,8 +228,8 @@ export function RouteInspectorPanel({
         </div>
       </div>
 
-      {/* Clear Route Button */}
-      <div className="mt-1 border-t border-white/15 dark:border-white/10 pt-3">
+      {/* Clear Route Button & Author Actions */}
+      <div className="mt-1 flex flex-col gap-2 border-t border-white/15 dark:border-white/10 pt-3">
         <button
           type="button"
           onClick={onClose}
@@ -223,7 +237,43 @@ export function RouteInspectorPanel({
         >
           <span>{t("exitRoute")}</span>
         </button>
+
+        {isAuthorized && (
+          <div className="flex items-center gap-2 pt-1 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => onEditRoute?.(route)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary hover:text-white py-2 text-xs font-bold text-primary transition-all shadow-none cursor-pointer"
+            >
+              <Edit2 className="size-3.5" />
+              <span>{t("editRoute")}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-white px-3 py-2 text-xs font-bold text-destructive transition-all shadow-none cursor-pointer"
+            >
+              <Trash2 className="size-3.5" />
+              <span>{t("deleteRoute")}</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        type="delete"
+        title={t("deleteRoute")}
+        message={t("deleteRouteConfirm")}
+        confirmLabel={t("deleteRoute")}
+        onConfirm={() => {
+          setShowDeleteConfirm(false);
+          onDeleteRoute?.(route);
+        }}
+        onCancel={() => setShowDeleteConfirm(false)}
+        isDestructive
+      />
     </div>
   );
 }

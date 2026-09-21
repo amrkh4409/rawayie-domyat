@@ -80,3 +80,42 @@ export interface QueryTransportRoutesParams {
   page?: number;
   limit?: number;
 }
+
+export interface TransportRouteTranslationInput {
+  locale: Locale;
+  name: string;
+  description?: string;
+  scheduleInfo?: string;
+  via?: string;
+}
+
+export interface RouteStopInput {
+  placeId: string;
+  sequence: number;
+  stopType?: RouteStopType;
+  timeFromStartMinutes?: number;
+  fareFromOrigin?: number;
+  notes?: string;
+}
+
+export interface CreateTransportRouteBody {
+  slug?: string;
+  transportType: TransportType;
+  status?: 'PUBLISHED' | 'DRAFT' | 'ARCHIVED';
+  originPlaceId: string;
+  destinationPlaceId: string;
+  geometry: {
+    type: 'LineString';
+    coordinates: [number, number][];
+  };
+  distanceKm?: number;
+  durationMinutes?: number;
+  fare?: number;
+  currency?: string;
+  color?: string;
+  translations: TransportRouteTranslationInput[];
+  stops?: RouteStopInput[];
+}
+
+export type UpdateTransportRouteBody = Partial<CreateTransportRouteBody>;
+

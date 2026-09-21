@@ -11,6 +11,7 @@ import { usePlaceCategories } from "../hooks/use-place-categories";
 import { useUserLocation } from "../hooks/use-user-location";
 import type { PlaceFlatView } from "@/types/api/place";
 import type { Locale } from "@/types/api/enums";
+import { isStationOrStandardPlace } from "@/features/map/utils/transport-filter";
 
 import { FadeInUp, StaggerContainer } from "@/components/shared/gsap-animations";
 import { PlaceCard } from "./place-card";
@@ -74,7 +75,10 @@ export function PlacesExplorer() {
   }, [locale, selectedCategory?.id, debouncedSearch, userLocation]);
 
   const { data: placesData, isLoading: isPlacesLoading } = usePlaces(placesQueryParams);
-  const places = placesData?.items || [];
+  const rawPlaces = placesData?.items || [];
+  const places = useMemo(() => {
+    return rawPlaces.filter((p) => isStationOrStandardPlace(p));
+  }, [rawPlaces]);
 
   // Reset all filters
   const handleResetFilters = () => {

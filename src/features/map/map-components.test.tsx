@@ -68,9 +68,12 @@ import { AvailableRoutesCard } from "./components/available-routes-card";
 import { TransportPanel } from "./components/transport-panel";
 import { RouteInspectorPanel } from "./components/route-inspector-panel";
 import { MapAuthorActions } from "./components/map-author-actions";
+import { MapAddMenu } from "./components/map-add-menu";
+import { MapModeIndicator } from "./components/map-mode-indicator";
 import type { RouteSummary } from "./types";
 import type { TransportRouteFlatView } from "@/types/api/transport";
 import type { TransportRouteDetailView } from "@/types/api/transport";
+import { isTransitStopWaypoint, isStationOrStandardPlace } from "./utils/transport-filter";
 
 const mockPlace: PlaceFlatView = {
   id: "p1",
@@ -132,6 +135,79 @@ const mockCategories: PlaceCategoryView[] = [
     placeCount: 30,
   },
 ];
+
+const mockTransitRoute: TransportRouteDetailView = {
+  id: "tr1",
+  slug: "damietta-ras-el-bar-bus",
+  transportType: "BUS",
+  status: "PUBLISHED",
+  name: "خط دمياط - رأس البر",
+  description: "خط الحافلات المباشر",
+  scheduleInfo: "كل 15 دقيقة",
+  via: "طريق النيل الغربي",
+  distanceKm: 16.5,
+  durationMinutes: 25,
+  fare: 10,
+  currency: "EGP",
+  color: "#2563eb",
+  origin: {
+    id: "h1",
+    slug: "damietta-station",
+    name: "محطة سكة حديد دمياط",
+    latitude: 31.4172,
+    longitude: 31.8144,
+  },
+  destination: {
+    id: "h2",
+    slug: "ras-el-bar-station",
+    name: "موقف رأس البر العمومي",
+    latitude: 31.5142,
+    longitude: 31.8211,
+  },
+  stopsCount: 2,
+  isFallbackLocale: false,
+  createdAt: "2026-09-14T00:00:00Z",
+  updatedAt: "2026-09-14T00:00:00Z",
+  geometry: {
+    type: "LineString",
+    coordinates: [
+      [31.8144, 31.4172],
+      [31.8211, 31.5142],
+    ],
+  },
+  stops: [
+    {
+      id: "s1",
+      sequence: 1,
+      stopType: "ORIGIN",
+      timeFromStartMinutes: 0,
+      fareFromOrigin: 0,
+      notes: "بداية الخط",
+      place: {
+        id: "h1",
+        slug: "damietta-station",
+        name: "محطة سكة حديد دمياط",
+        latitude: 31.4172,
+        longitude: 31.8144,
+      },
+    },
+    {
+      id: "s2",
+      sequence: 2,
+      stopType: "DESTINATION",
+      timeFromStartMinutes: 25,
+      fareFromOrigin: 10,
+      notes: "نهاية الخط",
+      place: {
+        id: "h2",
+        slug: "ras-el-bar-station",
+        name: "موقف رأس البر العمومي",
+        latitude: 31.5142,
+        longitude: 31.8211,
+      },
+    },
+  ],
+};
 
 describe("Map Feature Components", () => {
   it("createPlaceMarkerElement generates accessible DOM marker with hover tooltip", () => {
@@ -294,79 +370,6 @@ describe("Map Feature Components", () => {
   });
 
   it("RouteInspectorPanel renders route information and stop list", () => {
-    const mockTransitRoute: TransportRouteDetailView = {
-      id: "tr1",
-      slug: "damietta-ras-el-bar-bus",
-      transportType: "BUS",
-      status: "PUBLISHED",
-      name: "خط دمياط - رأس البر",
-      description: "خط الحافلات المباشر",
-      scheduleInfo: "كل 15 دقيقة",
-      via: "طريق النيل الغربي",
-      distanceKm: 16.5,
-      durationMinutes: 25,
-      fare: 10,
-      currency: "EGP",
-      color: "#2563eb",
-      origin: {
-        id: "h1",
-        slug: "damietta-station",
-        name: "محطة سكة حديد دمياط",
-        latitude: 31.4172,
-        longitude: 31.8144,
-      },
-      destination: {
-        id: "h2",
-        slug: "ras-el-bar-station",
-        name: "موقف رأس البر العمومي",
-        latitude: 31.5142,
-        longitude: 31.8211,
-      },
-      stopsCount: 2,
-      isFallbackLocale: false,
-      createdAt: "2026-09-14T00:00:00Z",
-      updatedAt: "2026-09-14T00:00:00Z",
-      geometry: {
-        type: "LineString",
-        coordinates: [
-          [31.8144, 31.4172],
-          [31.8211, 31.5142],
-        ],
-      },
-      stops: [
-        {
-          id: "s1",
-          sequence: 1,
-          stopType: "ORIGIN",
-          timeFromStartMinutes: 0,
-          fareFromOrigin: 0,
-          notes: "بداية الخط",
-          place: {
-            id: "h1",
-            slug: "damietta-station",
-            name: "محطة سكة حديد دمياط",
-            latitude: 31.4172,
-            longitude: 31.8144,
-          },
-        },
-        {
-          id: "s2",
-          sequence: 2,
-          stopType: "DESTINATION",
-          timeFromStartMinutes: 25,
-          fareFromOrigin: 10,
-          notes: "نهاية الخط",
-          place: {
-            id: "h2",
-            slug: "ras-el-bar-station",
-            name: "موقف رأس البر العمومي",
-            latitude: 31.5142,
-            longitude: 31.8211,
-          },
-        },
-      ],
-    };
-
     const onClose = vi.fn();
     const onSelectStop = vi.fn();
 
@@ -470,6 +473,229 @@ describe("Map Feature Components", () => {
     const triggerBtn = screen.getByText("hideRoutes");
     fireEvent.click(triggerBtn);
     expect(onToggleRoutes).toHaveBeenCalledTimes(1);
+  });
+
+  it("MapAddMenu renders for authorized users and triggers callbacks", () => {
+    const onSelectAddPlace = vi.fn();
+    const onSelectAddTransportLine = vi.fn();
+
+    render(
+      <MapAddMenu
+        onSelectAddPlace={onSelectAddPlace}
+        onSelectAddTransportLine={onSelectAddTransportLine}
+      />,
+    );
+
+    const addBtn = screen.getByRole("button", { name: "add" });
+    expect(addBtn).toBeDefined();
+
+    fireEvent.click(addBtn);
+
+    expect(screen.getByText("addPlace")).toBeDefined();
+    expect(screen.getByText("addTransportLine")).toBeDefined();
+
+    fireEvent.click(screen.getByText("addPlace"));
+    expect(onSelectAddPlace).toHaveBeenCalledTimes(1);
+
+    // Re-open and select transport line
+    fireEvent.click(addBtn);
+    fireEvent.click(screen.getByText("addTransportLine"));
+    expect(onSelectAddTransportLine).toHaveBeenCalledTimes(1);
+  });
+
+  it("MapModeIndicator renders in PLACE_SELECTING mode and handles cancel/continue", () => {
+    const onCancel = vi.fn();
+    const onContinue = vi.fn();
+
+    const { rerender } = render(
+      <MapModeIndicator
+        mode="PLACE_SELECTING"
+        selectedCoords={null}
+        onCancel={onCancel}
+        onContinue={onContinue}
+      />,
+    );
+
+    expect(screen.getByText("selectPlaceLocation")).toBeDefined();
+    expect(screen.getByText("clickMapPrompt")).toBeDefined();
+
+    // Continue is disabled when no coords
+    const continueBtn = screen.getByText("continue").closest("button") as HTMLButtonElement;
+    expect(continueBtn.disabled).toBe(true);
+
+    // Re-render with coords
+    rerender(
+      <MapModeIndicator
+        mode="PLACE_SELECTING"
+        selectedCoords={[31.8133, 31.4165]}
+        onCancel={onCancel}
+        onContinue={onContinue}
+      />,
+    );
+
+    expect(screen.getByText("31.41650, 31.81330")).toBeDefined();
+    expect(continueBtn.disabled).toBe(false);
+
+    fireEvent.click(continueBtn);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+
+    const cancelBtn = screen.getByText("close");
+    fireEvent.click(cancelBtn);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("MapModeIndicator renders in TRANSPORT_DRAWING mode with stops count", () => {
+    const onCancel = vi.fn();
+    const onContinue = vi.fn();
+
+    const { rerender } = render(
+      <MapModeIndicator
+        mode="TRANSPORT_DRAWING"
+        stopsCount={1}
+        onCancel={onCancel}
+        onContinue={onContinue}
+      />,
+    );
+
+    expect(screen.getByText("selectTransportStops")).toBeDefined();
+    expect(screen.getByText("1 stopsCount")).toBeDefined();
+
+    // Less than 2 stops disables continue
+    const continueBtn = screen.getByText("continueToDetails").closest("button") as HTMLButtonElement;
+    expect(continueBtn.disabled).toBe(true);
+
+    rerender(
+      <MapModeIndicator
+        mode="TRANSPORT_DRAWING"
+        stopsCount={3}
+        onCancel={onCancel}
+        onContinue={onContinue}
+      />,
+    );
+
+    expect(screen.getByText("3 stopsCount")).toBeDefined();
+    expect(continueBtn.disabled).toBe(false);
+
+    fireEvent.click(continueBtn);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it("SelectedPlacePanel renders edit and delete buttons for authorized users", () => {
+    const onEditPlace = vi.fn();
+    const onDeletePlace = vi.fn();
+
+    render(
+      <SelectedPlacePanel
+        place={mockPlace}
+        onClose={vi.fn()}
+        onRequestDirections={vi.fn()}
+        onEditPlace={onEditPlace}
+        onDeletePlace={onDeletePlace}
+      />,
+    );
+
+    const editBtn = screen.getByText("editPlace").closest("button")!;
+    expect(editBtn).toBeDefined();
+    fireEvent.click(editBtn);
+    expect(onEditPlace).toHaveBeenCalledWith(mockPlace);
+
+    const deleteBtn = screen.getByText("deletePlace").closest("button")!;
+    expect(deleteBtn).toBeDefined();
+  });
+
+  it("RouteInspectorPanel renders edit and delete buttons for authorized users", () => {
+    const onEditRoute = vi.fn();
+    const onDeleteRoute = vi.fn();
+
+    render(
+      <RouteInspectorPanel
+        route={mockTransitRoute}
+        onClose={vi.fn()}
+        onEditRoute={onEditRoute}
+        onDeleteRoute={onDeleteRoute}
+      />,
+    );
+
+    const editBtn = screen.getByText("editRoute").closest("button")!;
+    expect(editBtn).toBeDefined();
+    fireEvent.click(editBtn);
+    expect(onEditRoute).toHaveBeenCalledWith(mockTransitRoute);
+
+    const deleteBtn = screen.getByText("deleteRoute").closest("button")!;
+    expect(deleteBtn).toBeDefined();
+  });
+
+  describe("Transit Stop Filter Logic (isTransitStopWaypoint & isStationOrStandardPlace)", () => {
+    it("identifies intermediate transit stop waypoints correctly", () => {
+      expect(isTransitStopWaypoint("محطة توقف 1", "Transit Stop 1")).toBe(true);
+      expect(isTransitStopWaypoint("محطه توقف 3", "Transit Stop 3-3")).toBe(true);
+      expect(isTransitStopWaypoint("نقطة توقف 2", "stop-2")).toBe(true);
+      expect(isTransitStopWaypoint("Transit Stop 6", "transit-stop-6")).toBe(true);
+      expect(isTransitStopWaypoint("Waypoint 4", "waypoint-4")).toBe(true);
+
+      expect(isTransitStopWaypoint("موقف باب الحرس بدمياط", "bab-el-haras-transit-terminal")).toBe(false);
+      expect(isTransitStopWaypoint("محطة قطار دمياط", "damietta-railway-station")).toBe(false);
+      expect(isTransitStopWaypoint("Ras El Bar Terminal", "ras-el-bar-terminal")).toBe(false);
+      expect(isTransitStopWaypoint("مستشفى دمياط التخصصي", "damietta-hospital")).toBe(false);
+    });
+
+    it("hides intermediate transit stop waypoints from main map even if linked as route origin/destination", () => {
+      const transitStopPlace: PlaceFlatView = {
+        ...mockPlace,
+        id: "stop1",
+        slug: "Transit Stop 1",
+        name: "محطة توقف 1",
+        category: { id: "cat-trans", slug: "transportation", icon: "bus", color: "#3b82f6", name: "مواصلات" },
+      };
+
+      const routes: TransportRouteFlatView[] = [
+        {
+          id: "r1",
+          slug: "route-1",
+          transportType: "MICROBUS",
+          status: "PUBLISHED",
+          name: "خط تجريبي",
+          description: null,
+          scheduleInfo: null,
+          via: null,
+          distanceKm: 10,
+          durationMinutes: 20,
+          fare: 5,
+          currency: "EGP",
+          color: "#3b82f6",
+          origin: { id: "stop1", slug: "Transit Stop 1", name: "محطة توقف 1", latitude: 31.4, longitude: 31.8 },
+          destination: { id: "station2", slug: "ras-el-bar-terminal", name: "موقف راس البر", latitude: 31.5, longitude: 31.8 },
+          stopsCount: 2,
+          isFallbackLocale: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ];
+
+      // Intermediate stop should be HIDDEN even if it is route origin
+      expect(isStationOrStandardPlace(transitStopPlace, routes)).toBe(false);
+    });
+
+    it("shows genuine transport stations and non-transportation places on main map", () => {
+      const genuineStation: PlaceFlatView = {
+        ...mockPlace,
+        id: "station1",
+        slug: "bab-el-haras-transit-terminal",
+        name: "موقف باب الحرس بدمياط",
+        category: { id: "cat-trans", slug: "transportation", icon: "bus", color: "#3b82f6", name: "مواصلات" },
+      };
+
+      const hospitalPlace: PlaceFlatView = {
+        ...mockPlace,
+        id: "hosp1",
+        slug: "damietta-hospital",
+        name: "مستشفى دمياط التخصصي",
+        category: { id: "cat-health", slug: "hospitals", icon: "hospital", color: "#ef4444", name: "مستشفيات" },
+      };
+
+      expect(isStationOrStandardPlace(genuineStation, [])).toBe(true);
+      expect(isStationOrStandardPlace(hospitalPlace, [])).toBe(true);
+    });
   });
 });
 

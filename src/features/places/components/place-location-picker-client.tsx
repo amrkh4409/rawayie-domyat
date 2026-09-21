@@ -23,6 +23,9 @@ export default function PlaceLocationPickerClient({
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
 
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -44,19 +47,25 @@ export default function PlaceLocationPickerClient({
     ).addTo(map);
 
     const pinHtml = `
-      <div class="relative flex items-center justify-center">
-        <div class="size-8 rounded-full border-2 border-white bg-primary shadow-lg flex items-center justify-center">
-          <span class="size-2.5 rounded-full bg-white"></span>
+      <div class="relative flex flex-col items-center origin-bottom select-none cursor-grab active:cursor-grabbing">
+        <!-- Marker Pin Head (matching map place markers) -->
+        <div class="relative flex items-center justify-center size-9 rounded-full shadow-none border border-white/70 dark:border-zinc-800 transition-transform text-white" style="background-color: #0075ff;">
+          <span class="absolute -inset-2 rounded-full animate-ping opacity-50 pointer-events-none" style="background-color: #0075ff;"></span>
+          <div class="size-4 flex items-center justify-center">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
         </div>
-        <div class="absolute -bottom-1 size-2.5 rotate-45 border-r-2 border-b-2 border-white bg-primary"></div>
+
+        <!-- Marker Pin Point -->
+        <div class="size-2.5 -mt-1.5 rotate-45 border-r border-b border-white/70 dark:border-zinc-800 shadow-none" style="background-color: #0075ff;"></div>
       </div>
     `;
 
     const icon = L.divIcon({
       html: pinHtml,
       className: "bg-transparent border-none",
-      iconSize: [32, 36],
-      iconAnchor: [16, 36],
+      iconSize: [36, 42],
+      iconAnchor: [18, 42],
     });
 
     const marker = L.marker([initialLat, initialLng], {
@@ -64,14 +73,19 @@ export default function PlaceLocationPickerClient({
       draggable: true,
     }).addTo(map);
 
+    marker.on("drag", () => {
+      const pos = marker.getLatLng();
+      onChangeRef.current(Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6)));
+    });
+
     marker.on("dragend", () => {
       const pos = marker.getLatLng();
-      onChange(Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6)));
+      onChangeRef.current(Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6)));
     });
 
     map.on("click", (e) => {
       marker.setLatLng(e.latlng);
-      onChange(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6)));
+      onChangeRef.current(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6)));
     });
 
     mapRef.current = map;
@@ -82,7 +96,7 @@ export default function PlaceLocationPickerClient({
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, [onChange]); // run once
+  }, []); // Run once on mount
 
   // Update marker position when lat/lng props change from inputs
   useEffect(() => {

@@ -17,11 +17,11 @@ import { env } from "@/lib/utils/env";
  */
 const API_URL = env.serverApiUrl ?? env.apiUrl;
 
-// The API uses GET/POST/PATCH/DELETE only — no PUT endpoints exist.
-const MUTATING_METHODS = new Set(["POST", "PATCH", "DELETE"]);
+// Mutating HTTP methods that require CSRF protection
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 interface ApiFetchOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /**
    * Query params; values are URL-encoded, undefined/null skipped.

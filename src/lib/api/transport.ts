@@ -3,10 +3,13 @@
 import { apiFetch } from '@/lib/api/client';
 import { normalizeList } from '@/lib/api/normalize';
 import type {
+  CreateTransportRouteBody,
   HubRoutesGroupView,
   QueryTransportRoutesParams,
+  RouteStopInput,
   TransportRouteDetailView,
   TransportRouteFlatView,
+  UpdateTransportRouteBody,
 } from '@/types/api/transport';
 import type { NormalizedList, PaginatedStyleA } from '@/types/api/envelopes';
 import type { Locale } from '@/types/api/enums';
@@ -53,3 +56,51 @@ export function getHubRoutes(
     headers: serverHeaders,
   });
 }
+
+/**
+  * Create a new transport route (EDITOR+).
+  */
+export function createTransportRoute(
+  body: CreateTransportRouteBody,
+): Promise<TransportRouteDetailView> {
+  return apiFetch<TransportRouteDetailView>('/transport/routes', {
+    method: 'POST',
+    body,
+  });
+}
+
+/**
+  * Update an existing transport route (EDITOR+).
+  */
+export function updateTransportRoute(
+  id: string,
+  body: UpdateTransportRouteBody,
+): Promise<TransportRouteDetailView> {
+  return apiFetch<TransportRouteDetailView>(`/transport/routes/${id}`, {
+    method: 'PATCH',
+    body,
+  });
+}
+
+/**
+  * Soft-delete a transport route (EDITOR+).
+  */
+export function deleteTransportRoute(id: string): Promise<void> {
+  return apiFetch<void>(`/transport/routes/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+/**
+  * Update and reorder stops for a transport route (EDITOR+).
+  */
+export function updateRouteStops(
+  id: string,
+  stops: RouteStopInput[],
+): Promise<TransportRouteDetailView> {
+  return apiFetch<TransportRouteDetailView>(`/transport/routes/${id}/stops`, {
+    method: 'PUT',
+    body: stops,
+  });
+}
+

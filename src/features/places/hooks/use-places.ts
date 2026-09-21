@@ -1,8 +1,18 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getPlaceBySlug, getPlaces } from "@/lib/api/places";
-import type { PublicPlaceListParams } from "@/types/api/place";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  createPlace,
+  deletePlace,
+  getPlaceBySlug,
+  getPlaces,
+  updatePlace,
+} from "@/lib/api/places";
+import type {
+  CreatePlaceBody,
+  PublicPlaceListParams,
+  UpdatePlaceBody,
+} from "@/types/api/place";
 import type { Locale } from "@/types/api/enums";
 
 export function usePlaces(params: PublicPlaceListParams = {}) {
@@ -21,3 +31,35 @@ export function usePlace(slug: string, locale?: Locale) {
     staleTime: 60 * 1000,
   });
 }
+
+export function useCreatePlace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreatePlaceBody) => createPlace(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["places"] });
+    },
+  });
+}
+
+export function useUpdatePlace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdatePlaceBody }) =>
+      updatePlace(id, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["places"] });
+    },
+  });
+}
+
+export function useDeletePlace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deletePlace(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["places"] });
+    },
+  });
+}
+

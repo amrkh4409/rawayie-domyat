@@ -4,13 +4,16 @@ import Image from "next/image";
 import {
   BadgeCheck,
   Compass,
+  Edit2,
   ExternalLink,
   MapPin,
   Navigation,
   Phone,
   Route,
+  Trash2,
   X,
 } from "lucide-react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -19,14 +22,18 @@ import type { PlaceFlatView } from "@/types/api/place";
 import type { Locale } from "@/types/api/enums";
 import type { TransportRouteFlatView } from "@/types/api/transport";
 import { usePlace } from "@/features/places/hooks/use-places";
+import { useSession } from "@/providers/session-provider";
 import { useHubRoutes } from "../hooks/use-transport-routes";
 import { PlaceCategoryIcon } from "@/features/places/components/place-category-icon";
+import { ConfirmDialog } from "./unsaved-changes-dialog";
 
 interface SelectedPlacePanelProps {
   place: PlaceFlatView;
   onClose: () => void;
   onRequestDirections: (place: PlaceFlatView) => void;
   onSelectRoute?: (route: TransportRouteFlatView) => void;
+  onEditPlace?: (place: PlaceFlatView) => void;
+  onDeletePlace?: (place: PlaceFlatView) => void;
   hasRoutes?: boolean;
   routesCount?: number;
   isRoutesCardOpen?: boolean;
@@ -39,6 +46,8 @@ export function SelectedPlacePanel({
   onClose,
   onRequestDirections,
   onSelectRoute,
+  onEditPlace,
+  onDeletePlace,
   hasRoutes,
   routesCount,
   isRoutesCardOpen,
@@ -48,6 +57,11 @@ export function SelectedPlacePanel({
   const t = useTranslations("map");
   const uiLocale = useLocale();
   const locale = uiLocale.toUpperCase() as Locale;
+  const { user } = useSession();
+  const isAuthorized = Boolean(
+    user && ["EDITOR", "ADMIN", "SUPER_ADMIN"].includes(user.role),
+  );
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Optionally fetch rich details (e.g. gallery media, opening hours)
   const { data: detailData } = usePlace(place.slug, locale);
@@ -273,6 +287,43 @@ export function SelectedPlacePanel({
           <ExternalLink className="size-4 text-primary" />
         </a>
       </div>
+
+      {/* Author Actions: Edit & Delete */}
+      {isAuthorized && (
+        <div className="flex items-center gap-2 border-t border-white/10 pt-2.5">
+          <button
+            type="button"
+            onClick={() => onEditPlace?.(place)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary hover:text-white py-2 text-xs font-bold text-primary transition-all shadow-none cursor-pointer"
+          >
+            <Edit2 className="size-3.5" />
+            <span>{t("editPlace")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowDeleteConfirm(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-white px-3 py-2 text-xs font-bold text-destructive transition-all shadow-none cursor-pointer"
+          >
+            <Trash2 className="size-3.5" />
+            <span>{t("deletePlace")}</span>
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        type="delete"
+        title={t("deletePlace")}
+        message={t("deletePlaceConfirm")}
+        confirmLabel={t("deletePlace")}
+        onConfirm={() => {
+          setShowDeleteConfirm(false);
+          onDeletePlace?.(place);
+        }}
+        onCancel={() => setShowDeleteConfirm(false)}
+        isDestructive
+      />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import {
   DAMIETTA_CENTER,
@@ -14,20 +15,56 @@ import {
 } from "@/config/map";
 import { useTheme } from "@/providers/theme-provider";
 import { useUserLocation } from "@/features/places/hooks/use-user-location";
+import {
+  useCreatePlace,
+  useUpdatePlace,
+  useDeletePlace,
+} from "@/features/places/hooks/use-places";
 import type { PlaceCategoryView } from "@/types/api/place-category";
-import type { PlaceFlatView } from "@/types/api/place";
+import type {
+  CreatePlaceBody,
+  PlaceFlatView,
+} from "@/types/api/place";
+import type {
+  CreateTransportRouteBody,
+  TransportRouteDetailView,
+  TransportRouteFlatView,
+} from "@/types/api/transport";
 import type { RouteCoordinates, RouteSummary, TransportMode } from "../types";
-import { fetchMapboxRoute } from "../services/mapbox-directions";
-import { useTransportRouteDetail, useHubRoutes } from "../hooks/use-transport-routes";
-import { createPlaceMarkerElement } from "./place-marker-element";
+import { fetchMapboxRoute, fetchMultiStopMapboxRoute } from "../services/mapbox-directions";
+import {
+  useTransportRoutes,
+  useTransportRouteDetail,
+  useHubRoutes,
+  useCreateTransportRoute,
+  useUpdateTransportRoute,
+  useDeleteTransportRoute,
+  useUpdateRouteStops,
+} from "../hooks/use-transport-routes";
+import { createPlaceMarkerElement, getCategorySvg } from "./place-marker-element";
+import { isStationOrStandardPlace } from "../utils/transport-filter";
 import { MapControls } from "./map-controls";
 import { MapSearch } from "./map-search";
 import { MapFilters } from "./map-filters";
+import { MapAddMenu } from "./map-add-menu";
+import { MapModeIndicator } from "./map-mode-indicator";
+import { MapPlaceEditorPanel } from "./map-place-editor-panel";
+import {
+  MapTransportDrawerPanel,
+  type DrawnStop,
+} from "./map-transport-drawer-panel";
 import { SelectedPlacePanel } from "./selected-place-panel";
 import { AvailableRoutesCard } from "./available-routes-card";
 import { RouteInspectorPanel } from "./route-inspector-panel";
 import { TransportPanel } from "./transport-panel";
 import { MapAuthorActions } from "./map-author-actions";
+
+type MapMode =
+  | "NORMAL"
+  | "PLACE_SELECTING"
+  | "PLACE_EDITING"
+  | "TRANSPORT_DRAWING"
+  | "TRANSPORT_EDITING";
 
 interface MapViewProps {
   places: PlaceFlatView[];
@@ -109,7 +146,12 @@ function setupRouteLayers(map: mapboxgl.Map) {
   }
 }
 
-function renderRouteOnMap(map: mapboxgl.Map, geometry: GeoJSON.LineString, color = "#0075ff") {
+function renderRouteOnMap(
+  map: mapboxgl.Map,
+  geometry: GeoJSON.LineString,
+  color = "#0075ff",
+  fitBounds = true,
+) {
   const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
   if (!source) return;
 
@@ -127,7 +169,7 @@ function renderRouteOnMap(map: mapboxgl.Map, geometry: GeoJSON.LineString, color
   }
 
   const coordinates = geometry.coordinates;
-  if (coordinates.length > 0) {
+  if (fitBounds && coordinates.length > 0) {
     const bounds = new mapboxgl.LngLatBounds(
       coordinates[0] as [number, number],
       coordinates[0] as [number, number],
@@ -148,6 +190,7 @@ function renderRouteOnMap(map: mapboxgl.Map, geometry: GeoJSON.LineString, color
 function clearRouteFromMap(map: mapboxgl.Map) {
   const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
   if (!source) return;
+
   source.setData({
     type: "FeatureCollection",
     features: [],
@@ -166,12 +209,11 @@ function createStopMarkerElement(
     "group relative flex items-center justify-center cursor-pointer rawaya-stop-marker";
 
   const badgeBg = isOriginOrDest
-    ? "bg-amber-500 ring-2 ring-amber-400/60 text-slate-950 font-black"
+    ? "text-white font-black ring-2 ring-white/80"
     : "text-white font-bold ring-2 ring-white/40";
-  const customBg = isOriginOrDest ? "" : `background-color: ${color};`;
 
   el.innerHTML = `
-    <div class="flex size-6 items-center justify-center rounded-full text-[11px] border-2 border-white shadow-none transition-transform duration-200 group-hover:scale-125 ${badgeBg}" style="${customBg}">
+    <div class="flex size-6 items-center justify-center rounded-full text-[11px] border-2 border-white shadow-none transition-transform duration-200 group-hover:scale-125 ${badgeBg}" style="background-color: ${color};">
       ${stopNumber}
     </div>
     <div class="pointer-events-none absolute bottom-full mb-2 hidden whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/95 px-2.5 py-1 text-xs font-bold text-foreground backdrop-blur-xl shadow-none group-hover:block z-50">
@@ -188,6 +230,43 @@ function createStopMarkerElement(
 
   return el;
 }
+
+function createTargetPinElement(
+  label: string,
+  color: string = "#0075ff",
+  iconSvg?: string,
+) {
+  const el = document.createElement("div");
+  el.className =
+    "rawaya-map-marker rawaya-target-pin group relative flex flex-col items-center cursor-grab active:cursor-grabbing select-none z-50";
+  el.style.width = "36px";
+  el.style.height = "42px";
+
+  const resolvedIcon = iconSvg || getCategorySvg("default");
+
+  el.innerHTML = `
+    <div class="relative flex flex-col items-center origin-bottom transition-transform duration-200 ease-out group-hover:scale-115">
+      <!-- Floating Tooltip Label -->
+      <div class="pointer-events-none absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-zinc-900/90 px-2.5 py-0.5 text-[11px] font-bold text-foreground dark:text-zinc-100 shadow-none z-50 backdrop-blur-md">
+        ${label}
+      </div>
+
+      <!-- Marker Pin Head (matching map place markers) -->
+      <div class="relative flex items-center justify-center size-9 rounded-full shadow-none border border-white/70 dark:border-zinc-800 transition-transform text-white" style="background-color: ${color};">
+        <span class="absolute -inset-2 rounded-full animate-ping opacity-50 pointer-events-none" style="background-color: ${color};"></span>
+        <div class="size-4 flex items-center justify-center">
+          ${resolvedIcon}
+        </div>
+      </div>
+
+      <!-- Marker Pin Point -->
+      <div class="size-2.5 -mt-1.5 rotate-45 border-r border-b border-white/70 dark:border-zinc-800 shadow-none" style="background-color: ${color};"></div>
+    </div>
+  `;
+  return el;
+}
+
+
 
 export default function MapView({
   places,
@@ -207,8 +286,43 @@ export default function MapView({
   const stopMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const userMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
+  // Target pin & drawn stops refs for add/edit modes
+  const targetPinMarkerRef = useRef<mapboxgl.Marker | null>(null);
+  const lastTargetPlaceIdRef = useRef<string | null>(null);
+  const drawnStopMarkersRef = useRef<mapboxgl.Marker[]>([]);
+
   // Map ready state
   const [isMapReady, setIsMapReady] = useState(false);
+
+  // Interaction Mode State
+  const [mapMode, setMapMode] = useState<MapMode>("NORMAL");
+  const activeModeRef = useRef<MapMode>("NORMAL");
+  useEffect(() => {
+    activeModeRef.current = mapMode;
+  }, [mapMode]);
+
+  // Selected Location for Place Add/Edit
+  const [selectedCoords, setSelectedCoords] = useState<[number, number] | null>(null);
+  const [editingPlace, setEditingPlace] = useState<PlaceFlatView | null>(null);
+
+  // Drawn Stops for Transport Route Add/Edit
+  const [editingTransportRoute, setEditingTransportRoute] =
+    useState<TransportRouteDetailView | null>(null);
+  const [drawnStops, setDrawnStops] = useState<DrawnStop[]>([]);
+  const drawnStopsRef = useRef<DrawnStop[]>([]);
+  useEffect(() => {
+    drawnStopsRef.current = drawnStops;
+  }, [drawnStops]);
+
+  // Mutations
+  const createPlaceMutation = useCreatePlace();
+  const updatePlaceMutation = useUpdatePlace();
+  const deletePlaceMutation = useDeletePlace();
+
+  const createRouteMutation = useCreateTransportRoute();
+  const updateRouteMutation = useUpdateTransportRoute();
+  const deleteRouteMutation = useDeleteTransportRoute();
+  const updateRouteStopsMutation = useUpdateRouteStops();
 
   // Selected place state & connected transit routes
   const [selectedPlace, setSelectedPlace] = useState<PlaceFlatView | null>(null);
@@ -240,6 +354,19 @@ export default function MapView({
     uiLocale,
   );
 
+  // Fetch all transport routes to identify genuine stations vs intermediate transit stops
+  const { data: routesData } = useTransportRoutes({
+    locale: uiLocale,
+    limit: 100,
+  });
+  const transportRoutes = routesData?.items || [];
+
+  // Filter out intermediate transit stops so only real places & actual transport stations appear on the main map.
+  // Transit stops are only shown in direction time (when a route is selected/inspected).
+  const visiblePlaces = useMemo(() => {
+    return places.filter((place) => isStationOrStandardPlace(place, transportRoutes));
+  }, [places, transportRoutes]);
+
   // Map viewport & style state
   const [is3D, setIs3D] = useState(false);
   const [customStyle, setCustomStyle] = useState<MapStyleKey | null>(null);
@@ -260,6 +387,33 @@ export default function MapView({
     requestLocation,
     clearLocation,
   } = useUserLocation();
+
+  // Handle adding an existing place marker as a stop during Transport Drawing
+  const handleAddExistingPlaceAsStop = useCallback((place: PlaceFlatView) => {
+    setDrawnStops((prev) => {
+      // Prevent duplicate consecutively
+      if (prev.length > 0 && prev[prev.length - 1].placeId === place.id) {
+        return prev;
+      }
+      const isFirst = prev.length === 0;
+      const newStop: DrawnStop = {
+        tempId: `stop-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        placeId: place.id,
+        name: place.name || t("unnamedPlace") || "Place",
+        longitude: place.longitude,
+        latitude: place.latitude,
+        stopType: isFirst ? "ORIGIN" : "REGULAR",
+      };
+      const updated = [...prev, newStop];
+      return updated.map((s, idx) => {
+        if (idx === 0) return { ...s, stopType: "ORIGIN" };
+        if (idx === updated.length - 1 && updated.length > 1) {
+          return { ...s, stopType: "DESTINATION" };
+        }
+        return { ...s, stopType: "REGULAR" };
+      });
+    });
+  }, []);
 
   // Initialize Mapbox Instance
   useEffect(() => {
@@ -294,11 +448,47 @@ export default function MapView({
     });
 
     map.on("click", (e) => {
+      const mode = activeModeRef.current;
+
+      if (mode === "PLACE_SELECTING") {
+        const coords: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+        setSelectedCoords(coords);
+        return;
+      }
+
+      if (mode === "TRANSPORT_DRAWING") {
+        const originalTarget = e.originalEvent.target as HTMLElement | null;
+        if (originalTarget && originalTarget.closest(".rawaya-map-marker")) {
+          return; // Handled by marker callback
+        }
+        const currentStops = drawnStopsRef.current;
+        const isFirst = currentStops.length === 0;
+        const newStop: DrawnStop = {
+          tempId: `stop-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+          name: `${t("intermediateStop")} ${currentStops.length + 1}`,
+          longitude: e.lngLat.lng,
+          latitude: e.lngLat.lat,
+          stopType: isFirst ? "ORIGIN" : "REGULAR",
+        };
+        const updated = [...currentStops, newStop];
+        setDrawnStops(
+          updated.map((s, idx) => {
+            if (idx === 0) return { ...s, stopType: "ORIGIN" };
+            if (idx === updated.length - 1 && updated.length > 1) {
+              return { ...s, stopType: "DESTINATION" };
+            }
+            return { ...s, stopType: "REGULAR" };
+          }),
+        );
+        return;
+      }
+
       const originalTarget = e.originalEvent.target as HTMLElement | null;
       if (
         originalTarget &&
         (originalTarget.closest(".rawaya-map-marker") ||
-          originalTarget.closest(".rawaya-stop-marker"))
+          originalTarget.closest(".rawaya-stop-marker") ||
+          originalTarget.closest(".rawaya-target-pin"))
       ) {
         return;
       }
@@ -319,6 +509,12 @@ export default function MapView({
       markersMap.clear();
       stopMarkersRef.current.forEach((m) => m.remove());
       stopMarkersRef.current = [];
+      drawnStopMarkersRef.current.forEach((m) => m.remove());
+      drawnStopMarkersRef.current = [];
+      if (targetPinMarkerRef.current) {
+        targetPinMarkerRef.current.remove();
+        targetPinMarkerRef.current = null;
+      }
       if (userMarkerRef.current) {
         userMarkerRef.current.remove();
         userMarkerRef.current = null;
@@ -331,7 +527,7 @@ export default function MapView({
       mapInstanceRef.current = null;
       setIsMapReady(false);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Synchronize Style changes ONLY when style key changes
   useEffect(() => {
@@ -354,7 +550,7 @@ export default function MapView({
         renderRouteOnMap(map, routeData.geometry);
       }
     });
-  }, [currentStyle, isMapReady, selectedTransitRoute, routeData]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentStyle, isMapReady, selectedTransitRoute, routeData]);
 
   // Synchronize Point-to-Point Navigation Route changes
   useEffect(() => {
@@ -364,10 +560,14 @@ export default function MapView({
     if (routeData) {
       setupRouteLayers(map);
       renderRouteOnMap(map, routeData.geometry, "#0075ff");
-    } else if (!selectedTransitRoute) {
+    } else if (
+      !selectedTransitRoute &&
+      mapMode !== "TRANSPORT_DRAWING" &&
+      mapMode !== "TRANSPORT_EDITING"
+    ) {
       clearRouteFromMap(map);
     }
-  }, [routeData, isMapReady, selectedTransitRoute]);
+  }, [routeData, isMapReady, selectedTransitRoute, mapMode]);
 
   // Synchronize Transit Route Line & Stop Markers
   useEffect(() => {
@@ -378,7 +578,7 @@ export default function MapView({
     stopMarkersRef.current.forEach((m) => m.remove());
     stopMarkersRef.current = [];
 
-    if (selectedTransitRoute) {
+    if (selectedTransitRoute && mapMode === "NORMAL") {
       setupRouteLayers(map);
       renderRouteOnMap(
         map,
@@ -414,19 +614,160 @@ export default function MapView({
 
         stopMarkersRef.current.push(marker);
       });
-    } else if (!routeData) {
+    } else if (
+      !routeData &&
+      mapMode !== "TRANSPORT_DRAWING" &&
+      mapMode !== "TRANSPORT_EDITING"
+    ) {
       clearRouteFromMap(map);
     }
-  }, [selectedTransitRoute, isMapReady, routeData]);
+  }, [selectedTransitRoute, isMapReady, routeData, mapMode]);
 
-  // Update Place Markers
+  // Synchronize draggable target pin for place selection and editing
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapReady) return;
+
+    if (mapMode === "PLACE_SELECTING" || mapMode === "PLACE_EDITING") {
+      if (selectedCoords) {
+        const placeId = editingPlace?.id || null;
+        if (targetPinMarkerRef.current && lastTargetPlaceIdRef.current !== placeId) {
+          targetPinMarkerRef.current.remove();
+          targetPinMarkerRef.current = null;
+        }
+        lastTargetPlaceIdRef.current = placeId;
+
+        if (!targetPinMarkerRef.current) {
+          const targetColor = editingPlace?.category?.color || "#0075ff";
+          const targetIcon = getCategorySvg(editingPlace?.category?.icon);
+          const el = createTargetPinElement(
+            editingPlace?.name || t("selectedLocation") || "Target Pin",
+            targetColor,
+            targetIcon,
+          );
+          const marker = new mapboxgl.Marker({
+            element: el,
+            draggable: true,
+            anchor: "bottom",
+          })
+            .setLngLat(selectedCoords)
+            .addTo(map);
+
+          marker.on("drag", () => {
+            const lngLat = marker.getLngLat();
+            setSelectedCoords([
+              Number(lngLat.lng.toFixed(6)),
+              Number(lngLat.lat.toFixed(6)),
+            ]);
+          });
+
+          marker.on("dragend", () => {
+            const lngLat = marker.getLngLat();
+            setSelectedCoords([
+              Number(lngLat.lng.toFixed(6)),
+              Number(lngLat.lat.toFixed(6)),
+            ]);
+          });
+
+          targetPinMarkerRef.current = marker;
+        } else {
+          const current = targetPinMarkerRef.current.getLngLat();
+          if (
+            Math.abs(current.lng - selectedCoords[0]) > 0.00001 ||
+            Math.abs(current.lat - selectedCoords[1]) > 0.00001
+          ) {
+            targetPinMarkerRef.current.setLngLat(selectedCoords);
+          }
+        }
+      }
+    } else {
+      lastTargetPlaceIdRef.current = null;
+      if (targetPinMarkerRef.current) {
+        targetPinMarkerRef.current.remove();
+        targetPinMarkerRef.current = null;
+      }
+    }
+  }, [mapMode, selectedCoords, isMapReady, editingPlace, t]);
+
+  // Synchronize drawn stop markers & temporary line for transport route drawing
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapReady) return;
+
+    if (mapMode === "TRANSPORT_DRAWING" || mapMode === "TRANSPORT_EDITING") {
+      // Clear previous drawn stop markers
+      drawnStopMarkersRef.current.forEach((m) => m.remove());
+      drawnStopMarkersRef.current = [];
+
+      drawnStops.forEach((stop, idx) => {
+        const isOrigin = idx === 0;
+        const isDestination = idx === drawnStops.length - 1 && drawnStops.length > 1;
+        const stopColor = isOrigin
+          ? "#10b981"
+          : isDestination
+            ? "#ef4444"
+            : "#3b82f6";
+
+        const el = createStopMarkerElement(
+          idx + 1,
+          stop.name,
+          isOrigin || isDestination,
+          stopColor,
+          () => {
+            map.flyTo({
+              center: [stop.longitude, stop.latitude],
+              zoom: 15.5,
+              duration: 600,
+            });
+          },
+        );
+
+        const marker = new mapboxgl.Marker({
+          element: el,
+          anchor: "center",
+        })
+          .setLngLat([stop.longitude, stop.latitude])
+          .addTo(map);
+
+        drawnStopMarkersRef.current.push(marker);
+      });
+
+      // Connect stops with high-accuracy street-following polyline
+      if (drawnStops.length >= 2) {
+        setupRouteLayers(map);
+        const lineString: GeoJSON.LineString = {
+          type: "LineString",
+          coordinates: drawnStops.map((s) => [s.longitude, s.latitude]),
+        };
+        renderRouteOnMap(map, lineString, "#3b82f6", false);
+
+        let isCancelled = false;
+        fetchMultiStopMapboxRoute(drawnStops).then((streetResult) => {
+          if (!isCancelled && streetResult && mapInstanceRef.current) {
+            renderRouteOnMap(mapInstanceRef.current, streetResult.geometry, "#3b82f6", false);
+          }
+        });
+
+        return () => {
+          isCancelled = true;
+        };
+      } else if (!selectedTransitRoute && !routeData) {
+        clearRouteFromMap(map);
+      }
+    } else {
+      drawnStopMarkersRef.current.forEach((m) => m.remove());
+      drawnStopMarkersRef.current = [];
+    }
+  }, [mapMode, drawnStops, isMapReady, selectedTransitRoute, routeData]);
+
+  // Update Place Markers (only genuine stations and standard places are rendered on main map)
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !isMapReady) return;
 
     const currentMarkerIds = new Set<string>();
 
-    places.forEach((place) => {
+    visiblePlaces.forEach((place) => {
       currentMarkerIds.add(place.id);
       const isSelected = selectedPlace?.id === place.id;
       const existing = markersMapRef.current.get(place.id);
@@ -437,6 +778,10 @@ export default function MapView({
       }
 
       const el = createPlaceMarkerElement(place, isSelected, (p) => {
+        if (activeModeRef.current === "TRANSPORT_DRAWING") {
+          handleAddExistingPlaceAsStop(p);
+          return;
+        }
         setSelectedPlace(p);
         map.flyTo({
           center: [p.longitude, p.latitude],
@@ -461,7 +806,7 @@ export default function MapView({
         markersMapRef.current.delete(id);
       }
     });
-  }, [isMapReady, places, selectedPlace]);
+  }, [isMapReady, visiblePlaces, selectedPlace, handleAddExistingPlaceAsStop]);
 
   // Update User Location Marker
   useEffect(() => {
@@ -570,6 +915,168 @@ export default function MapView({
     stopMarkersRef.current = [];
   };
 
+  // Map Mode Handlers
+  const handleStartAddPlace = () => {
+    setSelectedPlace(null);
+    setSelectedTransitRouteSlug(null);
+    setEditingPlace(null);
+    setSelectedCoords(DAMIETTA_CENTER);
+    setMapMode("PLACE_SELECTING");
+  };
+
+  const handleStartAddTransportLine = () => {
+    setSelectedPlace(null);
+    setSelectedTransitRouteSlug(null);
+    setEditingTransportRoute(null);
+    setDrawnStops([]);
+    setMapMode("TRANSPORT_DRAWING");
+  };
+
+  const handleEditPlace = (place: PlaceFlatView) => {
+    setSelectedPlace(null);
+    setSelectedTransitRouteSlug(null);
+    setEditingPlace(place);
+    setSelectedCoords([place.longitude, place.latitude]);
+    setMapMode("PLACE_EDITING");
+    mapInstanceRef.current?.flyTo({
+      center: [place.longitude, place.latitude],
+      zoom: 15.5,
+      duration: 600,
+    });
+  };
+
+  const handleEditTransitRoute = (route: TransportRouteDetailView) => {
+    setSelectedTransitRouteSlug(null);
+    setSelectedPlace(null);
+    setEditingTransportRoute(route);
+    const initialStops: DrawnStop[] = (route.stops || []).map((s) => ({
+      tempId: s.id,
+      placeId: s.place?.id,
+      name: s.place?.name || `Stop ${s.sequence}`,
+      longitude: s.place ? s.place.longitude : DAMIETTA_CENTER[0],
+      latitude: s.place ? s.place.latitude : DAMIETTA_CENTER[1],
+      stopType: s.stopType,
+      timeFromStartMinutes: s.timeFromStartMinutes || undefined,
+      fareFromOrigin: s.fareFromOrigin || undefined,
+      notes: s.notes || undefined,
+    }));
+    setDrawnStops(initialStops);
+    setMapMode("TRANSPORT_DRAWING");
+  };
+
+  const handleDeletePlace = async (place: PlaceFlatView) => {
+    try {
+      await deletePlaceMutation.mutateAsync(place.id);
+      toast.success(t("placeDeletedSuccess"));
+      setSelectedPlace(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("errorOccurred");
+      toast.error(message);
+    }
+  };
+
+  const handleDeleteTransitRoute = async (route: TransportRouteDetailView) => {
+    try {
+      await deleteRouteMutation.mutateAsync(route.id);
+      toast.success(t("routeDeletedSuccess"));
+      setSelectedTransitRouteSlug(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("errorOccurred");
+      toast.error(message);
+    }
+  };
+
+  const handleCancelMode = () => {
+    setMapMode("NORMAL");
+    setSelectedCoords(null);
+    setEditingPlace(null);
+    setEditingTransportRoute(null);
+    setDrawnStops([]);
+    if (targetPinMarkerRef.current) {
+      targetPinMarkerRef.current.remove();
+      targetPinMarkerRef.current = null;
+    }
+    drawnStopMarkersRef.current.forEach((m) => m.remove());
+    drawnStopMarkersRef.current = [];
+    if (mapInstanceRef.current && !selectedTransitRoute && !routeData) {
+      clearRouteFromMap(mapInstanceRef.current);
+    }
+  };
+
+  const handleContinueFromMode = () => {
+    if (mapMode === "PLACE_SELECTING") {
+      if (!selectedCoords) return;
+      setMapMode("PLACE_EDITING");
+    } else if (mapMode === "TRANSPORT_DRAWING") {
+      if (drawnStops.length < 2) return;
+      setMapMode("TRANSPORT_EDITING");
+    }
+  };
+
+  const handleRemoveDrawnStop = (index: number) => {
+    setDrawnStops((prev) => {
+      const updated = prev.filter((_, idx) => idx !== index);
+      return updated.map((s, idx) => {
+        if (idx === 0) return { ...s, stopType: "ORIGIN" };
+        if (idx === updated.length - 1 && updated.length > 1) {
+          return { ...s, stopType: "DESTINATION" };
+        }
+        return { ...s, stopType: "REGULAR" };
+      });
+    });
+  };
+
+  const handleReorderDrawnStops = (newStops: DrawnStop[]) => {
+    const updated = newStops.map((s, idx) => {
+      if (idx === 0) return { ...s, stopType: "ORIGIN" as const };
+      if (idx === newStops.length - 1 && newStops.length > 1) {
+        return { ...s, stopType: "DESTINATION" as const };
+      }
+      return { ...s, stopType: "REGULAR" as const };
+    });
+    setDrawnStops(updated);
+  };
+
+  const handleSavePlace = async (body: CreatePlaceBody) => {
+    try {
+      if (editingPlace) {
+        await updatePlaceMutation.mutateAsync({ id: editingPlace.id, body });
+        toast.success(t("placeUpdatedSuccess"));
+      } else {
+        await createPlaceMutation.mutateAsync(body);
+        toast.success(t("placeCreatedSuccess"));
+      }
+      handleCancelMode();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : t("errorOccurred");
+      toast.error(msg);
+      throw err;
+    }
+  };
+
+  const handleSaveTransportRoute = async (body: CreateTransportRouteBody) => {
+    try {
+      if (editingTransportRoute) {
+        const updated = await updateRouteMutation.mutateAsync({
+          id: editingTransportRoute.id,
+          body,
+        });
+        toast.success(t("routeUpdatedSuccess"));
+        handleCancelMode();
+        setSelectedTransitRouteSlug(updated.slug || editingTransportRoute.slug);
+      } else {
+        const created = await createRouteMutation.mutateAsync(body);
+        toast.success(t("routeCreatedSuccess"));
+        handleCancelMode();
+        setSelectedTransitRouteSlug(created.slug);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : t("errorOccurred");
+      toast.error(msg);
+      throw err;
+    }
+  };
+
   // Map Controls Callbacks
   const handleZoomIn = () => {
     mapInstanceRef.current?.zoomIn({ duration: 300 });
@@ -636,25 +1143,45 @@ export default function MapView({
       {/* Mapbox Canvas Container */}
       <div ref={mapContainerRef} className="size-full z-0" />
 
-      {/* Floating Top Header Area: Search + Category Filters */}
-      <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-20 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
-        <MapSearch
-          places={places}
-          onSelectPlace={handleSelectPlaceFromSearch}
-          onSelectRoute={handleSelectTransitRoute}
-          isLocating={isLocating}
-          hasLocation={Boolean(userLocation)}
-          onRequestLocation={requestLocation}
-          onClearLocation={clearLocation}
-        />
+      {/* Floating Top Header Area */}
+      {mapMode === "PLACE_SELECTING" || mapMode === "TRANSPORT_DRAWING" ? (
+        <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-30 flex max-w-xl">
+          <MapModeIndicator
+            mode={mapMode}
+            selectedCoords={selectedCoords}
+            stopsCount={drawnStops.length}
+            onCancel={handleCancelMode}
+            onContinue={handleContinueFromMode}
+          />
+        </div>
+      ) : (
+        <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-20 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 pointer-events-auto">
+              <MapSearch
+                places={visiblePlaces}
+                onSelectPlace={handleSelectPlaceFromSearch}
+                onSelectRoute={handleSelectTransitRoute}
+                isLocating={isLocating}
+                hasLocation={Boolean(userLocation)}
+                onRequestLocation={requestLocation}
+                onClearLocation={clearLocation}
+              />
+            </div>
+            <MapAddMenu
+              onSelectAddPlace={handleStartAddPlace}
+              onSelectAddTransportLine={handleStartAddTransportLine}
+            />
+          </div>
 
-        <MapFilters
-          categories={categories}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={onSelectCategory}
-          totalCount={totalCount}
-        />
-      </div>
+          <MapFilters
+            categories={categories}
+            selectedCategoryId={selectedCategoryId}
+            onSelectCategory={onSelectCategory}
+            totalCount={visiblePlaces.length}
+          />
+        </div>
+      )}
 
       {/* Floating Map Controls Cluster (Top End) */}
       <div className="absolute top-4 end-4 sm:end-6 z-20 pointer-events-auto">
@@ -670,8 +1197,38 @@ export default function MapView({
         />
       </div>
 
+      {/* Floating Place Editor Drawer Panel */}
+      {mapMode === "PLACE_EDITING" && (
+        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-28 z-30 max-w-[calc(100vw-2rem)] sm:max-w-xl">
+          <MapPlaceEditorPanel
+            initialCoords={selectedCoords}
+            existingPlace={editingPlace}
+            categories={categories}
+            onCoordsChange={setSelectedCoords}
+            onSave={handleSavePlace}
+            onCancel={handleCancelMode}
+          />
+        </div>
+      )}
+
+      {/* Floating Transport Line Drawer Panel */}
+      {(mapMode === "TRANSPORT_DRAWING" || mapMode === "TRANSPORT_EDITING") && (
+        <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-28 z-30 max-w-[calc(100vw-2rem)] sm:max-w-xl">
+          <MapTransportDrawerPanel
+            stops={drawnStops}
+            existingRoute={editingTransportRoute}
+            availablePlaces={visiblePlaces}
+            onReorderStops={handleReorderDrawnStops}
+            onRemoveStop={handleRemoveDrawnStop}
+            onAddExistingPlaceAsStop={handleAddExistingPlaceAsStop}
+            onSave={handleSaveTransportRoute}
+            onCancel={handleCancelMode}
+          />
+        </div>
+      )}
+
       {/* Floating Route Inspector Panel */}
-      {selectedTransitRoute && (
+      {mapMode === "NORMAL" && selectedTransitRoute && (
         <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-36 z-30 max-w-[calc(100vw-2rem)] sm:max-w-md">
           <RouteInspectorPanel
             route={selectedTransitRoute}
@@ -685,12 +1242,14 @@ export default function MapView({
                 });
               }
             }}
+            onEditRoute={handleEditTransitRoute}
+            onDeleteRoute={handleDeleteTransitRoute}
           />
         </div>
       )}
 
       {/* Floating Selected Place Drawer & Separated Available Routes Card */}
-      {!selectedTransitRoute && selectedPlace && (
+      {mapMode === "NORMAL" && !selectedTransitRoute && selectedPlace && (
         <div className="absolute start-4 sm:start-6 bottom-4 sm:bottom-auto sm:top-36 z-30 flex flex-col md:flex-row items-start gap-3.5 max-w-[calc(100vw-2rem)] max-h-[85vh] sm:max-h-none overflow-y-auto sm:overflow-visible pointer-events-none">
           {isNavigating ? (
             <TransportPanel
@@ -712,6 +1271,8 @@ export default function MapView({
                 routesCount={uniqueConnectedRoutes.length}
                 isRoutesCardOpen={isRoutesCardOpen}
                 onToggleRoutes={() => setIsRoutesCardOpen((prev) => !prev)}
+                onEditPlace={handleEditPlace}
+                onDeletePlace={handleDeletePlace}
               />
 
               {uniqueConnectedRoutes.length > 0 && isRoutesCardOpen && (
@@ -734,7 +1295,7 @@ export default function MapView({
 
       {/* Places Count Badge (Bottom End) */}
       <div className="absolute bottom-4 end-4 sm:end-6 z-10 rounded-full border border-white/20 dark:border-white/10 bg-background/70 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-xl shadow-none pointer-events-none">
-        {t("placesCount", { count: places.length })}
+        {t("placesCount", { count: visiblePlaces.length })}
       </div>
     </div>
   );

@@ -34,6 +34,7 @@ export function createPlaceMarkerElement(
   container.setAttribute("role", "button");
   container.setAttribute("tabindex", "0");
   container.setAttribute("aria-label", place.name || "Rawaya place marker");
+  container.setAttribute("data-place-id", place.id);
 
   const color = place.category.color || "#0075ff";
   const iconSvg = getCategorySvg(place.category.icon);
