@@ -302,12 +302,12 @@ export function MapTransportDrawerPanel({
     <>
       <div
         className={cn(
-          "pointer-events-auto flex flex-col gap-3.5 rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[440px] md:w-[480px] max-h-[min(80vh,640px)] sm:max-h-[calc(100dvh-8rem)] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+          "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[440px] md:w-[480px] max-h-full overflow-hidden z-30 shrink-0",
           className,
         )}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3">
+        {/* Fixed Header */}
+        <div className="shrink-0 flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 px-4 sm:px-5 py-3 sm:py-3.5">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">
               <RouteIcon className="size-4" />
@@ -333,42 +333,45 @@ export function MapTransportDrawerPanel({
         </div>
 
         {/* Phase Navigation Tabs */}
-        <div className="flex rounded-xl bg-background/60 p-0.5 border border-white/10 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setStep("stops")}
-            className={cn(
-              "flex-1 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5",
-              step === "stops"
-                ? "bg-primary text-white"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <span>1. {t("routeStops")}</span>
-            <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px]">
-              {stops.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStep("info")}
-            disabled={stops.length < 2}
-            className={cn(
-              "flex-1 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5",
-              step === "info"
-                ? "bg-primary text-white"
-                : stops.length >= 2
-                  ? "text-muted-foreground hover:text-foreground cursor-pointer"
-                  : "text-muted-foreground opacity-40 cursor-not-allowed",
-            )}
-          >
-            <span>2. {t("lineDetails")}</span>
-          </button>
+        <div className="shrink-0 px-4 sm:px-5 pt-3">
+          <div className="flex rounded-xl bg-background/60 p-0.5 border border-white/10 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setStep("stops")}
+              className={cn(
+                "flex-1 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5",
+                step === "stops"
+                  ? "bg-primary text-white"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span>1. {t("routeStops")}</span>
+              <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px]">
+                {stops.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep("info")}
+              disabled={stops.length < 2}
+              className={cn(
+                "flex-1 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5",
+                step === "info"
+                  ? "bg-primary text-white"
+                  : stops.length >= 2
+                    ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                    : "text-muted-foreground opacity-40 cursor-not-allowed",
+              )}
+            >
+              <span>2. {t("lineDetails")}</span>
+            </button>
+          </div>
         </div>
 
         {/* STEP 1: STOP MANAGEMENT */}
         {step === "stops" && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain px-4 sm:px-5 py-3 flex flex-col gap-3">
             {/* Quick Add Existing Place */}
             <div className="flex items-center gap-1.5">
               <select
@@ -476,9 +479,10 @@ export function MapTransportDrawerPanel({
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Bottom Continue to Details Button */}
-            <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-2">
+          {/* Bottom Continue to Details Button */}
+          <div className="shrink-0 flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-white/15 dark:border-white/10 bg-background/80 dark:bg-background/90 backdrop-blur-md">
               <button
                 type="button"
                 onClick={handleAttemptClose}
@@ -507,7 +511,8 @@ export function MapTransportDrawerPanel({
 
         {/* STEP 2: LINE INFORMATION FORM */}
         {step === "info" && (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain px-4 sm:px-5 py-3 flex flex-col gap-3.5">
             {/* Transport Type & Color */}
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
@@ -712,9 +717,9 @@ export function MapTransportDrawerPanel({
                 />
               </div>
             </div>
+          </div>
 
-            {/* Actions Bar */}
-            <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+          <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-white/15 dark:border-white/10 bg-background/80 dark:bg-background/90 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setStep("stops")}

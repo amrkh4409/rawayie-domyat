@@ -1208,7 +1208,7 @@ export default function MapView({
             onContinue={handleContinueFromMode}
           />
         </div>
-      ) : (
+      ) : mapMode === "PLACE_EDITING" || mapMode === "TRANSPORT_EDITING" ? null : (
         <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-20 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
           <div className="flex items-center gap-2">
             <div className="flex-1 pointer-events-auto">
@@ -1253,7 +1253,7 @@ export default function MapView({
 
       {/* Floating Place Editor Drawer Panel */}
       {mapMode === "PLACE_EDITING" && (
-        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 max-w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
+        <div className="absolute start-3 sm:start-6 top-3 sm:top-4 bottom-3 sm:bottom-4 z-30 flex flex-col pointer-events-none max-w-[calc(100vw-1.5rem)] sm:max-w-xl">
           <MapPlaceEditorPanel
             initialCoords={selectedCoords}
             existingPlace={editingPlace}
@@ -1267,7 +1267,7 @@ export default function MapView({
 
       {/* Floating Transport Line Drawer Panel */}
       {(mapMode === "TRANSPORT_DRAWING" || mapMode === "TRANSPORT_EDITING") && (
-        <div className="absolute start-3 sm:start-6 bottom-3 sm:bottom-auto sm:top-24 z-30 max-w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[calc(100dvh-5rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
+        <div className="absolute start-3 sm:start-6 top-3 sm:top-4 bottom-3 sm:bottom-4 z-30 flex flex-col pointer-events-none max-w-[calc(100vw-1.5rem)] sm:max-w-xl">
           <MapTransportDrawerPanel
             stops={drawnStops}
             existingRoute={editingTransportRoute}
