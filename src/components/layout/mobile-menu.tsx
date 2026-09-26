@@ -123,15 +123,6 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           </div>
         </div>
 
-        {/* Places Link */}
-        <Link
-          href="/places"
-          onClick={close}
-          className="text-base font-semibold py-3 px-3 rounded-xl hover:bg-accent transition-colors block text-foreground"
-        >
-          {t("nav.places")}
-        </Link>
-
         {/* Map Link */}
         <Link
           href="/map"

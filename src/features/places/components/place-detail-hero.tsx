@@ -89,14 +89,14 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
         className="flex items-center gap-1.5 text-xs text-muted-foreground"
       >
         <Link
-          href="/places"
+          href="/map"
           className="hover:text-primary transition-colors flex items-center gap-1"
         >
           <span>{t("title")}</span>
         </Link>
         <Chevron className="size-3 text-muted-foreground/60" />
         <Link
-          href={`/places?category=${place.category.slug}`}
+          href={`/map?category=${place.category.slug}`}
           className="hover:text-primary transition-colors"
         >
           {place.category.name}

@@ -231,21 +231,6 @@ export function DesktopNavigation({
 
         <li>
           <Link
-            href="/places"
-            aria-current={isActive(pathname, "/places") ? "page" : undefined}
-            className={cn(
-              PILL_CLASSES,
-              isActive(pathname, "/places")
-                ? "bg-primary/10 text-primary"
-                : "text-foreground hover:bg-accent",
-            )}
-          >
-            {t("nav.places")}
-          </Link>
-        </li>
-
-        <li>
-          <Link
             href="/map"
             aria-current={isActive(pathname, "/map") ? "page" : undefined}
             className={cn(

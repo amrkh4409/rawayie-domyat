@@ -27,7 +27,6 @@ export function PublicFooter() {
   const links = [
     { href: "/articles", label: t("articles") },
     { href: "/categories", label: t("categories") },
-    { href: "/places", label: t("places") },
     { href: "/map", label: t("map") },
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },
