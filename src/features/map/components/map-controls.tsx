@@ -37,7 +37,7 @@ export function MapControls({
   return (
     <div className={cn("flex flex-col items-end gap-2 z-20", className)}>
       {/* Quick Landmarks Fly-to Dropdown */}
-      <div className="relative">
+      <div className={cn("relative", presetsOpen ? "z-30" : "z-10")}>
         <button
           type="button"
           onClick={() => {
@@ -53,7 +53,7 @@ export function MapControls({
         </button>
 
         {presetsOpen && (
-          <div className="absolute end-0 top-12 flex w-48 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/75 p-1.5 shadow-none backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute end-0 top-12 z-50 flex w-48 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
             {DAMIETTA_PRESETS.map((preset) => (
               <button
                 key={preset.key}
@@ -72,7 +72,7 @@ export function MapControls({
       </div>
 
       {/* Map Style Selector Dropdown */}
-      <div className="relative">
+      <div className={cn("relative", styleMenuOpen ? "z-30" : "z-10")}>
         <button
           type="button"
           onClick={() => {
@@ -87,7 +87,7 @@ export function MapControls({
         </button>
 
         {styleMenuOpen && (
-          <div className="absolute end-0 top-12 flex w-40 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/75 p-1.5 shadow-none backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute end-0 top-12 z-50 flex w-40 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
             {(["light", "dark", "streets", "satellite"] as MapStyleKey[]).map((style) => (
               <button
                 key={style}
