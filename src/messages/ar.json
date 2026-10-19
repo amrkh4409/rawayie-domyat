@@ -568,6 +568,7 @@
       "deleteConfirm": "هل أنت متأكد من حذف هذا المكان؟",
       "featured": "مميز",
       "verified": "موثق",
+      "isVerified": "مكان موثّق ورسمي",
       "mapVisibility": "ظهور الخريطة",
       "importance": "أهمية المكان على الخريطة",
       "importanceImportant": "مهم",

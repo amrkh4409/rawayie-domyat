@@ -77,6 +77,7 @@ export function MapPlaceEditorPanel({
 }: MapPlaceEditorPanelProps) {
   const t = useTranslations("map");
   const st = useTranslations("studio.places");
+  const tp = useTranslations("places");
 
   const isEditing = Boolean(existingPlace);
 
@@ -917,7 +918,7 @@ export function MapPlaceEditorPanel({
                           className="flex items-center justify-between gap-2 py-1 border-b border-border/30 last:border-0 text-xs"
                         >
                           <span className="w-20 font-bold text-foreground capitalize">
-                            {st(`day_${day}` as any) || day}
+                            {tp(`days.${day}`)}
                           </span>
 
                           <div className="flex items-center gap-1.5 flex-1 justify-end">
