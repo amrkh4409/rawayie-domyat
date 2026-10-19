@@ -442,12 +442,12 @@ export function MapPlaceEditorPanel({
         </div>
 
         {/* ── 2. STEPPER NAVIGATION TABS & COMPLETION ──────────────────── */}
-        <div className="shrink-0 border-b border-white/10 dark:border-white/5 bg-background/50 dark:bg-background/40 backdrop-blur-md px-3 sm:px-4 py-2.5 space-y-2">
-          {/* Segmented Pill Track with Sliding Active Indicator */}
-          <div className="relative flex items-center p-1 rounded-2xl bg-muted/50 dark:bg-zinc-900/60 border border-border/70 shadow-inner">
-            {/* Animated Active Pill Indicator */}
+        <div className="shrink-0 border-b border-border/50 bg-background/50 dark:bg-background/40 backdrop-blur-md px-3 sm:px-4 py-2.5 space-y-2">
+          {/* Segmented Pill Track with Simple Border & No Shadow */}
+          <div className="relative flex items-center p-1 rounded-2xl bg-muted/40 dark:bg-muted/20 border border-border/60">
+            {/* Animated Active Pill Indicator (No Shadow) */}
             <div
-              className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-zinc-800/95 shadow-xs border border-border/80 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+              className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-card border border-border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
               style={{
                 width: "calc(25% - 2px)",
                 insetInlineStart: `calc(${currentStep - 1} * 25% + 1px)`,
@@ -472,7 +472,7 @@ export function MapPlaceEditorPanel({
                       className={cn(
                         "flex size-6 sm:size-7 items-center justify-center rounded-lg transition-all duration-300",
                         isActive
-                          ? "bg-primary text-primary-foreground shadow-xs shadow-primary/25 scale-105 ring-2 ring-primary/20"
+                          ? "bg-primary text-primary-foreground border border-primary/40"
                           : isDone
                             ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
                             : !hasReq
@@ -507,21 +507,11 @@ export function MapPlaceEditorPanel({
             })}
           </div>
 
-          {/* Stepper Connecting Progress Bar */}
-          <div className="h-1 w-full rounded-full bg-muted/60 overflow-hidden relative">
-            <div
-              className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary transition-all duration-500 ease-out rounded-full"
-              style={{
-                width: `${((currentStep - 1) / 3) * 100}%`,
-              }}
-            />
-          </div>
-
           {/* Completeness Card & Missing Chips */}
           <div className="rounded-xl border border-border/50 bg-background/50 dark:bg-background/30 p-2 flex flex-col gap-1.5">
             <div className="flex items-center justify-between text-[11px]">
               <div className="flex items-center gap-1.5 font-bold text-foreground">
-                <Sparkles className="size-3 text-primary animate-pulse" />
+                <Sparkles className="size-3 text-primary" />
                 <span>{st("completeness") || "نسبة اكتمال البيانات"}</span>
               </div>
               <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/25 px-2 py-0.5 text-[10px] font-bold text-primary font-mono">
@@ -532,18 +522,18 @@ export function MapPlaceEditorPanel({
             <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
               <div
                 className={cn(
-                  "h-full rounded-full transition-all duration-700 ease-out shadow-xs",
+                  "h-full rounded-full transition-all duration-500 ease-out",
                   stepStatus.percent >= 80
-                    ? "bg-gradient-to-r from-emerald-500 to-teal-400"
+                    ? "bg-emerald-500"
                     : stepStatus.percent >= 50
-                      ? "bg-gradient-to-r from-amber-500 to-primary"
-                      : "bg-gradient-to-r from-primary/70 to-primary",
+                      ? "bg-amber-500"
+                      : "bg-primary",
                 )}
                 style={{ width: `${stepStatus.percent}%` }}
               />
             </div>
 
-            {/* Clickable Missing Chips with Animated Hover */}
+            {/* Clickable Missing Chips with Clean Borders */}
             {stepStatus.missing.length > 0 && (
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
                 <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
@@ -554,7 +544,7 @@ export function MapPlaceEditorPanel({
                     key={idx}
                     type="button"
                     onClick={() => setCurrentStep(item.step)}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-background hover:bg-primary hover:text-white px-2 py-0.5 text-[9px] font-bold text-primary shrink-0 transition-all duration-200 hover:scale-105 hover:shadow-2xs cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-background hover:bg-primary hover:text-white px-2 py-0.5 text-[9px] font-bold text-primary shrink-0 transition-all duration-200 cursor-pointer"
                   >
                     <span>+</span>
                     <span>{item.label}</span>
@@ -707,10 +697,10 @@ export function MapPlaceEditorPanel({
             {currentStep === 2 && (
               <div className="space-y-3.5 animate-in fade-in-50 slide-in-from-bottom-2 duration-300 ease-out">
                 {/* Language Switcher Tabs */}
-                <div className="relative flex rounded-2xl bg-muted/50 dark:bg-zinc-900/60 p-1 border border-border/70 shadow-inner">
+                <div className="relative flex rounded-2xl bg-muted/40 dark:bg-muted/20 p-1 border border-border/60">
                   {/* Sliding capsule indicator */}
                   <div
-                    className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-zinc-800 shadow-xs border border-border/80 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+                    className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-card border border-border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
                     style={{
                       width: "calc(50% - 2px)",
                       insetInlineStart: activeTab === "ar" ? "2px" : "calc(50% + 1px)",
