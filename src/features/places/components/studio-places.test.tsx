@@ -156,17 +156,17 @@ describe("StudioPlacesManager", () => {
       />,
     );
 
-    expect(screen.getByText("فنار رأس البر")).toBeTruthy();
-    expect(screen.getByText("مستشفى دمياط التخصصي")).toBeTruthy();
+    expect(screen.getAllByText("فنار رأس البر").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("مستشفى دمياط التخصصي").length).toBeGreaterThan(0);
 
     const searchInput = screen.getByPlaceholderText("searchPlaceholder");
     fireEvent.change(searchInput, { target: { value: "فنار" } });
 
-    expect(screen.getByText("فنار رأس البر")).toBeTruthy();
+    expect(screen.getAllByText("فنار رأس البر").length).toBeGreaterThan(0);
     expect(screen.queryByText("مستشفى دمياط التخصصي")).toBeNull();
   });
 
-  it("filters places by status dropdown", () => {
+  it("filters places by status pills", () => {
     render(
       <StudioPlacesManager
         initialPlaces={mockPlaces}
@@ -174,11 +174,11 @@ describe("StudioPlacesManager", () => {
       />,
     );
 
-    const statusSelect = screen.getByDisplayValue("allStatuses");
-    fireEvent.change(statusSelect, { target: { value: "DRAFT" } });
+    const draftBtn = screen.getAllByText("statusDraft")[0].closest("button");
+    if (draftBtn) fireEvent.click(draftBtn);
 
     expect(screen.queryByText("فنار رأس البر")).toBeNull();
-    expect(screen.getByText("مستشفى دمياط التخصصي")).toBeTruthy();
+    expect(screen.getAllByText("مستشفى دمياط التخصصي").length).toBeGreaterThan(0);
   });
 });
 
@@ -202,7 +202,7 @@ describe("StudioPlaceCategoriesManager", () => {
 });
 
 describe("PlaceEditorForm", () => {
-  it("renders form fields and handles submit", async () => {
+  it("renders multi-step form fields and handles submit", async () => {
     const handleSubmit = vi.fn();
     render(
       <PlaceEditorForm
@@ -211,15 +211,24 @@ describe("PlaceEditorForm", () => {
       />,
     );
 
+    // Step 1: Location picker is shown first
     expect(screen.getByTestId("location-picker")).toBeTruthy();
-    expect(screen.getByText("save")).toBeTruthy();
+    expect(screen.getAllByText("save").length).toBeGreaterThan(0);
 
-    const nameInput = screen.getByPlaceholderText("مثال: جامع البحر، فنار رأس البر");
+    // Navigate to Step 3 (Content) to fill the required Arabic name
+    const step3Tab = screen.getByText("stepContent").closest("button");
+    if (step3Tab) fireEvent.click(step3Tab);
+
+    const nameInput = screen.getByPlaceholderText(
+      "مثال: فنار رأس البر، جامع البحر، بحيرة المنزلة",
+    );
     fireEvent.change(nameInput, { target: { value: "جامع عمرو بن العاص" } });
 
-    const submitBtn = screen.getByText("save").closest("button");
-    if (submitBtn) fireEvent.click(submitBtn);
+    // Submit form
+    const saveBtn = screen.getAllByText("save")[0].closest("button");
+    if (saveBtn) fireEvent.click(saveBtn);
 
     expect(handleSubmit).toHaveBeenCalled();
   });
 });
+

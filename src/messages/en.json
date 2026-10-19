@@ -547,6 +547,7 @@
       "title": "Name your draft"
     },
     "places": {
+      "places": "Places",
       "title": "Places Management",
       "subtitle": "Add, edit, and manage Damietta places, landmarks, and civic facilities",
       "newPlace": "Add New Place",
@@ -615,7 +616,27 @@
       "allCategories": "All Categories",
       "toggleFeaturedSuccess": "Place featured status updated successfully",
       "uploadMedia": "Upload Media",
-      "mediaUploaded": "Media uploaded successfully"
+      "mediaUploaded": "Media uploaded successfully",
+      "stepLocation": "Location on Map",
+      "stepBasic": "Basic Info & Category",
+      "stepContent": "Content & Details",
+      "stepContact": "Contact & Hours",
+      "stepMedia": "Media Gallery",
+      "nextStep": "Next Step",
+      "prevStep": "Previous Step",
+      "completeness": "Profile Completeness",
+      "completed": "Complete",
+      "incomplete": "Incomplete",
+      "missingFields": "Missing details",
+      "interactiveMap": "Interactive Map",
+      "viewGrid": "Grid View",
+      "viewTable": "Table View",
+      "clearFilters": "Clear Filters",
+      "deletePlaceTitle": "Delete this place?",
+      "deletePlaceMessage": "Are you sure you want to permanently delete this place from the platform? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete Place",
+      "backToPlaces": "Back to Places"
     },
     "placeCategories": {
       "title": "Place Categories",

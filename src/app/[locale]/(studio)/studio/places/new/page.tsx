@@ -21,23 +21,12 @@ export default function NewPlacePage() {
 
   return (
     <StudioShell>
-      <div className="flex flex-col gap-6 max-w-4xl mx-auto py-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground">
-            {t("newPlace")}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            {t("subtitle")}
-          </p>
-        </div>
-
-        <PlaceEditorForm
-          categories={categoriesData?.items || []}
-          onSubmit={async (data) => {
-            await createPlace(data);
-          }}
-        />
-      </div>
+      <PlaceEditorForm
+        categories={categoriesData?.items || []}
+        onSubmit={async (data) => {
+          await createPlace(data);
+        }}
+      />
     </StudioShell>
   );
 }

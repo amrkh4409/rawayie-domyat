@@ -547,6 +547,7 @@
       "title": "سمِّ مسودتك"
     },
     "places": {
+      "places": "الأماكن",
       "title": "إدارة الأماكن",
       "subtitle": "إضافة وتعديل وإدارة معالم ومواقع دمياط والخدمات والمرافق السياحية",
       "newPlace": "إضافة مكان جديد",
@@ -615,7 +616,27 @@
       "allCategories": "جميع الأقسام",
       "toggleFeaturedSuccess": "تم تحديث تمييز المكان بنجاح",
       "uploadMedia": "رفع وسائط",
-      "mediaUploaded": "تم رفع الملف بنجاح"
+      "mediaUploaded": "تم رفع الملف بنجاح",
+      "stepLocation": "الموقع على الخريطة",
+      "stepBasic": "المعلومات والتصنيف",
+      "stepContent": "المحتوى والترجمة",
+      "stepContact": "التواصل وساعات العمل",
+      "stepMedia": "معرض الوسائط",
+      "nextStep": "الخطوة التالية",
+      "prevStep": "الخطوة السابقة",
+      "completeness": "نسبة اكتمال البيانات",
+      "completed": "مكتمل",
+      "incomplete": "غير مكتمل",
+      "missingFields": "بيانات متبقية",
+      "interactiveMap": "الخريطة التفاعلية",
+      "viewGrid": "عرض شبكي",
+      "viewTable": "عرض جدول",
+      "clearFilters": "مسح التصفية",
+      "deletePlaceTitle": "حذف هذا المكان؟",
+      "deletePlaceMessage": "هل أنت متأكد من حذف هذا المكان نهائياً من المنصة؟ لن يمكن التراجع عن هذا الإجراء.",
+      "cancel": "إلغاء",
+      "confirmDelete": "تأكيد الحذف",
+      "backToPlaces": "العودة إلى الأماكن"
     },
     "placeCategories": {
       "title": "أقسام الأماكن",

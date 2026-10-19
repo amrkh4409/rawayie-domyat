@@ -32,28 +32,19 @@ export default function EditPlacePage({
 
   return (
     <StudioShell>
-      <div className="flex flex-col gap-6 max-w-4xl mx-auto py-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground">
-            {t("editPlace")}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            {t("subtitle")}
-          </p>
+      {isLoading ? (
+        <div className="mx-auto max-w-4xl p-6">
+          <div className="h-96 rounded-3xl bg-card border border-border/70 animate-pulse" />
         </div>
-
-        {isLoading ? (
-          <div className="h-96 rounded-3xl bg-card border border-border/60 animate-pulse" />
-        ) : (
-          <PlaceEditorForm
-            initialPlace={placeData}
-            categories={categoriesData?.items || []}
-            onSubmit={async (data) => {
-              await updatePlace(id, data);
-            }}
-          />
-        )}
-      </div>
+      ) : (
+        <PlaceEditorForm
+          initialPlace={placeData}
+          categories={categoriesData?.items || []}
+          onSubmit={async (data) => {
+            await updatePlace(id, data);
+          }}
+        />
+      )}
     </StudioShell>
   );
 }
