@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Check, MapPin } from "lucide-react";
 
+import { useRouter } from "@/i18n/navigation";
+import { getAdminPlace } from "@/lib/api/places";
 import {
   DAMIETTA_CENTER,
   DEFAULT_MAP_ZOOM,
@@ -310,6 +314,21 @@ export default function MapView({
     activeModeRef.current = mapMode;
   }, [mapMode]);
 
+  // URL searchParams & navigation routing
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const actionParam = searchParams.get("action");
+  const placeIdParam = searchParams.get("placeId");
+  const fromParam = searchParams.get("from");
+  const isFromStudio = fromParam === "studio";
+
+  const [isReSelectingCoords, setIsReSelectingCoords] = useState(false);
+  const isReSelectingCoordsRef = useRef(false);
+  useEffect(() => {
+    isReSelectingCoordsRef.current = isReSelectingCoords;
+  }, [isReSelectingCoords]);
+
   // Selected Location for Place Add/Edit
   const [selectedCoords, setSelectedCoords] = useState<[number, number] | null>(null);
   const [editingPlace, setEditingPlace] = useState<PlaceFlatView | null>(null);
@@ -497,7 +516,10 @@ export default function MapView({
     map.on("click", (e) => {
       const mode = activeModeRef.current;
 
-      if (mode === "PLACE_SELECTING") {
+      if (
+        mode === "PLACE_SELECTING" ||
+        (mode === "PLACE_EDITING" && isReSelectingCoordsRef.current)
+      ) {
         const coords: [number, number] = [e.lngLat.lng, e.lngLat.lat];
         setSelectedCoords(coords);
         return;
@@ -999,6 +1021,36 @@ export default function MapView({
     });
   };
 
+  // Handle URL query parameters for ?action=new and ?action=edit&placeId=...
+  const handledUrlParamsRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isMapReady) return;
+    const paramKey = `${actionParam}-${placeIdParam}`;
+    if (handledUrlParamsRef.current === paramKey) return;
+
+    if (actionParam === "new") {
+      handledUrlParamsRef.current = paramKey;
+      handleStartAddPlace();
+    } else if (actionParam === "edit" && placeIdParam) {
+      handledUrlParamsRef.current = paramKey;
+      const existing = places.find((p) => p.id === placeIdParam);
+      if (existing) {
+        handleEditPlace(existing);
+      } else {
+        getAdminPlace(placeIdParam)
+          .then((placeData) => {
+            if (placeData) {
+              handleEditPlace(placeData);
+            }
+          })
+          .catch(() => {
+            toast.error(t("placeNotFound") || "تعذر العثور على المكان المطلوب");
+          });
+      }
+    }
+  }, [isMapReady, actionParam, placeIdParam, places, t, actionParam, placeIdParam]);
+
   const handleEditTransitRoute = (route: TransportRouteDetailView) => {
     setSelectedTransitRouteSlug(null);
     setSelectedPlace(null);
@@ -1042,6 +1094,7 @@ export default function MapView({
 
   const handleCancelMode = () => {
     setMapMode("NORMAL");
+    setIsReSelectingCoords(false);
     setSelectedCoords(null);
     setEditingPlace(null);
     setEditingTransportRoute(null);
@@ -1054,6 +1107,9 @@ export default function MapView({
     drawnStopMarkersRef.current = [];
     if (mapInstanceRef.current && !selectedTransitRoute && !routeData) {
       clearRouteFromMap(mapInstanceRef.current);
+    }
+    if (isFromStudio) {
+      router.push("/studio/places");
     }
   };
 
@@ -1100,7 +1156,11 @@ export default function MapView({
         await createPlaceMutation.mutateAsync(body);
         toast.success(t("placeCreatedSuccess"));
       }
-      handleCancelMode();
+      if (isFromStudio) {
+        router.push("/studio/places");
+      } else {
+        handleCancelMode();
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t("errorOccurred");
       toast.error(msg);
@@ -1253,16 +1313,49 @@ export default function MapView({
 
       {/* Floating Place Editor Drawer Panel */}
       {mapMode === "PLACE_EDITING" && (
-        <div className="absolute start-3 sm:start-6 top-3 sm:top-4 bottom-3 sm:bottom-4 z-30 flex flex-col pointer-events-none max-w-[calc(100vw-1.5rem)] sm:max-w-xl">
-          <MapPlaceEditorPanel
-            initialCoords={selectedCoords}
-            existingPlace={editingPlace}
-            categories={categories}
-            onCoordsChange={setSelectedCoords}
-            onSave={handleSavePlace}
-            onCancel={handleCancelMode}
-          />
-        </div>
+        <>
+          {/* Temporary Minimize / Re-select Banner */}
+          {isReSelectingCoords ? (
+            <div className="absolute top-4 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+              <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-primary/30 bg-background/95 dark:bg-zinc-900/95 px-4 py-2.5 shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-top-4">
+                <div className="flex size-8 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <MapPin className="size-4 animate-bounce" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-foreground">
+                    انقر أو اسحب النقطة على الخريطة لتعديل الموقع
+                  </span>
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    {selectedCoords
+                      ? `${selectedCoords[1].toFixed(5)}, ${selectedCoords[0].toFixed(5)}`
+                      : ""}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsReSelectingCoords(false)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-3.5 text-xs font-bold shadow-xs hover:bg-primary/90 transition-colors cursor-pointer"
+                >
+                  <Check className="size-3.5" />
+                  <span>تأكيد الموقع والعودة</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="absolute start-3 sm:start-6 top-3 sm:top-4 bottom-3 sm:bottom-4 z-30 flex flex-col pointer-events-none max-w-[calc(100vw-1.5rem)] sm:max-w-xl">
+              <MapPlaceEditorPanel
+                initialCoords={selectedCoords}
+                existingPlace={editingPlace}
+                categories={categories}
+                onCoordsChange={setSelectedCoords}
+                onSave={handleSavePlace}
+                onCancel={handleCancelMode}
+                onStartReSelectCoords={() => setIsReSelectingCoords(true)}
+                fromStudio={isFromStudio}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {/* Floating Transport Line Drawer Panel */}

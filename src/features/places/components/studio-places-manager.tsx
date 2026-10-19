@@ -93,6 +93,8 @@ function PlaceThumbnail({
   );
 }
 
+type StatusFilter = "ALL" | "PUBLISHED" | "DRAFT" | "FEATURED" | "ARCHIVED";
+
 export function StudioPlacesManager({
   initialPlaces,
   categories,
@@ -254,7 +256,7 @@ export function StudioPlacesManager({
               </Link>
 
               <Link
-                href="/studio/places/new"
+                href="/map?action=new&from=studio"
                 className={buttonVariants({
                   size: "sm",
                   className:
@@ -466,7 +468,7 @@ export function StudioPlacesManager({
                           <div className="flex flex-col min-w-0">
                             <div className="flex items-center gap-1.5">
                               <Link
-                                href={`/studio/places/${place.id}/edit`}
+                                href={`/map?action=edit&placeId=${place.id}&from=studio`}
                                 className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors truncate"
                               >
                                 {place.name || t("unnamedPlace")}
@@ -554,7 +556,7 @@ export function StudioPlacesManager({
                           </Link>
 
                           <Link
-                            href={`/studio/places/${place.id}/edit`}
+                            href={`/map?action=edit&placeId=${place.id}&from=studio`}
                             title={t("edit")}
                             className="inline-flex size-8 items-center justify-center rounded-xl border border-border/60 bg-background text-primary hover:bg-primary/10 transition-colors shadow-2xs"
                           >
@@ -629,7 +631,7 @@ export function StudioPlacesManager({
 
                       <div className="flex items-center gap-1.5 mt-1">
                         <Link
-                          href={`/studio/places/${place.id}/edit`}
+                          href={`/map?action=edit&placeId=${place.id}&from=studio`}
                           className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors truncate"
                         >
                           {place.name || t("unnamedPlace")}
@@ -683,7 +685,7 @@ export function StudioPlacesManager({
                       </Link>
 
                       <Link
-                        href={`/studio/places/${place.id}/edit`}
+                        href={`/map?action=edit&placeId=${place.id}&from=studio`}
                         className="inline-flex size-7 items-center justify-center rounded-lg border border-border/60 bg-background text-primary hover:bg-primary/10 transition-colors"
                         title={t("edit")}
                       >
@@ -738,7 +740,7 @@ export function StudioPlacesManager({
             <AlertDialogAction
               variant="destructive"
               onClick={handleDeleteConfirmed}
-              loading={isDeleting}
+              disabled={isDeleting}
               className="rounded-xl text-xs font-bold"
             >
               {t("confirmDelete")}

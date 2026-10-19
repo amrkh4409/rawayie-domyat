@@ -1,6 +1,5 @@
 "use client";
-
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Compass } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -58,13 +57,15 @@ export function MapContainer({ className }: { className?: string }) {
 
   return (
     <div className={`relative size-full ${className || ""}`}>
-      <MapViewClient
-        places={places}
-        categories={categories}
-        selectedCategoryId={selectedCategoryId}
-        onSelectCategory={setSelectedCategoryId}
-        totalCount={totalCount}
-      />
+      <Suspense fallback={<MapSkeleton />}>
+        <MapViewClient
+          places={places}
+          categories={categories}
+          selectedCategoryId={selectedCategoryId}
+          onSelectCategory={setSelectedCategoryId}
+          totalCount={totalCount}
+        />
+      </Suspense>
     </div>
   );
 }

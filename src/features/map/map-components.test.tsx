@@ -70,6 +70,7 @@ import { RouteInspectorPanel } from "./components/route-inspector-panel";
 import { MapAuthorActions } from "./components/map-author-actions";
 import { MapAddMenu } from "./components/map-add-menu";
 import { MapModeIndicator } from "./components/map-mode-indicator";
+import { MapPlaceEditorPanel } from "./components/map-place-editor-panel";
 import type { RouteSummary } from "./types";
 import type { TransportRouteFlatView } from "@/types/api/transport";
 import type { TransportRouteDetailView } from "@/types/api/transport";
@@ -695,6 +696,39 @@ describe("Map Feature Components", () => {
 
       expect(isStationOrStandardPlace(genuineStation, [])).toBe(true);
       expect(isStationOrStandardPlace(hospitalPlace, [])).toBe(true);
+    });
+  });
+
+  describe("MapPlaceEditorPanel (4-Step Wizard on /map)", () => {
+    it("renders step 1 with category, importance, and coordinates, and navigates between steps", () => {
+      const handleSave = vi.fn().mockResolvedValue(undefined);
+      const handleCancel = vi.fn();
+      const handleReSelect = vi.fn();
+
+      render(
+        <MapPlaceEditorPanel
+          initialCoords={[31.8144, 31.4172]}
+          categories={mockCategories}
+          onSave={handleSave}
+          onCancel={handleCancel}
+          onStartReSelectCoords={handleReSelect}
+          fromStudio={true}
+        />,
+      );
+
+      // Verify header and studio badge
+      expect(screen.getByText("الاستوديو")).toBeDefined();
+      expect(screen.getByText("تغيير الموقع")).toBeDefined();
+
+      // Trigger re-select callback
+      fireEvent.click(screen.getByText("تغيير الموقع"));
+      expect(handleReSelect).toHaveBeenCalledTimes(1);
+
+      // Verify next button navigates to step 2 (Content)
+      const nextBtn = screen.getByText("nextStep");
+      fireEvent.click(nextBtn);
+
+      expect(screen.getByText("arabicName")).toBeDefined();
     });
   });
 });
