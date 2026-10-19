@@ -19,6 +19,7 @@ import {
   Phone,
   Plus,
   RotateCcw,
+  Sparkles,
   Star,
   Trash2,
   Upload,
@@ -440,9 +441,19 @@ export function MapPlaceEditorPanel({
           </div>
         </div>
 
-        {/* ── 2. STEPPER NAVIGATION TABS ───────────────────────────────── */}
-        <div className="shrink-0 border-b border-border/60 bg-muted/20 px-3 py-2">
-          <div className="grid grid-cols-4 gap-1">
+        {/* ── 2. STEPPER NAVIGATION TABS & COMPLETION ──────────────────── */}
+        <div className="shrink-0 border-b border-white/10 dark:border-white/5 bg-background/50 dark:bg-background/40 backdrop-blur-md px-3 sm:px-4 py-2.5 space-y-2">
+          {/* Segmented Pill Track with Sliding Active Indicator */}
+          <div className="relative flex items-center p-1 rounded-2xl bg-muted/50 dark:bg-zinc-900/60 border border-border/70 shadow-inner">
+            {/* Animated Active Pill Indicator */}
+            <div
+              className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-zinc-800/95 shadow-xs border border-border/80 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+              style={{
+                width: "calc(25% - 2px)",
+                insetInlineStart: `calc(${currentStep - 1} * 25% + 1px)`,
+              }}
+            />
+
             {stepList.map((step) => {
               const Icon = step.icon;
               const isActive = currentStep === step.id;
@@ -454,22 +465,41 @@ export function MapPlaceEditorPanel({
                   key={step.id}
                   type="button"
                   onClick={() => setCurrentStep(step.id)}
-                  className={cn(
-                    "flex flex-col items-center gap-1 py-1.5 px-1 rounded-xl text-center transition-all cursor-pointer border",
-                    isActive
-                      ? "bg-background shadow-xs border-primary/30 text-primary font-bold"
-                      : "bg-transparent border-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground font-medium",
-                  )}
+                  className="relative z-10 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-xl text-center transition-all duration-200 cursor-pointer group focus-visible:outline-none"
                 >
                   <div className="relative flex items-center justify-center">
-                    <Icon className="size-3.5" />
-                    {isDone ? (
-                      <span className="absolute -top-1 -end-1 size-2 rounded-full bg-emerald-500" />
-                    ) : !hasReq ? (
-                      <span className="absolute -top-1 -end-1 size-2 rounded-full bg-destructive animate-pulse" />
-                    ) : null}
+                    <div
+                      className={cn(
+                        "flex size-6 sm:size-7 items-center justify-center rounded-lg transition-all duration-300",
+                        isActive
+                          ? "bg-primary text-primary-foreground shadow-xs shadow-primary/25 scale-105 ring-2 ring-primary/20"
+                          : isDone
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                            : !hasReq
+                              ? "bg-destructive/15 text-destructive border border-destructive/30 animate-pulse"
+                              : "bg-muted/70 text-muted-foreground group-hover:text-foreground group-hover:bg-muted/90",
+                      )}
+                    >
+                      {isDone && !isActive ? (
+                        <Check className="size-3.5 stroke-[2.5]" />
+                      ) : (
+                        <Icon className="size-3.5" />
+                      )}
+                    </div>
+
+                    {!hasReq && !isDone && (
+                      <span className="absolute -top-1 -end-1 size-2 rounded-full bg-destructive ring-2 ring-background animate-pulse" />
+                    )}
                   </div>
-                  <span className="text-[10px] leading-tight truncate w-full">
+
+                  <span
+                    className={cn(
+                      "text-[10px] leading-tight truncate w-full transition-colors duration-200",
+                      isActive
+                        ? "text-foreground font-bold"
+                        : "text-muted-foreground group-hover:text-foreground font-medium",
+                    )}
+                  >
                     {step.title}
                   </span>
                 </button>
@@ -477,34 +507,46 @@ export function MapPlaceEditorPanel({
             })}
           </div>
 
-          {/* Completeness Bar & Missing Chips */}
-          <div className="mt-2 pt-2 border-t border-border/40 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-[10px]">
-              <span className="font-semibold text-muted-foreground">
-                {st("completeness") || "نسبة الاكتمال"}:
-              </span>
-              <span className="font-bold text-primary font-mono">
+          {/* Stepper Connecting Progress Bar */}
+          <div className="h-1 w-full rounded-full bg-muted/60 overflow-hidden relative">
+            <div
+              className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary transition-all duration-500 ease-out rounded-full"
+              style={{
+                width: `${((currentStep - 1) / 3) * 100}%`,
+              }}
+            />
+          </div>
+
+          {/* Completeness Card & Missing Chips */}
+          <div className="rounded-xl border border-border/50 bg-background/50 dark:bg-background/30 p-2 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-1.5 font-bold text-foreground">
+                <Sparkles className="size-3 text-primary animate-pulse" />
+                <span>{st("completeness") || "نسبة اكتمال البيانات"}</span>
+              </div>
+              <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/25 px-2 py-0.5 text-[10px] font-bold text-primary font-mono">
                 {stepStatus.percent}%
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+
+            <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
               <div
                 className={cn(
-                  "h-full rounded-full transition-all duration-500",
+                  "h-full rounded-full transition-all duration-700 ease-out shadow-xs",
                   stepStatus.percent >= 80
-                    ? "bg-emerald-500"
+                    ? "bg-gradient-to-r from-emerald-500 to-teal-400"
                     : stepStatus.percent >= 50
-                      ? "bg-amber-500"
-                      : "bg-primary",
+                      ? "bg-gradient-to-r from-amber-500 to-primary"
+                      : "bg-gradient-to-r from-primary/70 to-primary",
                 )}
                 style={{ width: `${stepStatus.percent}%` }}
               />
             </div>
 
-            {/* Clickable Missing Chips */}
+            {/* Clickable Missing Chips with Animated Hover */}
             {stepStatus.missing.length > 0 && (
-              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-                <span className="text-[9px] text-muted-foreground shrink-0">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
                   متبقي:
                 </span>
                 {stepStatus.missing.map((item, idx) => (
@@ -512,7 +554,7 @@ export function MapPlaceEditorPanel({
                     key={idx}
                     type="button"
                     onClick={() => setCurrentStep(item.step)}
-                    className="inline-flex items-center gap-0.5 rounded-full border border-primary/20 bg-primary/10 hover:bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-background hover:bg-primary hover:text-white px-2 py-0.5 text-[9px] font-bold text-primary shrink-0 transition-all duration-200 hover:scale-105 hover:shadow-2xs cursor-pointer shadow-2xs"
                   >
                     <span>+</span>
                     <span>{item.label}</span>
@@ -528,7 +570,7 @@ export function MapPlaceEditorPanel({
           <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain px-4 sm:px-5 py-3.5 space-y-4">
             {/* ═════════ STEP 1: CLASSIFICATION & COORDINATES ═════════ */}
             {currentStep === 1 && (
-              <div className="space-y-3.5 animate-in fade-in duration-200">
+              <div className="space-y-3.5 animate-in fade-in-50 slide-in-from-bottom-2 duration-300 ease-out">
                 {/* Location summary & "تغيير الموقع على الخريطة" */}
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -663,16 +705,24 @@ export function MapPlaceEditorPanel({
 
             {/* ═════════ STEP 2: CONTENT & TRANSLATION ═════════════════ */}
             {currentStep === 2 && (
-              <div className="space-y-3.5 animate-in fade-in duration-200">
+              <div className="space-y-3.5 animate-in fade-in-50 slide-in-from-bottom-2 duration-300 ease-out">
                 {/* Language Switcher Tabs */}
-                <div className="flex rounded-xl bg-muted/40 p-1 border border-border/50">
+                <div className="relative flex rounded-2xl bg-muted/50 dark:bg-zinc-900/60 p-1 border border-border/70 shadow-inner">
+                  {/* Sliding capsule indicator */}
+                  <div
+                    className="absolute top-1 bottom-1 rounded-xl bg-background dark:bg-zinc-800 shadow-xs border border-border/80 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+                    style={{
+                      width: "calc(50% - 2px)",
+                      insetInlineStart: activeTab === "ar" ? "2px" : "calc(50% + 1px)",
+                    }}
+                  />
                   <button
                     type="button"
                     onClick={() => setActiveTab("ar")}
                     className={cn(
-                      "flex-1 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer",
+                      "relative z-10 flex-1 py-1.5 text-xs font-bold rounded-xl transition-colors duration-200 cursor-pointer text-center",
                       activeTab === "ar"
-                        ? "bg-background text-foreground shadow-2xs"
+                        ? "text-foreground font-bold"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -682,9 +732,9 @@ export function MapPlaceEditorPanel({
                     type="button"
                     onClick={() => setActiveTab("en")}
                     className={cn(
-                      "flex-1 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer",
+                      "relative z-10 flex-1 py-1.5 text-xs font-bold rounded-xl transition-colors duration-200 cursor-pointer text-center",
                       activeTab === "en"
-                        ? "bg-background text-foreground shadow-2xs"
+                        ? "text-foreground font-bold"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -807,7 +857,7 @@ export function MapPlaceEditorPanel({
 
             {/* ═════════ STEP 3: CONTACT & SCHEDULE ════════════════════ */}
             {currentStep === 3 && (
-              <div className="space-y-3.5 animate-in fade-in duration-200">
+              <div className="space-y-3.5 animate-in fade-in-50 slide-in-from-bottom-2 duration-300 ease-out">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] font-bold text-foreground flex items-center gap-1">
@@ -979,7 +1029,7 @@ export function MapPlaceEditorPanel({
 
             {/* ═════════ STEP 4: MEDIA GALLERY ═════════════════════════ */}
             {currentStep === 4 && (
-              <div className="space-y-3.5 animate-in fade-in duration-200">
+              <div className="space-y-3.5 animate-in fade-in-50 slide-in-from-bottom-2 duration-300 ease-out">
                 {/* Upload Section */}
                 <div className="flex flex-col gap-2 rounded-2xl border border-dashed border-primary/30 bg-primary/5 p-3.5 text-center">
                   <div className="flex flex-col items-center gap-1">
