@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import {
   BadgeCheck,
   Building,
@@ -22,7 +23,7 @@ import {
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { deletePlace, updatePlace } from "@/lib/api/places";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -52,6 +53,7 @@ import type { PlaceFlatView } from "@/types/api/place";
 interface StudioPlacesManagerProps {
   initialPlaces: PlaceFlatView[];
   categories: PlaceCategoryView[];
+  initialCategory?: string;
   className?: string;
 }
 
@@ -98,17 +100,54 @@ type StatusFilter = "ALL" | "PUBLISHED" | "DRAFT" | "FEATURED" | "ARCHIVED";
 export function StudioPlacesManager({
   initialPlaces,
   categories,
+  initialCategory,
   className,
 }: StudioPlacesManagerProps) {
   const t = useTranslations("studio.places");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const categoryQuery =
+    searchParams?.get("category")?.trim() || initialCategory?.trim();
 
   const [places, setPlaces] = useState<PlaceFlatView[]>(initialPlaces);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
+
+  // Resolve active category id from query (slug or id)
+  const initialResolvedCategory = useMemo(() => {
+    if (!categoryQuery || categoryQuery === "ALL") return "ALL";
+    const found = categories.find(
+      (c) => c.slug === categoryQuery || c.id === categoryQuery,
+    );
+    return found ? found.id : categoryQuery;
+  }, [categories, categoryQuery]);
+
+  const [categoryFilter, setCategoryFilter] =
+    useState<string>(initialResolvedCategory);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [placeToDelete, setPlaceToDelete] = useState<PlaceFlatView | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Sync places if initialPlaces updates
+  useEffect(() => {
+    if (initialPlaces) {
+      setPlaces(initialPlaces);
+    }
+  }, [initialPlaces]);
+
+  // Sync categoryFilter if URL or categories change
+  useEffect(() => {
+    if (!categoryQuery || categoryQuery === "ALL") {
+      setCategoryFilter("ALL");
+      return;
+    }
+    const found = categories.find(
+      (c) => c.slug === categoryQuery || c.id === categoryQuery,
+    );
+    setCategoryFilter(found ? found.id : categoryQuery);
+  }, [categoryQuery, categories]);
 
   const getStatusLabel = (s: string) => {
     switch (s) {
@@ -123,16 +162,25 @@ export function StudioPlacesManager({
     }
   };
 
-  // Status counts for interactive filter pills
+  // Status counts for interactive filter pills (scoped to category filter if active)
   const statusCounts = useMemo(() => {
+    const scopedPlaces =
+      categoryFilter === "ALL"
+        ? places
+        : places.filter(
+            (p) =>
+              p.category.id === categoryFilter ||
+              p.category.slug === categoryFilter,
+          );
+
     return {
-      ALL: places.length,
-      PUBLISHED: places.filter((p) => p.status === "PUBLISHED").length,
-      DRAFT: places.filter((p) => p.status === "DRAFT").length,
-      FEATURED: places.filter((p) => p.isFeatured).length,
-      ARCHIVED: places.filter((p) => p.status === "ARCHIVED").length,
+      ALL: scopedPlaces.length,
+      PUBLISHED: scopedPlaces.filter((p) => p.status === "PUBLISHED").length,
+      DRAFT: scopedPlaces.filter((p) => p.status === "DRAFT").length,
+      FEATURED: scopedPlaces.filter((p) => p.isFeatured).length,
+      ARCHIVED: scopedPlaces.filter((p) => p.status === "ARCHIVED").length,
     };
-  }, [places]);
+  }, [places, categoryFilter]);
 
   // Filtered Places list
   const filteredPlaces = useMemo(() => {
@@ -144,9 +192,13 @@ export function StudioPlacesManager({
         return false;
       }
 
-      // Category filter
-      if (categoryFilter !== "ALL" && place.category.id !== categoryFilter) {
-        return false;
+      // Category filter (match ID or slug)
+      if (categoryFilter !== "ALL") {
+        const matchesId = place.category.id === categoryFilter;
+        const matchesSlug = place.category.slug === categoryFilter;
+        if (!matchesId && !matchesSlug) {
+          return false;
+        }
       }
 
       // Search query
@@ -165,10 +217,27 @@ export function StudioPlacesManager({
   const hasActiveFilters =
     search.trim() !== "" || statusFilter !== "ALL" || categoryFilter !== "ALL";
 
+  const handleCategoryChange = (val: string) => {
+    setCategoryFilter(val);
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    if (val === "ALL") {
+      params.delete("category");
+    } else {
+      const target = categories.find((c) => c.id === val || c.slug === val);
+      params.set("category", target?.slug || val);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
   const clearAllFilters = () => {
     setSearch("");
     setStatusFilter("ALL");
     setCategoryFilter("ALL");
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.delete("category");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
   const handleDeleteConfirmed = async () => {
@@ -331,7 +400,7 @@ export function StudioPlacesManager({
             {/* Category Select */}
             <select
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               className="h-9 sm:h-10 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
             >
               <option value="ALL">{t("allCategories")}</option>

@@ -25,15 +25,20 @@ vi.mock("@/i18n/navigation", () => ({
   ),
   useRouter: () => ({
     push: vi.fn(),
+    replace: vi.fn(),
     back: vi.fn(),
   }),
+  usePathname: () => "/studio/places",
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
+    replace: vi.fn(),
     back: vi.fn(),
   }),
+  usePathname: () => "/studio/places",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("next/image", () => ({
@@ -179,6 +184,19 @@ describe("StudioPlacesManager", () => {
 
     expect(screen.queryByText("فنار رأس البر")).toBeNull();
     expect(screen.getAllByText("مستشفى دمياط التخصصي").length).toBeGreaterThan(0);
+  });
+
+  it("filters places when initialCategory is provided as a slug", () => {
+    render(
+      <StudioPlacesManager
+        initialPlaces={mockPlaces}
+        categories={mockCategories}
+        initialCategory="tourism"
+      />,
+    );
+
+    expect(screen.getAllByText("فنار رأس البر").length).toBeGreaterThan(0);
+    expect(screen.queryByText("مستشفى دمياط التخصصي")).toBeNull();
   });
 });
 

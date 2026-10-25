@@ -687,7 +687,7 @@ export function StudioPlaceCategoriesManager({
                 {/* Card Footer: Places Count Link & Map Link */}
                 <div className="mt-5 pt-3.5 border-t border-border/50 flex items-center justify-between text-xs">
                   <Link
-                    href={`/studio/places?category=${category.id}`}
+                    href={`/studio/places?category=${category.slug || category.id}`}
                     className="inline-flex items-center gap-1.5 font-bold text-primary hover:underline hover:opacity-85 transition-opacity"
                   >
                     <MapPin className="size-3.5" />
@@ -792,7 +792,7 @@ export function StudioPlaceCategoriesManager({
                       {/* Places Count */}
                       <TableCell className="px-4 py-3">
                         <Link
-                          href={`/studio/places?category=${category.id}`}
+                          href={`/studio/places?category=${category.slug || category.id}`}
                           className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
                         >
                           <MapPin className="size-3.5" />
@@ -1235,7 +1235,7 @@ export function StudioPlaceCategoriesManager({
                   فهمت ذلك
                 </AlertDialogCancel>
                 <Link
-                  href={`/studio/places?category=${categoryToDelete.id}`}
+                  href={`/studio/places?category=${categoryToDelete.slug || categoryToDelete.id}`}
                   className={buttonVariants({
                     variant: "default",
                     size: "sm",
