@@ -10,12 +10,14 @@ import Plasma from "@/components/Plasma";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { useIsDesktop } from "@/hooks/use-media-query";
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const t = useTranslations("core.home.hero");
   const siteT = useTranslations("site");
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -83,20 +85,56 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative pt-28 sm:pt-36 pb-16 sm:pb-24 overflow-hidden min-h-[75vh] md:min-h-[calc(100vh-90px)] flex items-center bg-radial from-primary/[0.04] via-background to-background"
     >
-      {/* Animated background plasma */}
-      <div className="absolute inset-0 pointer-events-none">
-        <Plasma
-          color="#0075ff"
-          speed={0.4}
-          direction="reverse"
-          scale={1.4}
-          opacity={0.07}
-          mouseInteractive={false}
+      {/* Static light gradient background for mobile viewports (zero GPU/CPU overhead) */}
+      <div
+        data-testid="hero-mobile-light-bg"
+        className="absolute inset-0 pointer-events-none md:hidden overflow-hidden"
+        aria-hidden="true"
+      >
+        {/* Overhead spotlight source aura */}
+        <div
+          className="absolute -top-24 start-1/2 -translate-x-1/2 w-[140%] aspect-[1/1] max-w-[500px] rounded-full opacity-70 dark:opacity-60"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 15%, rgba(0, 117, 255, 0.28) 0%, rgba(56, 189, 248, 0.16) 35%, rgba(0, 117, 255, 0.04) 65%, transparent 80%)",
+          }}
         />
+
+        {/* Soft vertical light beam */}
+        <div
+          className="absolute top-0 start-1/2 -translate-x-1/2 w-full max-w-md h-full opacity-75 dark:opacity-65"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0, 117, 255, 0.18) 0%, rgba(56, 189, 248, 0.08) 25%, rgba(0, 117, 255, 0.02) 60%, transparent 85%)",
+          }}
+        />
+
+        {/* Radiant focal light glow behind hero logo & title */}
+        <div className="absolute top-1/4 start-1/2 -translate-x-1/2 -translate-y-1/2 size-72 rounded-full bg-gradient-to-b from-primary/25 via-sky-400/15 to-transparent blur-3xl" />
+
+        {/* Subtle top rim light flare */}
+        <div className="absolute top-0 start-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent blur-[0.5px]" />
       </div>
 
-      {/* Decorative ambient gradients */}
-      <div className="absolute top-1/4 start-1/2 -translate-x-1/2 -translate-y-1/2 size-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+      {/* Animated background plasma — rendered strictly on desktop for GPU/CPU power efficiency */}
+      {isDesktop && !prefersReducedMotion && (
+        <div
+          data-testid="hero-desktop-plasma-bg"
+          className="absolute inset-0 pointer-events-none hidden md:block"
+        >
+          <Plasma
+            color="#0075ff"
+            speed={0.4}
+            direction="reverse"
+            scale={1.4}
+            opacity={0.07}
+            mouseInteractive={false}
+          />
+        </div>
+      )}
+
+      {/* Decorative ambient gradients for desktop */}
+      <div className="absolute top-1/4 start-1/2 -translate-x-1/2 -translate-y-1/2 size-96 rounded-full bg-primary/10 blur-3xl pointer-events-none hidden md:block" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full">
         <div className="flex flex-col gap-6 sm:gap-8 items-center text-center">
