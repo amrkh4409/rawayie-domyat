@@ -1,5 +1,11 @@
 import type { Locale } from "./enums";
 
+export interface PlaceCategoryTranslationView {
+  locale: Locale;
+  name: string;
+  description: string | null;
+}
+
 export interface PlaceCategoryView {
   id: string;
   slug: string;
@@ -11,6 +17,7 @@ export interface PlaceCategoryView {
   description: string | null;
   isFallbackLocale: boolean;
   placeCount: number;
+  translations?: PlaceCategoryTranslationView[];
 }
 
 export interface PlaceCategoryTranslationInput {

@@ -60,10 +60,14 @@ import { FadeInUp } from "@/components/shared/gsap-animations";
 import {
   createPlaceCategory,
   deletePlaceCategory,
+  getPlaceCategoryBySlug,
   updatePlaceCategory,
 } from "@/lib/api/place-categories";
 import { PlaceCategoryIcon } from "./place-category-icon";
-import type { PlaceCategoryView } from "@/types/api/place-category";
+import type {
+  PlaceCategoryTranslationView,
+  PlaceCategoryView,
+} from "@/types/api/place-category";
 
 interface StudioPlaceCategoriesManagerProps {
   initialCategories: PlaceCategoryView[];
@@ -163,6 +167,7 @@ export function StudioPlaceCategoriesManager({
   const [editingCategory, setEditingCategory] =
     useState<PlaceCategoryView | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeLangTab, setActiveLangTab] = useState<"ar" | "en">("ar");
 
   // Form Fields
   const [arName, setArName] = useState("");
@@ -217,6 +222,7 @@ export function StudioPlaceCategoriesManager({
 
   const openCreateDialog = () => {
     setEditingCategory(null);
+    setActiveLangTab("ar");
     setArName("");
     setEnName("");
     setSlug("");
@@ -230,48 +236,89 @@ export function StudioPlaceCategoriesManager({
 
   const openEditDialog = (cat: PlaceCategoryView) => {
     setEditingCategory(cat);
-    setArName(cat.name || "");
-    setEnName("");
+    setActiveLangTab("ar");
+
+    const arTrans = cat.translations?.find((t) => t.locale === "AR");
+    const enTrans = cat.translations?.find((t) => t.locale === "EN");
+
+    setArName(arTrans?.name || cat.name || "");
+    setArDesc(arTrans?.description || cat.description || "");
+    setEnName(enTrans?.name || "");
+    setEnDesc(enTrans?.description || "");
     setSlug(cat.slug || "");
-    setArDesc(cat.description || "");
-    setEnDesc("");
     setIcon(cat.icon || "landmark");
     setColor(cat.color || "#0284C7");
     setOrder(cat.order || 0);
     setDialogOpen(true);
+
+    // If English translation wasn't in the initial listing, fetch full details asynchronously
+    if (!enTrans) {
+      getPlaceCategoryBySlug(cat.slug)
+        .then((detail: any) => {
+          if (detail?.translations) {
+            const ar = detail.translations.find((t: any) => t.locale === "AR");
+            const en = detail.translations.find((t: any) => t.locale === "EN");
+            if (ar?.name) setArName(ar.name);
+            if (ar?.description) setArDesc(ar.description);
+            if (en?.name) setEnName(en.name);
+            if (en?.description) setEnDesc(en.description);
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!arName.trim()) {
+      setActiveLangTab("ar");
       toast.error(t("arabicName") + " مطلوب");
       return;
     }
 
     setIsSubmitting(true);
     try {
+      const translationsPayload = [
+        {
+          locale: "AR" as const,
+          name: arName.trim(),
+          description: arDesc.trim() || undefined,
+        },
+        ...(enName.trim()
+          ? [
+              {
+                locale: "EN" as const,
+                name: enName.trim(),
+                description: enDesc.trim() || undefined,
+              },
+            ]
+          : []),
+      ];
+
+      const updatedTranslations: PlaceCategoryTranslationView[] = [
+        {
+          locale: "AR" as const,
+          name: arName.trim(),
+          description: arDesc.trim() || null,
+        },
+        ...(enName.trim()
+          ? [
+              {
+                locale: "EN" as const,
+                name: enName.trim(),
+                description: enDesc.trim() || null,
+              },
+            ]
+          : []),
+      ];
+
       if (editingCategory) {
         await updatePlaceCategory(editingCategory.id, {
           icon,
           color,
           order,
           slug: slug.trim() || undefined,
-          translations: [
-            {
-              locale: "AR",
-              name: arName.trim(),
-              description: arDesc.trim() || undefined,
-            },
-            ...(enName.trim()
-              ? [
-                  {
-                    locale: "EN" as const,
-                    name: enName.trim(),
-                    description: enDesc.trim() || undefined,
-                  },
-                ]
-              : []),
-          ],
+          translations: translationsPayload,
         });
 
         setCategories((prev) =>
@@ -285,6 +332,7 @@ export function StudioPlaceCategoriesManager({
                   icon,
                   color,
                   order,
+                  translations: updatedTranslations,
                 }
               : c,
           ),
@@ -295,22 +343,7 @@ export function StudioPlaceCategoriesManager({
           color,
           order,
           slug: slug.trim() || undefined,
-          translations: [
-            {
-              locale: "AR",
-              name: arName.trim(),
-              description: arDesc.trim() || undefined,
-            },
-            ...(enName.trim()
-              ? [
-                  {
-                    locale: "EN" as const,
-                    name: enName.trim(),
-                    description: enDesc.trim() || undefined,
-                  },
-                ]
-              : []),
-          ],
+          translations: translationsPayload,
         });
 
         setCategories((prev) => [
@@ -326,6 +359,7 @@ export function StudioPlaceCategoriesManager({
             description: arDesc.trim() || null,
             isFallbackLocale: false,
             placeCount: 0,
+            translations: updatedTranslations,
           },
         ]);
       }
@@ -827,6 +861,9 @@ export function StudioPlaceCategoriesManager({
               <span className="flex items-center gap-1.5">
                 <Eye className="size-3.5 text-primary" />
                 <span>{t("preview")}</span>
+                <span className="text-[10px] font-normal text-muted-foreground">
+                  ({activeLangTab === "ar" ? "معاينة بالعربية" : "English Preview"})
+                </span>
               </span>
               <span className="font-mono text-[10px]">#{order}</span>
             </div>
@@ -840,57 +877,159 @@ export function StudioPlaceCategoriesManager({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-heading font-extrabold text-foreground text-sm">
-                  {arName || "اسم القسم بالعربية"}
+                  {activeLangTab === "ar"
+                    ? arName || "اسم القسم بالعربية"
+                    : enName || arName || "Category Name (EN)"}
                 </div>
                 <div className="font-mono text-[10px] text-muted-foreground mt-0.5">
-                  {slug || enName.toLowerCase().replace(/\s+/g, "-") || "category-slug"}
+                  {slug || (enName ? enName.toLowerCase().replace(/\s+/g, "-") : "category-slug")}
                 </div>
                 <p className="text-[11px] text-muted-foreground line-clamp-1 mt-1">
-                  {arDesc || "الوصف المختصر للقسم سيظهر هنا..."}
+                  {activeLangTab === "ar"
+                    ? arDesc || "الوصف المختصر للقسم سيظهر هنا..."
+                    : enDesc || arDesc || "English category description preview will appear here..."}
                 </p>
               </div>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-xs mt-2">
-            {/* Arabic Name (Required) */}
-            <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-foreground flex items-center justify-between">
-                <span className="flex items-center gap-1">
-                  <span>{t("name")}</span>
-                  <span className="text-muted-foreground font-normal">
-                    ({t("arabicName")})
-                  </span>
-                  <span className="text-destructive">*</span>
-                </span>
-                <span className="text-[10px] text-primary">مطلوب</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={arName}
-                onChange={(e) => setArName(e.target.value)}
-                placeholder="مثال: مطاعم ومأكولات، معالم وسياحة، أثاث وموبيليات"
-                className="h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
+          {/* Language Switcher Tabs */}
+          <div className="flex items-center justify-between rounded-2xl border border-border/70 bg-muted/40 p-1.5 mt-1">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveLangTab("ar")}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer",
+                  activeLangTab === "ar"
+                    ? "bg-background text-foreground shadow-2xs border border-border/60"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span>العربية (AR)</span>
+                {arName.trim() && (
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveLangTab("en")}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer",
+                  activeLangTab === "en"
+                    ? "bg-background text-foreground shadow-2xs border border-border/60"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span>English (EN)</span>
+                {enName.trim() && (
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                )}
+              </button>
             </div>
 
-            {/* English Name & Slug */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-foreground">
-                  {t("englishName")}
-                </label>
-                <input
-                  type="text"
-                  value={enName}
-                  onChange={(e) => setEnName(e.target.value)}
-                  placeholder="e.g. Restaurants & Food"
-                  className="h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-                  dir="ltr"
-                />
-              </div>
+            <span className="text-[10px] font-medium text-muted-foreground px-2">
+              {activeLangTab === "ar" ? "بيانات اللغة العربية *" : "English Localization"}
+            </span>
+          </div>
 
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-xs mt-1">
+            {/* Arabic Tab Content */}
+            {activeLangTab === "ar" && (
+              <div className="space-y-3 animate-in fade-in-50 duration-150">
+                {/* Arabic Name (Required) */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-bold text-foreground flex items-center justify-between">
+                    <span className="flex items-center gap-1">
+                      <span>{t("name")}</span>
+                      <span className="text-muted-foreground font-normal">
+                        ({t("arabicName")})
+                      </span>
+                      <span className="text-destructive">*</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-primary">مطلوب</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={arName}
+                    onChange={(e) => setArName(e.target.value)}
+                    placeholder="مثال: مطاعم ومأكولات، معالم وسياحة، أثاث وموبيليات"
+                    className="h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  />
+                </div>
+
+                {/* Arabic Description */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-bold text-foreground">
+                    {t("arabicDesc")}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={arDesc}
+                    onChange={(e) => setArDesc(e.target.value)}
+                    placeholder="اكتب وصفاً توضيحياً لأماكن وأنشطة هذا القسم باللغة العربية..."
+                    className="rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* English Tab Content */}
+            {activeLangTab === "en" && (
+              <div className="space-y-3 animate-in fade-in-50 duration-150">
+                {/* English Name */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-bold text-foreground flex items-center justify-between">
+                    <span className="flex items-center gap-1">
+                      <span>{t("englishName")}</span>
+                      <span className="text-muted-foreground font-normal">
+                        (Category English Name)
+                      </span>
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">موصى به</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={enName}
+                    onChange={(e) => {
+                      setEnName(e.target.value);
+                      if (!slug && !editingCategory) {
+                        setSlug(
+                          e.target.value
+                            .toLowerCase()
+                            .trim()
+                            .replace(/[^a-z0-9]+/g, "-")
+                            .replace(/^-|-$/g, ""),
+                        );
+                      }
+                    }}
+                    placeholder="e.g. Restaurants & Food, Tourism & Landmarks, Furniture"
+                    className="h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                    dir="ltr"
+                  />
+                </div>
+
+                {/* English Description */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-bold text-foreground">
+                    {t("englishDesc")}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={enDesc}
+                    onChange={(e) => setEnDesc(e.target.value)}
+                    placeholder="Enter a brief, descriptive summary of places in this category in English..."
+                    className="rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Slug & Order Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="flex flex-col gap-1.5">
                 <label className="font-bold text-foreground">
                   {t("slug")}
@@ -904,20 +1043,16 @@ export function StudioPlaceCategoriesManager({
                   dir="ltr"
                 />
               </div>
-            </div>
 
-            {/* Arabic Description */}
-            <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-foreground">
-                {t("arabicDesc")}
-              </label>
-              <textarea
-                rows={2}
-                value={arDesc}
-                onChange={(e) => setArDesc(e.target.value)}
-                placeholder="وصف توضيحي لأماكن هذا القسم..."
-                className="rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-              />
+              <div className="flex flex-col gap-1.5">
+                <label className="font-bold text-foreground">{t("order")}</label>
+                <input
+                  type="number"
+                  value={order}
+                  onChange={(e) => setOrder(Number(e.target.value))}
+                  className="h-10 rounded-xl border border-border/70 bg-background px-3 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </div>
             </div>
 
             {/* Icon Picker (Categorized) */}
