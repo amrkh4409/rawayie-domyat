@@ -717,11 +717,11 @@ describe("Map Feature Components", () => {
       );
 
       // Verify header and studio badge
-      expect(screen.getByText("الاستوديو")).toBeDefined();
-      expect(screen.getByText("تغيير الموقع")).toBeDefined();
+      expect(screen.getByText("studioBadge")).toBeDefined();
+      expect(screen.getByText("changeLocation")).toBeDefined();
 
       // Trigger re-select callback
-      fireEvent.click(screen.getByText("تغيير الموقع"));
+      fireEvent.click(screen.getByText("changeLocation"));
       expect(handleReSelect).toHaveBeenCalledTimes(1);
 
       // Verify next button navigates to step 2 (Content)

@@ -565,14 +565,14 @@ export function PlaceEditorForm({
                   <label className="text-xs font-bold text-foreground flex items-center justify-between">
                     <span>{t("arabicAddress")}</span>
                     <span className="text-[10px] text-muted-foreground font-normal">
-                      (العنوان الفعلي أو أقرب معلم)
+                      {t("addressHint")}
                     </span>
                   </label>
                   <input
                     type="text"
                     value={arAddress}
                     onChange={(e) => setArAddress(e.target.value)}
-                    placeholder="مثال: شارع النيل، بجوار حديقة الخالدين، رأس البر"
+                    placeholder={t("addressPlaceholderAr")}
                     className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                   />
                 </div>
@@ -713,7 +713,7 @@ export function PlaceEditorForm({
                     <span>{t("stepContent")}</span>
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    أدخل الاسم والأوصاف بالعربية والإنجليزية
+                    {t("bilingualContentSubtitle")}
                   </p>
                 </div>
 
@@ -729,7 +729,7 @@ export function PlaceEditorForm({
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    العربية (AR)
+                    {t("arabicTab")}
                   </button>
                   <button
                     type="button"
@@ -757,7 +757,7 @@ export function PlaceEditorForm({
                       required
                       value={arName}
                       onChange={(e) => setArName(e.target.value)}
-                      placeholder="مثال: فنار رأس البر، جامع البحر، بحيرة المنزلة"
+                      placeholder={t("namePlaceholderAr")}
                       className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                     />
                   </div>
@@ -770,7 +770,7 @@ export function PlaceEditorForm({
                       type="text"
                       value={arShortDesc}
                       onChange={(e) => setArShortDesc(e.target.value)}
-                      placeholder="نبذة سريعة تظهر على الخريطة وبطاقات الاستكشاف"
+                      placeholder={t("shortDescPlaceholderAr")}
                       className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                     />
                   </div>
@@ -783,7 +783,7 @@ export function PlaceEditorForm({
                       rows={5}
                       value={arDesc}
                       onChange={(e) => setArDesc(e.target.value)}
-                      placeholder="سرد تاريخي وتفاصيل شاملة للمكان وأوقات الزيارة المناسبة..."
+                      placeholder={t("descPlaceholderAr")}
                       className="w-full rounded-xl border border-border/80 bg-background p-3 text-xs text-foreground leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                     />
                   </div>
@@ -857,7 +857,7 @@ export function PlaceEditorForm({
                   <span>{t("stepContact")}</span>
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  بيانات التواصل والروابط الخارجية وساعات العمل الأسبوعية
+                  {t("contactSubtitle")}
                 </p>
               </div>
 
@@ -1038,7 +1038,7 @@ export function PlaceEditorForm({
                   <span>{t("stepMedia")}</span>
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  أضف صور المكان أو روابط فيديو يوتيوب لإبراز المعلم
+                  {t("mediaSubtitle")}
                 </p>
               </div>
 
@@ -1052,7 +1052,7 @@ export function PlaceEditorForm({
                     type="url"
                     value={newMediaUrl}
                     onChange={(e) => setNewMediaUrl(e.target.value)}
-                    placeholder="https://... (رابط صورة أو يوتيوب)"
+                    placeholder={t("externalUrlPlaceholder")}
                     dir="ltr"
                     className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                   />
@@ -1080,7 +1080,7 @@ export function PlaceEditorForm({
                     type="text"
                     value={newMediaTitle}
                     onChange={(e) => setNewMediaTitle(e.target.value)}
-                    placeholder="عنوان توضيحي (اختياري)"
+                    placeholder={t("mediaTitlePlaceholder")}
                     className="h-10 rounded-xl border border-border/80 bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                   />
                 </div>
@@ -1133,9 +1133,9 @@ export function PlaceEditorForm({
               ) : (
                 <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 p-8 text-center text-xs text-muted-foreground">
                   <Camera className="size-8 opacity-40 text-muted-foreground" />
-                  <p>لا توجد صور أو وسائط مضافة بعد.</p>
+                  <p>{t("noMediaYet")}</p>
                   <p className="text-[11px] opacity-75">
-                    يمكنك إضافة الصور الآن أو إكمالها في أي وقت لاحقاً.
+                    {t("mediaHint")}
                   </p>
                 </div>
               )}

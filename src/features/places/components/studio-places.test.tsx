@@ -237,9 +237,7 @@ describe("PlaceEditorForm", () => {
     const step3Tab = screen.getByText("stepContent").closest("button");
     if (step3Tab) fireEvent.click(step3Tab);
 
-    const nameInput = screen.getByPlaceholderText(
-      "مثال: فنار رأس البر، جامع البحر، بحيرة المنزلة",
-    );
+    const nameInput = screen.getByPlaceholderText("namePlaceholderAr");
     fireEvent.change(nameInput, { target: { value: "جامع عمرو بن العاص" } });
 
     // Submit form

@@ -1081,7 +1081,7 @@ export default function MapView({
             }
           })
           .catch(() => {
-            toast.error(t("placeNotFound") || "تعذر العثور على المكان المطلوب");
+            toast.error(t("placeNotFound"));
           });
       }
     }
@@ -1359,7 +1359,7 @@ export default function MapView({
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-foreground">
-                    انقر أو اسحب النقطة على الخريطة لتعديل الموقع
+                    {t("dragPinToAdjustLocation")}
                   </span>
                   <span className="text-[10px] text-muted-foreground font-mono">
                     {selectedCoords
@@ -1373,7 +1373,7 @@ export default function MapView({
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-3.5 text-xs font-bold shadow-xs hover:bg-primary/90 transition-colors cursor-pointer"
                 >
                   <Check className="size-3.5" />
-                  <span>تأكيد الموقع والعودة</span>
+                  <span>{t("confirmLocationAndReturn")}</span>
                 </button>
               </div>
             </div>

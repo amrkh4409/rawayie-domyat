@@ -26,7 +26,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -76,6 +76,7 @@ export function MapPlaceEditorPanel({
   fromStudio,
   className,
 }: MapPlaceEditorPanelProps) {
+  const locale = useLocale();
   const t = useTranslations("map");
   const st = useTranslations("studio.places");
   const tp = useTranslations("places");
@@ -260,10 +261,10 @@ export function MapPlaceEditorPanel({
   ]);
 
   const stepList = [
-    { id: 1, title: st("stepBasic") || "التصنيف", icon: Layers, status: stepStatus.step1 },
-    { id: 2, title: st("stepContent") || "المحتوى", icon: FileText, status: stepStatus.step2 },
-    { id: 3, title: st("stepContact") || "التواصل", icon: Phone, status: stepStatus.step3 },
-    { id: 4, title: st("stepMedia") || "الوسائط", icon: Camera, status: stepStatus.step4 },
+    { id: 1, title: st("stepBasic"), icon: Layers, status: stepStatus.step1 },
+    { id: 2, title: st("stepContent"), icon: FileText, status: stepStatus.step2 },
+    { id: 3, title: st("stepContact"), icon: Phone, status: stepStatus.step3 },
+    { id: 4, title: st("stepMedia"), icon: Camera, status: stepStatus.step4 },
   ];
 
   // ── Media Upload ───────────────────────────────────────────────────────
@@ -287,9 +288,9 @@ export function MapPlaceEditorPanel({
           sortOrder: prev.length + 1,
         },
       ]);
-      toast.success(st("mediaUploaded") || "تم رفع الملف بنجاح");
+      toast.success(st("mediaUploaded"));
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to upload media";
+      const message = err instanceof Error ? err.message : st("uploadFailed");
       toast.error(message);
     } finally {
       setIsUploadingMedia(false);
@@ -324,13 +325,13 @@ export function MapPlaceEditorPanel({
 
     if (!arName.trim()) {
       setCurrentStep(2);
-      toast.error(st("arabicName") || "اسم المكان بالعربية مطلوب");
+      toast.error(st("arabicNameRequired"));
       return;
     }
 
     if (!categoryId) {
       setCurrentStep(1);
-      toast.error(st("category") || "يرجى اختيار تصنيف للمكان");
+      toast.error(st("categoryRequired"));
       return;
     }
 
@@ -375,7 +376,7 @@ export function MapPlaceEditorPanel({
 
       await onSave(payload);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "فشل حفظ بيانات المكان";
+      const message = err instanceof Error ? err.message : st("saveFailed");
       toast.error(message);
     } finally {
       setIsSubmitting(false);
@@ -399,11 +400,17 @@ export function MapPlaceEditorPanel({
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
                 <h3 className="font-bold font-heading text-sm text-foreground truncate">
-                  {isEditing ? (arName ? `تعديل: ${arName}` : t("editPlace")) : t("addPlace")}
+                  {isEditing
+                    ? ((locale === "ar" ? arName || enName : enName || arName)
+                        ? st("editPrefix", {
+                            name: locale === "ar" ? arName || enName : enName || arName,
+                          })
+                        : t("editPlace"))
+                    : t("addPlace")}
                 </h3>
                 {fromStudio && (
                   <span className="shrink-0 rounded-full bg-primary/10 border border-primary/20 px-1.5 py-0.2 text-[9px] font-bold text-primary">
-                    الاستوديو
+                    {st("studioBadge")}
                   </span>
                 )}
               </div>
@@ -426,7 +433,7 @@ export function MapPlaceEditorPanel({
               ) : (
                 <Check className="size-3.5" />
               )}
-              <span>{isSubmitting ? "جاري الحفظ..." : "حفظ"}</span>
+              <span>{isSubmitting ? st("saving") : t("save")}</span>
             </button>
 
             {/* Close Button */}
@@ -512,7 +519,7 @@ export function MapPlaceEditorPanel({
             <div className="flex items-center justify-between text-[11px]">
               <div className="flex items-center gap-1.5 font-bold text-foreground">
                 <Sparkles className="size-3 text-primary" />
-                <span>{st("completeness") || "نسبة اكتمال البيانات"}</span>
+                <span>{st("completeness")}</span>
               </div>
               <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/25 px-2 py-0.5 text-[10px] font-bold text-primary font-mono">
                 {stepStatus.percent}%
@@ -537,7 +544,7 @@ export function MapPlaceEditorPanel({
             {stepStatus.missing.length > 0 && (
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
                 <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
-                  متبقي:
+                  {st("remaining")}
                 </span>
                 {stepStatus.missing.map((item, idx) => (
                   <button
@@ -569,10 +576,10 @@ export function MapPlaceEditorPanel({
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-[10px] font-bold text-foreground">
-                        موقع النقطة على الخريطة
+                        {st("pointLocationOnMap")}
                       </span>
                       <span className="text-[10px] text-muted-foreground font-mono truncate">
-                        خط العرض: {latitude.toFixed(5)} · خط الطول: {longitude.toFixed(5)}
+                        {st("latLabel")}: {latitude.toFixed(5)} · {st("lngLabel")}: {longitude.toFixed(5)}
                       </span>
                     </div>
                   </div>
@@ -584,7 +591,7 @@ export function MapPlaceEditorPanel({
                       className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-primary/30 bg-background/80 hover:bg-primary hover:text-white px-2.5 py-1 text-[11px] font-bold text-primary transition-colors cursor-pointer shadow-2xs"
                     >
                       <RotateCcw className="size-3" />
-                      <span>تغيير الموقع</span>
+                      <span>{st("changeLocation")}</span>
                     </button>
                   )}
                 </div>
@@ -627,7 +634,7 @@ export function MapPlaceEditorPanel({
                 {/* Map Importance (Normal / Important) */}
                 <div className="flex flex-col gap-2 rounded-2xl border border-border/60 bg-muted/20 p-3">
                   <span className="text-[11px] font-bold text-foreground">
-                    {st("importance") || "مستوى الظهور على الخريطة"}
+                    {st("importance")}
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -646,7 +653,7 @@ export function MapPlaceEditorPanel({
                           isFeatured ? "bg-primary animate-pulse" : "bg-muted-foreground/40",
                         )}
                       />
-                      <span>{st("importanceImportant") || "مكان رئيسي (بارز)"}</span>
+                      <span>{st("importanceImportant")}</span>
                     </button>
 
                     <button
@@ -665,11 +672,11 @@ export function MapPlaceEditorPanel({
                           !isFeatured ? "bg-primary" : "bg-muted-foreground/40",
                         )}
                       />
-                      <span>{st("importanceNormal") || "مكان عادي"}</span>
+                      <span>{st("importanceNormal")}</span>
                     </button>
                   </div>
                   <p className="text-[10px] text-muted-foreground leading-relaxed">
-                    {st("mapVisibilityHint") || "الأماكن البارزة تظهر دائماً حتى عند تصغير الخريطة وتكتسب أولوية في البحث."}
+                    {st("mapVisibilityHint")}
                   </p>
                 </div>
 
@@ -683,10 +690,10 @@ export function MapPlaceEditorPanel({
                   />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-foreground">
-                      {st("isVerified") || "مكان موثّق ورسمي"}
+                      {st("isVerified")}
                     </span>
                     <span className="text-[10px] text-muted-foreground">
-                      عرض شارة التوثيق الزرقاء بجانب اسم المكان
+                      {st("verifiedHint")}
                     </span>
                   </div>
                 </label>
@@ -716,7 +723,7 @@ export function MapPlaceEditorPanel({
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    العربية (الأساسية)
+                    {st("arabicTab")}
                   </button>
                   <button
                     type="button"
@@ -728,7 +735,7 @@ export function MapPlaceEditorPanel({
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    English (Optional)
+                    {st("englishTab")}
                   </button>
                 </div>
 
@@ -742,7 +749,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={arName}
                         onChange={(e) => setArName(e.target.value)}
-                        placeholder="مثال: فنار رأس البر، جامع البحر"
+                        placeholder={st("namePlaceholderAr")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                         required
                       />
@@ -756,7 +763,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={arAddress}
                         onChange={(e) => setArAddress(e.target.value)}
-                        placeholder="مثال: كورنيش النيل، رأس البر"
+                        placeholder={st("addressPlaceholderAr")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -769,7 +776,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={arShortDesc}
                         onChange={(e) => setArShortDesc(e.target.value)}
-                        placeholder="نبذة سريعة تظهر على بطاقات الخريطة"
+                        placeholder={st("shortDescPlaceholderAr")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -782,7 +789,7 @@ export function MapPlaceEditorPanel({
                         rows={3}
                         value={arDesc}
                         onChange={(e) => setArDesc(e.target.value)}
-                        placeholder="تفاصيل تاريخية، مواصفات، ومعلومات للزوار..."
+                        placeholder={st("descPlaceholderAr")}
                         className="w-full rounded-xl border border-border/80 bg-background/70 p-2.5 text-xs text-foreground leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -797,7 +804,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={enName}
                         onChange={(e) => setEnName(e.target.value)}
-                        placeholder="e.g. Ras El Bar Lighthouse"
+                        placeholder={st("namePlaceholderEn")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -810,7 +817,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={enAddress}
                         onChange={(e) => setEnAddress(e.target.value)}
-                        placeholder="e.g. Nile Corniche, Ras El Bar"
+                        placeholder={st("addressPlaceholderEn")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -823,7 +830,7 @@ export function MapPlaceEditorPanel({
                         type="text"
                         value={enShortDesc}
                         onChange={(e) => setEnShortDesc(e.target.value)}
-                        placeholder="Short summary for preview cards"
+                        placeholder={st("shortDescPlaceholderEn")}
                         className="h-9 w-full rounded-xl border border-border/80 bg-background/70 px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -836,7 +843,7 @@ export function MapPlaceEditorPanel({
                         rows={3}
                         value={enDesc}
                         onChange={(e) => setEnDesc(e.target.value)}
-                        placeholder="Visitor info, history, highlights..."
+                        placeholder={st("descPlaceholderEn")}
                         className="w-full rounded-xl border border-border/80 bg-background/70 p-2.5 text-xs text-foreground leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                       />
                     </div>
@@ -942,7 +949,7 @@ export function MapPlaceEditorPanel({
                 <div className="space-y-2 pt-2 border-t border-border/50">
                   <span className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
                     <Clock className="size-3.5 text-primary" />
-                    <span>{st("openingHours") || "مواعيد وساعات العمل الأسبوعية"}</span>
+                    <span>{st("openingHours")}</span>
                   </span>
 
                   <div className="space-y-1.5 max-h-44 overflow-y-auto scrollbar-thin rounded-xl border border-border/60 bg-background/50 p-2">
@@ -964,7 +971,7 @@ export function MapPlaceEditorPanel({
                           <div className="flex items-center gap-1.5 flex-1 justify-end">
                             {daySchedule.closed ? (
                               <span className="text-[11px] font-semibold text-destructive px-2 py-0.5 rounded-md bg-destructive/10">
-                                {st("closed") || "مغلق"}
+                                {st("closed")}
                               </span>
                             ) : (
                               <>
@@ -1006,7 +1013,7 @@ export function MapPlaceEditorPanel({
                                 }
                                 className="size-3 rounded border-border"
                               />
-                              <span>مغلق</span>
+                              <span>{st("closed")}</span>
                             </label>
                           </div>
                         </div>
@@ -1025,10 +1032,10 @@ export function MapPlaceEditorPanel({
                   <div className="flex flex-col items-center gap-1">
                     <Camera className="size-6 text-primary" />
                     <span className="text-xs font-bold text-foreground">
-                      رفع صور المكان
+                      {st("uploadMediaTitle")}
                     </span>
                     <span className="text-[10px] text-muted-foreground">
-                      PNG, JPG, WEBP حتى 5 ميجابايت
+                      {st("mediaFileLimits")}
                     </span>
                   </div>
 
@@ -1038,7 +1045,7 @@ export function MapPlaceEditorPanel({
                     ) : (
                       <Upload className="size-3.5" />
                     )}
-                    <span>{isUploadingMedia ? "جاري الرفع..." : "اختيار صورة"}</span>
+                    <span>{isUploadingMedia ? st("uploading") : st("chooseImage")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -1052,23 +1059,23 @@ export function MapPlaceEditorPanel({
                 {/* External URL Adder */}
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[11px] font-bold text-foreground">
-                    أو إضافة رابط صورة / فيديو خارجي
+                    {st("orExternalUrl")}
                   </span>
                   <div className="flex gap-1.5">
                     <select
                       value={newMediaType}
-                      onChange={(e) => setNewMediaType(e.target.value as any)}
+                      onChange={(e) => setNewMediaType(e.target.value as "IMAGE" | "VIDEO")}
                       className="h-8 rounded-xl border border-border/80 bg-background/70 px-2 text-[11px] font-bold text-foreground shrink-0"
                     >
-                      <option value="IMAGE">صورة</option>
-                      <option value="VIDEO">فيديو</option>
+                      <option value="IMAGE">{st("image")}</option>
+                      <option value="VIDEO">{st("video")}</option>
                     </select>
 
                     <input
                       type="url"
                       value={newMediaUrl}
                       onChange={(e) => setNewMediaUrl(e.target.value)}
-                      placeholder="https://... (رابط صورة أو يوتيوب)"
+                      placeholder={st("externalUrlPlaceholder")}
                       className="h-8 flex-1 rounded-xl border border-border/80 bg-background/70 px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20"
                     />
 
@@ -1079,7 +1086,7 @@ export function MapPlaceEditorPanel({
                       className="inline-flex h-8 items-center gap-1 rounded-xl bg-muted hover:bg-accent text-foreground px-2.5 text-xs font-bold disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <Plus className="size-3" />
-                      <span>إضافة</span>
+                      <span>{st("add")}</span>
                     </button>
                   </div>
                 </div>
@@ -1088,7 +1095,7 @@ export function MapPlaceEditorPanel({
                 {mediaList.length > 0 ? (
                   <div className="space-y-1.5">
                     <span className="text-[11px] font-bold text-foreground">
-                      الوسائط المضافة ({mediaList.length})
+                      {st("attachedMedia", { count: mediaList.length })}
                     </span>
                     <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto scrollbar-thin">
                       {mediaList.map((m, idx) => (
@@ -1101,13 +1108,13 @@ export function MapPlaceEditorPanel({
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={m.url}
-                                alt={m.title || `Media ${idx + 1}`}
+                                alt={m.title || `${st("mediaItem")} ${idx + 1}`}
                                 className="size-full object-cover"
                               />
                             ) : (
                               <div className="flex flex-col items-center gap-1 text-muted-foreground">
                                 <Video className="size-5 text-primary" />
-                                <span className="text-[9px]">فيديو</span>
+                                <span className="text-[9px]">{st("video")}</span>
                               </div>
                             )}
 
@@ -1120,7 +1127,7 @@ export function MapPlaceEditorPanel({
                             </button>
                           </div>
                           <span className="text-[10px] text-muted-foreground truncate px-1 pt-1">
-                            {m.title || `عنصر ${idx + 1}`}
+                            {m.title || `${st("mediaItem")} ${idx + 1}`}
                           </span>
                         </div>
                       ))}
@@ -1128,7 +1135,7 @@ export function MapPlaceEditorPanel({
                   </div>
                 ) : (
                   <div className="rounded-xl border border-border/50 bg-muted/20 p-4 text-center text-muted-foreground text-xs">
-                    لم تتم إضافة وسائط لهذا المكان بعد
+                    {st("noMediaYet")}
                   </div>
                 )}
               </div>
@@ -1144,7 +1151,7 @@ export function MapPlaceEditorPanel({
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-bold text-foreground hover:bg-accent disabled:opacity-40 transition-colors cursor-pointer"
             >
               <ArrowRight className="size-3.5 rtl:rotate-180" />
-              <span>{st("prevStep") || "السابق"}</span>
+              <span>{st("prevStep")}</span>
             </button>
 
             <div className="flex items-center gap-1.5">
@@ -1154,7 +1161,7 @@ export function MapPlaceEditorPanel({
                   onClick={() => setCurrentStep((prev) => Math.min(4, prev + 1))}
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary hover:text-white px-3.5 text-xs font-bold transition-colors cursor-pointer"
                 >
-                  <span>{st("nextStep") || "التالي"}</span>
+                  <span>{st("nextStep")}</span>
                   <ArrowLeft className="size-3.5 rtl:rotate-180" />
                 </button>
               ) : null}
@@ -1170,7 +1177,7 @@ export function MapPlaceEditorPanel({
                 ) : (
                   <Check className="size-3.5" />
                 )}
-                <span>{isSubmitting ? "جاري الحفظ..." : "حفظ البيانات"}</span>
+                <span>{isSubmitting ? st("saving") : st("save")}</span>
               </button>
             </div>
           </div>
@@ -1181,10 +1188,10 @@ export function MapPlaceEditorPanel({
       <ConfirmDialog
         isOpen={showUnsavedDialog}
         type="unsaved"
-        title="تجاهل التعديلات؟"
-        message="لديك تغييرات غير محفوظة في هذا المكان، هل تريد حقاً الإغلاق وتجاهل التعديلات؟"
-        confirmLabel="تجاهل والخروج"
-        cancelLabel="متابعة التعديل"
+        title={t("unsavedChangesTitle")}
+        message={t("unsavedChangesMessage")}
+        confirmLabel={t("discardChanges")}
+        cancelLabel={t("continueEditing")}
         onConfirm={() => {
           setShowUnsavedDialog(false);
           onCancel();
