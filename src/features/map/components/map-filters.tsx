@@ -64,7 +64,9 @@ export function MapFilters({
 
       {/* Category Pills */}
       {categories.map((cat) => {
-        const isSelected = selectedCategoryId === cat.id;
+        const isSelected =
+          Boolean(selectedCategoryId) &&
+          (selectedCategoryId === cat.id || selectedCategoryId === cat.slug);
         const color = cat.color || "#0075ff";
 
         return (

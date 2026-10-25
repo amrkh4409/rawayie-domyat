@@ -884,6 +884,42 @@ export default function MapView({
     });
   }, [isMapReady, visiblePlaces, selectedPlace, handleAddExistingPlaceAsStop]);
 
+  // Camera animation when selected category changes or places filter
+  const prevSelectedCategoryRef = useRef<string | undefined>(selectedCategoryId);
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapReady) return;
+
+    if (selectedCategoryId && visiblePlaces.length > 0) {
+      if (visiblePlaces.length === 1) {
+        map.flyTo({
+          center: [visiblePlaces[0].longitude, visiblePlaces[0].latitude],
+          zoom: 15,
+          duration: 900,
+        });
+      } else {
+        const bounds = new mapboxgl.LngLatBounds();
+        visiblePlaces.forEach((p) => {
+          bounds.extend([p.longitude, p.latitude]);
+        });
+        map.fitBounds(bounds, {
+          padding: { top: 120, bottom: 100, left: 80, right: 80 },
+          maxZoom: 15.5,
+          duration: 900,
+        });
+      }
+    } else if (prevSelectedCategoryRef.current && !selectedCategoryId) {
+      // Reverted from a category filter to All Places
+      map.flyTo({
+        center: DAMIETTA_CENTER,
+        zoom: DEFAULT_MAP_ZOOM,
+        duration: 900,
+      });
+    }
+
+    prevSelectedCategoryRef.current = selectedCategoryId;
+  }, [selectedCategoryId, visiblePlaces, isMapReady]);
+
   // Update User Location Marker
   useEffect(() => {
     const map = mapInstanceRef.current;

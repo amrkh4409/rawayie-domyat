@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -158,6 +158,13 @@ export function StudioPlaceCategoriesManager({
 
   const [categories, setCategories] =
     useState<PlaceCategoryView[]>(initialCategories);
+
+  useEffect(() => {
+    if (initialCategories) {
+      setCategories(initialCategories);
+    }
+  }, [initialCategories]);
+
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("order");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");

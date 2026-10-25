@@ -1,9 +1,11 @@
 "use client";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { Compass } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/types/api/enums";
 import { usePlaces } from "@/features/places/hooks/use-places";
 import { usePlaceCategories } from "@/features/places/hooks/use-place-categories";
@@ -13,7 +15,7 @@ const MapViewClient = dynamic(() => import("./map-view"), {
   loading: () => <MapSkeleton />,
 });
 
-function MapSkeleton() {
+export function MapSkeleton() {
   const t = useTranslations("map");
 
   return (
@@ -31,41 +33,85 @@ function MapSkeleton() {
   );
 }
 
-export function MapContainer({ className }: { className?: string }) {
+function MapContainerInner({ className }: { className?: string }) {
   const uiLocale = useLocale();
   const locale = uiLocale.toUpperCase() as Locale;
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const categoryParam = searchParams.get("category")?.trim() || undefined;
 
   // Fetch categories
   const { data: categoriesData } = usePlaceCategories(locale);
   const categories = categoriesData?.items || [];
 
+  // Match category by slug or id
+  const matchedCategory = useMemo(() => {
+    if (!categoryParam) return undefined;
+    return categories.find(
+      (cat) => cat.slug === categoryParam || cat.id === categoryParam,
+    );
+  }, [categories, categoryParam]);
+
+  // Compute grand total places from categories
+  const grandTotalPlaces = useMemo(
+    () => categories.reduce((sum, cat) => sum + (cat.placeCount || 0), 0),
+    [categories],
+  );
+
+  // If a category is specified in the URL, use its id (if matched) or the param directly
+  const queryCategoryId = matchedCategory?.id || categoryParam;
+
   // Fetch places
   const queryParams = useMemo(
     () => ({
       locale,
-      categoryId: selectedCategoryId,
+      categoryId: queryCategoryId,
       limit: 100,
     }),
-    [locale, selectedCategoryId],
+    [locale, queryCategoryId],
   );
 
   const { data: placesData } = usePlaces(queryParams);
   const places = placesData?.items || [];
-  const totalCount = placesData?.total || places.length;
+  const totalCount = grandTotalPlaces > 0 ? grandTotalPlaces : (placesData?.total || places.length);
+
+  const handleSelectCategory = useCallback(
+    (slugOrId?: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (slugOrId) {
+        const target = categories.find(
+          (c) => c.id === slugOrId || c.slug === slugOrId,
+        );
+        params.set("category", target?.slug || slugOrId);
+      } else {
+        params.delete("category");
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [categories, pathname, router, searchParams],
+  );
 
   return (
     <div className={`relative size-full ${className || ""}`}>
-      <Suspense fallback={<MapSkeleton />}>
-        <MapViewClient
-          places={places}
-          categories={categories}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={setSelectedCategoryId}
-          totalCount={totalCount}
-        />
-      </Suspense>
+      <MapViewClient
+        places={places}
+        categories={categories}
+        selectedCategoryId={matchedCategory?.slug || matchedCategory?.id || categoryParam}
+        onSelectCategory={handleSelectCategory}
+        totalCount={totalCount}
+      />
     </div>
+  );
+}
+
+export function MapContainer({ className }: { className?: string }) {
+  return (
+    <Suspense fallback={<MapSkeleton />}>
+      <MapContainerInner className={className} />
+    </Suspense>
   );
 }

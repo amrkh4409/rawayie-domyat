@@ -6,6 +6,9 @@ import { StudioPlaceCategoriesManager } from "@/features/places/components/studi
 import { getPlaceCategories } from "@/lib/api/place-categories";
 import type { Locale } from "@/types/api/enums";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("studio.placeCategories");
   return { title: t("title") };
