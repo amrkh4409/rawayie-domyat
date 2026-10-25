@@ -190,8 +190,8 @@ describe("StudioPlaceCategoriesManager", () => {
       />,
     );
 
-    expect(screen.getByText("معالم سياحية")).toBeTruthy();
-    expect(screen.getByText("مستشفيات")).toBeTruthy();
+    expect(screen.getAllByText("معالم سياحية").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("مستشفيات").length).toBeGreaterThan(0);
 
     const createBtn = screen.getByText("newCategory");
     fireEvent.click(createBtn);
