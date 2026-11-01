@@ -16,6 +16,7 @@ interface MapControlsProps {
   onFlyToPreset: (coords: [number, number], zoom: number, pitch?: number) => void;
   currentStyle: MapStyleKey;
   onSelectStyle: (style: MapStyleKey) => void;
+  dropUp?: boolean;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export function MapControls({
   onFlyToPreset,
   currentStyle,
   onSelectStyle,
+  dropUp = false,
   className,
 }: MapControlsProps) {
   const t = useTranslations("map");
@@ -53,7 +55,12 @@ export function MapControls({
         </button>
 
         {presetsOpen && (
-          <div className="absolute end-0 top-12 z-50 flex w-48 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div
+            className={cn(
+              "absolute end-0 z-50 flex w-48 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150",
+              dropUp ? "bottom-12 sm:bottom-auto sm:top-12" : "top-12",
+            )}
+          >
             {DAMIETTA_PRESETS.map((preset) => (
               <button
                 key={preset.key}
@@ -87,7 +94,12 @@ export function MapControls({
         </button>
 
         {styleMenuOpen && (
-          <div className="absolute end-0 top-12 z-50 flex w-40 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div
+            className={cn(
+              "absolute end-0 z-50 flex w-40 flex-col gap-1 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150",
+              dropUp ? "bottom-12 sm:bottom-auto sm:top-12" : "top-12",
+            )}
+          >
             {(["light", "dark", "streets", "satellite"] as MapStyleKey[]).map((style) => (
               <button
                 key={style}

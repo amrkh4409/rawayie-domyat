@@ -1333,8 +1333,8 @@ export default function MapView({
         </div>
       )}
 
-      {/* Floating Map Controls Cluster (Top End) */}
-      <div className="absolute top-4 end-4 sm:end-6 z-20 pointer-events-auto">
+      {/* Floating Map Controls Cluster (Bottom End on Mobile, Top End on Desktop) */}
+      <div className="absolute bottom-14 end-3 sm:bottom-auto sm:top-4 sm:end-6 z-20 pointer-events-auto">
         <MapControls
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
@@ -1344,6 +1344,7 @@ export default function MapView({
           onFlyToPreset={handleFlyToPreset}
           currentStyle={currentStyle}
           onSelectStyle={handleSelectStyle}
+          dropUp
         />
       </div>
 
@@ -1476,8 +1477,8 @@ export default function MapView({
         <MapAuthorActions />
       </div>
 
-      {/* Places Count Badge (Bottom End) */}
-      <div className="absolute bottom-4 end-4 sm:end-6 z-10 rounded-full border border-white/20 dark:border-white/10 bg-background/70 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-xl shadow-none pointer-events-none">
+      {/* Places Count Badge (Bottom Start on mobile, Bottom End on desktop) */}
+      <div className="absolute bottom-4 start-4 sm:start-auto sm:end-6 z-10 rounded-full border border-white/20 dark:border-white/10 bg-background/70 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-xl shadow-none pointer-events-none">
         {t("placesCount", { count: visiblePlaces.length })}
       </div>
     </div>
