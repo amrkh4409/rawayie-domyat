@@ -306,28 +306,18 @@ export function SelectedPlacePanel({
       >
         {currentSlide && !hasCoverError ? (
           <>
-            {/* Ambient Blurred Background to prevent letterbox voids while displaying full photo unclipped */}
-            <Image
-              src={currentSlide.url}
-              alt=""
-              fill
-              sizes="120px"
-              className="object-cover blur-2xl opacity-30 dark:opacity-45 scale-110 pointer-events-none"
-              aria-hidden="true"
-            />
-
-            {/* Subtle Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
-
             <Image
               key={currentSlide.id || activeSlideIndex}
               src={currentSlide.url}
               alt={currentSlide.title || place.name || t("unnamedPlace")}
               fill
               sizes="(max-width: 768px) 100vw, 420px"
-              className="object-contain transition-transform duration-500 group-hover/carousel:scale-105"
+              className="object-cover transition-transform duration-500 group-hover/carousel:scale-105"
               onError={() => setHasCoverError(true)}
             />
+
+            {/* Subtle Gradient Overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
             {/* View Fullscreen Pill Button */}
             <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
