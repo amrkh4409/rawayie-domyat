@@ -201,8 +201,13 @@ function renderRouteOnMap(
       bounds.extend(coord as [number, number]);
     }
 
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const padding = isMobile
+      ? { top: 90, bottom: 130, left: 30, right: 30 }
+      : { top: 120, bottom: 120, left: 100, right: 100 };
+
     map.fitBounds(bounds, {
-      padding: { top: 120, bottom: 120, left: 100, right: 100 },
+      padding,
       maxZoom: 16,
       duration: 1200,
     });
@@ -927,7 +932,8 @@ export default function MapView({
         visiblePlaces.forEach((p) => {
           bounds.extend([p.longitude, p.latitude]);
         });
-        map.fitBounds(bounds, {
+
+    map.fitBounds(bounds, {
           padding: { top: 120, bottom: 100, left: 80, right: 80 },
           maxZoom: 15.5,
           duration: 900,
@@ -1118,6 +1124,26 @@ export default function MapView({
     setRouteData(null);
     setIsNavigating(false);
     setRouteError(null);
+  };
+
+  const handleFitActiveRoute = () => {
+    if (!mapInstanceRef.current || !routeData?.geometry?.coordinates?.length) return;
+    const coordinates = routeData.geometry.coordinates;
+    const bounds = new mapboxgl.LngLatBounds(
+      coordinates[0] as [number, number],
+      coordinates[0] as [number, number],
+    );
+    for (const coord of coordinates) {
+      bounds.extend(coord as [number, number]);
+    }
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    mapInstanceRef.current.fitBounds(bounds, {
+      padding: isMobile
+        ? { top: 90, bottom: 130, left: 30, right: 30 }
+        : { top: 120, bottom: 120, left: 100, right: 100 },
+      maxZoom: 16,
+      duration: 800,
+    });
   };
 
   const handleSelectTransitRoute = (slug: string) => {
@@ -1553,6 +1579,7 @@ export default function MapView({
               isLoading={isRouteLoading}
               error={routeError}
               onClose={handleExitRoute}
+              onFitRoute={handleFitActiveRoute}
             />
           ) : (
             <>

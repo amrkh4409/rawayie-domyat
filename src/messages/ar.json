@@ -662,6 +662,9 @@
       "multiUploadSuccess": "تم رفع {count} صور بنجاح",
       "setAsCover": "تعيين كصورة رئيسية",
       "coverPhoto": "الصورة الرئيسية",
+    "expandDirections": "عرض التفاصيل والخطوات",
+    "collapseDirections": "تصغير التفاصيل",
+    "fitRoute": "إظهار كامل المسار",
       "orExternalUrl": "أو إضافة رابط صورة أو فيديو خارجي",
       "externalUrlPlaceholder": "https://... (رابط صورة أو يوتيوب)",
       "attachedMedia": "الوسائط المضافة ({count})",
@@ -1908,6 +1911,9 @@
     "uploadingCount": "جاري رفع {current} من {total}...",
     "multiUploadSuccess": "تم رفع {count} صور بنجاح",
     "setAsCover": "تعيين كصورة رئيسية",
-    "coverPhoto": "الصورة الرئيسية"
+    "coverPhoto": "الصورة الرئيسية",
+    "expandDirections": "عرض التفاصيل والخطوات",
+    "collapseDirections": "تصغير التفاصيل",
+    "fitRoute": "إظهار كامل المسار"
   }
 }

@@ -364,13 +364,65 @@ describe("Map Feature Components", () => {
       />,
     );
 
-    expect(screen.getByText("8.5 km")).toBeDefined();
-    expect(screen.getByText("14 min")).toBeDefined();
+    expect(screen.getAllByText("8.5 km").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("14 min").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("اتجه شمالاً في شارع الجلاء")).toBeDefined();
 
     const walkingBtn = screen.getByText("walking");
     fireEvent.click(walkingBtn);
     expect(onSelectMode).toHaveBeenCalledWith("walking");
+  });
+
+  it("TransportPanel supports collapsible mobile sheet and onFitRoute callback", () => {
+    const onSelectMode = vi.fn();
+    const onClose = vi.fn();
+    const onFitRoute = vi.fn();
+
+    const mockRoute: RouteSummary = {
+      mode: "driving",
+      distanceKm: 4.2,
+      durationMinutes: 10,
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [31.8133, 31.4165],
+          [31.82, 31.42],
+        ],
+      },
+      steps: [
+        { instruction: "Turn right onto Nile Corniche", distance: 200, duration: 30 },
+      ],
+      origin: { latitude: 31.4165, longitude: 31.8133 },
+      destination: { latitude: 31.42, longitude: 31.82 },
+    };
+
+    render(
+      <TransportPanel
+        destination={mockPlace}
+        route={mockRoute}
+        currentMode="driving"
+        onSelectMode={onSelectMode}
+        isLoading={false}
+        onClose={onClose}
+        onFitRoute={onFitRoute}
+      />,
+    );
+
+    // Clicking fitRoute calls callback
+    const fitButtons = screen.getAllByTitle("fitRoute");
+    expect(fitButtons.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(fitButtons[0]);
+    expect(onFitRoute).toHaveBeenCalledTimes(1);
+
+    // Expand toggle button
+    const expandButtons = screen.getAllByTitle("expandDirections");
+    expect(expandButtons.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(expandButtons[0]);
+
+    // Collapse button is now rendered
+    const collapseButtons = screen.getAllByTitle("collapseDirections");
+    expect(collapseButtons.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(collapseButtons[0]);
   });
 
   it("MapAuthorActions renders button for authorized editor role", () => {

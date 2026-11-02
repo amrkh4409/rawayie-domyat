@@ -662,6 +662,9 @@
       "multiUploadSuccess": "Successfully uploaded {count} photos",
       "setAsCover": "Set as cover photo",
       "coverPhoto": "Cover photo",
+    "expandDirections": "Show details & steps",
+    "collapseDirections": "Hide steps",
+    "fitRoute": "Fit route on map",
       "orExternalUrl": "Or add external image / video URL",
       "externalUrlPlaceholder": "https://... (image URL or YouTube link)",
       "attachedMedia": "Attached Media ({count})",
@@ -1908,6 +1911,9 @@
     "uploadingCount": "Uploading {current} of {total}...",
     "multiUploadSuccess": "Successfully uploaded {count} photos",
     "setAsCover": "Set as cover photo",
-    "coverPhoto": "Cover photo"
+    "coverPhoto": "Cover photo",
+    "expandDirections": "Show details & steps",
+    "collapseDirections": "Hide steps",
+    "fitRoute": "Fit route on map"
   }
 }
