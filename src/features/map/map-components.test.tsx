@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) => {
@@ -48,6 +48,14 @@ vi.mock("./hooks/use-transport-routes", () => ({
   useTransportRoutes: () => ({ data: { items: [] }, isLoading: false }),
   useHubRoutes: () => ({ data: null, isLoading: false }),
   useTransportRouteDetail: () => ({ data: null, isLoading: false }),
+}));
+
+vi.mock("@/lib/api/media", () => ({
+  uploadMedia: vi.fn().mockImplementation(async (file: File) => ({
+    url: `https://pub-94b045f60c684aceaf33eac281b8eb20.r2.dev/${file.name}`,
+    type: "IMAGE",
+  })),
+  validateMediaFile: vi.fn(),
 }));
 
 vi.mock("@/providers/session-provider", () => ({
@@ -730,6 +738,61 @@ describe("Map Feature Components", () => {
 
       expect(screen.getByText("arabicName")).toBeDefined();
     });
+
+    it("supports multi-photo upload and setting cover image in Step 4", async () => {
+      const handleSave = vi.fn().mockResolvedValue(undefined);
+      const handleCancel = vi.fn();
+
+      const { container } = render(
+        <MapPlaceEditorPanel
+          initialCoords={[31.8144, 31.4172]}
+          categories={mockCategories}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />,
+      );
+
+      // Navigate Step 1 -> Step 2 -> Step 3 -> Step 4
+      const nextBtn = screen.getByText("nextStep");
+      fireEvent.click(nextBtn); // Step 2
+      fireEvent.click(nextBtn); // Step 3
+      fireEvent.click(nextBtn); // Step 4 (Media Gallery)
+
+      // Step 4 content should be visible
+      expect(screen.getByText("uploadMediaTitle")).toBeDefined();
+
+      const fileInput = container.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      expect(fileInput).toBeDefined();
+      expect(fileInput.multiple).toBe(true);
+
+      // Simulate uploading 2 files concurrently
+      const file1 = new File(["bytes1"], "lake-view.jpg", { type: "image/jpeg" });
+      const file2 = new File(["bytes2"], "lighthouse.webp", { type: "image/webp" });
+
+      fireEvent.change(fileInput, { target: { files: [file1, file2] } });
+
+      // Wait for uploaded items to appear in media list
+      await waitFor(() => {
+        expect(screen.getByText("lake-view.jpg")).toBeDefined();
+        expect(screen.getByText("lighthouse.webp")).toBeDefined();
+      });
+
+      // The first item should have the coverPhoto badge
+      expect(screen.getByText("coverPhoto")).toBeDefined();
+      // The second item should have the setAsCover button
+      const setAsCoverBtn = screen.getByText("setAsCover");
+      expect(setAsCoverBtn).toBeDefined();
+
+      // Click set as cover on second item
+      fireEvent.click(setAsCoverBtn);
+
+      // Verify reorder: lighthouse.webp is now at the front
+      const mediaCaptions = container.querySelectorAll(
+        "div.grid.grid-cols-2 span.truncate",
+      );
+      expect(mediaCaptions[0]?.textContent).toContain("lighthouse.webp");
+    });
   });
 });
-

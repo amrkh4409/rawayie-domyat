@@ -92,6 +92,10 @@ export function MapPlaceEditorPanel({
   const [activeTab, setActiveTab] = useState<"ar" | "en">("ar");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
 
   // ── Form State ──────────────────────────────────────────────────────────
@@ -267,35 +271,105 @@ export function MapPlaceEditorPanel({
     { id: 4, title: st("stepMedia"), icon: Camera, status: stepStatus.step4 },
   ];
 
-  // ── Media Upload ───────────────────────────────────────────────────────
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  // ── Multi-Media Upload ───────────────────────────────────────────────────────
+  const handleMultiFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFiles = e.target.files;
+    if (!rawFiles || rawFiles.length === 0) return;
 
-    const file = files[0];
+    const fileList = Array.from(rawFiles);
+    const validFiles: File[] = [];
+
+    for (const file of fileList) {
+      try {
+        validateMediaFile(file);
+        validFiles.push(file);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : st("uploadFailed");
+        toast.error(`${file.name}: ${message}`);
+      }
+    }
+
+    if (validFiles.length === 0) {
+      e.target.value = "";
+      return;
+    }
+
+    setIsUploadingMedia(true);
+    setUploadProgress({ current: 0, total: validFiles.length });
+
     try {
-      validateMediaFile(file);
-      setIsUploadingMedia(true);
-      const uploaded = await uploadMedia(file);
+      let completed = 0;
+      const uploadPromises = validFiles.map(async (file, idx) => {
+        try {
+          const uploaded = await uploadMedia(file);
+          completed += 1;
+          setUploadProgress({ current: completed, total: validFiles.length });
+          return {
+            success: true as const,
+            file,
+            uploaded,
+            index: idx,
+          };
+        } catch (error) {
+          completed += 1;
+          setUploadProgress({ current: completed, total: validFiles.length });
+          return {
+            success: false as const,
+            file,
+            error,
+            index: idx,
+          };
+        }
+      });
 
-      setMediaList((prev) => [
-        ...prev,
-        {
-          type: "IMAGE",
-          provider: "UPLOAD",
-          url: uploaded.url,
-          title: file.name,
-          sortOrder: prev.length + 1,
-        },
-      ]);
-      toast.success(st("mediaUploaded"));
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : st("uploadFailed");
-      toast.error(message);
+      const results = await Promise.all(uploadPromises);
+      const successful = results.filter((r) => r.success && r.uploaded);
+      const failed = results.filter((r) => !r.success);
+
+      if (successful.length > 0) {
+        setMediaList((prev) => {
+          const newItems: PlaceMediaInput[] = successful.map((r, i) => ({
+            type: "IMAGE",
+            provider: "UPLOAD",
+            url: r.uploaded!.url,
+            title: r.file.name,
+            sortOrder: prev.length + i + 1,
+          }));
+          return [...prev, ...newItems];
+        });
+
+        if (successful.length === 1 && validFiles.length === 1) {
+          toast.success(st("mediaUploaded"));
+        } else {
+          toast.success(st("multiUploadSuccess", { count: successful.length }));
+        }
+      }
+
+      if (failed.length > 0) {
+        failed.forEach((f) => {
+          const msg = f.error instanceof Error ? f.error.message : st("uploadFailed");
+          toast.error(`${f.file.name}: ${msg}`);
+        });
+      }
     } finally {
       setIsUploadingMedia(false);
+      setUploadProgress(null);
       e.target.value = "";
     }
+  };
+
+  const handleFileUpload = handleMultiFileUpload;
+
+  const handleSetAsCover = (index: number) => {
+    if (index === 0) return;
+    setMediaList((prev) => {
+      const selected = prev[index];
+      const rest = prev.filter((_, i) => i !== index);
+      return [selected, ...rest].map((item, idx) => ({
+        ...item,
+        sortOrder: idx + 1,
+      }));
+    });
   };
 
   const handleAddMediaUrl = () => {
@@ -1045,15 +1119,36 @@ export function MapPlaceEditorPanel({
                     ) : (
                       <Upload className="size-3.5" />
                     )}
-                    <span>{isUploadingMedia ? st("uploading") : st("chooseImage")}</span>
+                    <span>
+                      {isUploadingMedia
+                        ? uploadProgress
+                          ? st("uploadingCount", {
+                              current: uploadProgress.current,
+                              total: uploadProgress.total,
+                            })
+                          : st("uploading")
+                        : st("chooseImage")}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
+                      multiple
                       disabled={isUploadingMedia}
-                      onChange={handleFileUpload}
+                      onChange={handleMultiFileUpload}
                       className="hidden"
                     />
                   </label>
+                  {uploadProgress && isUploadingMedia && (
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-primary">
+                      <Loader2 className="size-3 animate-spin" />
+                      <span>
+                        {st("uploadingCount", {
+                          current: uploadProgress.current,
+                          total: uploadProgress.total,
+                        })}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* External URL Adder */}
@@ -1116,6 +1211,26 @@ export function MapPlaceEditorPanel({
                                 <Video className="size-5 text-primary" />
                                 <span className="text-[9px]">{st("video")}</span>
                               </div>
+                            )}
+
+                            {/* Cover indicator or Set as Cover */}
+                            {m.type === "IMAGE" && (
+                              idx === 0 ? (
+                                <span className="absolute top-1 start-1 flex items-center gap-1 rounded-md bg-amber-500/90 text-white px-1.5 py-0.5 text-[9px] font-bold shadow-xs backdrop-blur-xs">
+                                  <Star className="size-2.5 fill-white" />
+                                  <span>{st("coverPhoto")}</span>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetAsCover(idx)}
+                                  title={st("setAsCover")}
+                                  className="absolute top-1 start-1 flex items-center gap-1 rounded-md bg-black/60 text-white/90 hover:bg-black/85 hover:text-white px-1.5 py-0.5 text-[9px] font-medium backdrop-blur-xs transition-colors cursor-pointer"
+                                >
+                                  <Star className="size-2.5" />
+                                  <span>{st("setAsCover")}</span>
+                                </button>
+                              )
                             )}
 
                             <button

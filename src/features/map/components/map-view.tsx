@@ -1609,7 +1609,7 @@ export default function MapView({
       <StopDirectionsDialog
         isOpen={showStopDirectionsDialog}
         trigger={stopDirectionsTrigger}
-        destinationName={selectedPlace?.name}
+        destinationName={selectedPlace?.name || undefined}
         onConfirmStop={handleConfirmStopDirections}
         onKeepDirections={handleKeepDirections}
       />

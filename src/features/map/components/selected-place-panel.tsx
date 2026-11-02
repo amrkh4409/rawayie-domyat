@@ -64,6 +64,7 @@ export function SelectedPlacePanel({
     user && ["EDITOR", "ADMIN", "SUPER_ADMIN"].includes(user.role),
   );
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [hasCoverError, setHasCoverError] = useState(false);
 
   // Optionally fetch rich details (e.g. gallery media, opening hours)
   const { data: detailData } = usePlace(place.slug, locale);
@@ -112,13 +113,14 @@ export function SelectedPlacePanel({
 
       {/* Main Cover Image */}
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 dark:border-white/10 bg-muted/50 shadow-none">
-        {place.coverImageUrl ? (
+        {place.coverImageUrl && !hasCoverError ? (
           <Image
             src={place.coverImageUrl}
             alt={place.name || t("unnamedPlace")}
             fill
             sizes="(max-width: 768px) 100vw, 420px"
             className="object-cover transition-transform duration-500 hover:scale-105"
+            onError={() => setHasCoverError(true)}
           />
         ) : (
           <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 via-primary/5 to-muted">

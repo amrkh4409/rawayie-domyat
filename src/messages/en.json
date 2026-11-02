@@ -658,6 +658,10 @@
       "mediaFileLimits": "PNG, JPG, WEBP up to 5MB",
       "chooseImage": "Choose Image",
       "uploading": "Uploading...",
+      "uploadingCount": "Uploading {current} of {total}...",
+      "multiUploadSuccess": "Successfully uploaded {count} photos",
+      "setAsCover": "Set as cover photo",
+      "coverPhoto": "Cover photo",
       "orExternalUrl": "Or add external image / video URL",
       "externalUrlPlaceholder": "https://... (image URL or YouTube link)",
       "attachedMedia": "Attached Media ({count})",
@@ -1900,6 +1904,10 @@
     "stopDirectionsButtonPrompt": "Disabling location will close the active directions to this place. Are you sure you want to stop directions?",
     "stopDirectionsGpsLostPrompt": "GPS signal was lost or turned off. Would you like to end directions, or keep navigating and re-enable GPS?",
     "stopDirectionsConfirm": "End Directions",
-    "keepDirections": "Keep Directions"
+    "keepDirections": "Keep Directions",
+    "uploadingCount": "Uploading {current} of {total}...",
+    "multiUploadSuccess": "Successfully uploaded {count} photos",
+    "setAsCover": "Set as cover photo",
+    "coverPhoto": "Cover photo"
   }
 }

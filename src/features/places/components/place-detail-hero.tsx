@@ -33,6 +33,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
   const t = useTranslations("places");
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
+  const [hasImageError, setHasImageError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -112,7 +113,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
         data-hero-banner
         className="relative aspect-21/9 w-full min-h-[280px] max-h-[480px] overflow-hidden rounded-3xl bg-muted border border-border/70 shadow-xl"
       >
-        {place.coverImageUrl ? (
+        {place.coverImageUrl && !hasImageError ? (
           <Image
             src={place.coverImageUrl}
             alt={place.name || t("unnamedPlace")}
@@ -120,6 +121,7 @@ export function PlaceDetailHero({ place, className }: PlaceDetailHeroProps) {
             priority
             sizes="(max-width: 1280px) 100vw, 1280px"
             className="object-cover"
+            onError={() => setHasImageError(true)}
           />
         ) : (
           <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/10 via-primary/5 to-muted">

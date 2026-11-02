@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "rawayie-domyat-backend.vercel.app" },
       { protocol: "https", hostname: "*.r2.dev" },
+      { protocol: "https", hostname: "pub-94b045f60c684aceaf33eac281b8eb20.r2.dev" },
+      { protocol: "https", hostname: "**" },
       { protocol: "http", hostname: "localhost" },
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "img.youtube.com" },

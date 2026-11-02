@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { BadgeCheck, Camera, Compass, MapPin, Navigation, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -23,6 +24,7 @@ export function PlaceCard({
   className,
 }: PlaceCardProps) {
   const t = useTranslations("places");
+  const [hasImageError, setHasImageError] = useState(false);
 
   const directionsUrl =
     place.googleMapsUrl ||
@@ -42,13 +44,14 @@ export function PlaceCard({
     >
       {/* Thumbnail + Overlays */}
       <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
-        {place.coverImageUrl ? (
+        {place.coverImageUrl && !hasImageError ? (
           <Image
             src={place.coverImageUrl}
             alt={place.name || t("unnamedPlace")}
             fill
             sizes="(max-width: 768px) 100vw, 420px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
+            onError={() => setHasImageError(true)}
           />
         ) : (
           <div

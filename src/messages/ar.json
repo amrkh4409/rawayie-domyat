@@ -658,6 +658,10 @@
       "mediaFileLimits": "PNG, JPG, WEBP حتى 5 ميجابايت",
       "chooseImage": "اختيار صورة",
       "uploading": "جارٍ الرفع...",
+      "uploadingCount": "جاري رفع {current} من {total}...",
+      "multiUploadSuccess": "تم رفع {count} صور بنجاح",
+      "setAsCover": "تعيين كصورة رئيسية",
+      "coverPhoto": "الصورة الرئيسية",
       "orExternalUrl": "أو إضافة رابط صورة أو فيديو خارجي",
       "externalUrlPlaceholder": "https://... (رابط صورة أو يوتيوب)",
       "attachedMedia": "الوسائط المضافة ({count})",
@@ -1900,6 +1904,10 @@
     "stopDirectionsButtonPrompt": "إيقاف تحديد الموقع سيؤدي إلى إغلاق مسار الاتجاهات النشط. هل أنت متأكد من رغبتك في إنهاء الاتجاهات؟",
     "stopDirectionsGpsLostPrompt": "انقطعت إشارة الـ GPS أو تم إيقافها. هل تريد إنهاء الاتجاهات، أم الاستمرار وإعادة تشغيل الـ GPS؟",
     "stopDirectionsConfirm": "إنهاء الاتجاهات",
-    "keepDirections": "متابعة الاتجاهات"
+    "keepDirections": "متابعة الاتجاهات",
+    "uploadingCount": "جاري رفع {current} من {total}...",
+    "multiUploadSuccess": "تم رفع {count} صور بنجاح",
+    "setAsCover": "تعيين كصورة رئيسية",
+    "coverPhoto": "الصورة الرئيسية"
   }
 }
