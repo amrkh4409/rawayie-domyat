@@ -321,7 +321,7 @@ export function SelectedPlacePanel({
 
             {/* View Fullscreen Pill Button */}
             <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
-              <span className="flex items-center gap-1 rounded-full bg-black/60 dark:bg-black/80 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md shadow-xs opacity-90 transition-opacity group-hover/carousel:opacity-100">
+              <span className="flex items-center gap-1 rounded-full border border-white/15 bg-black/60 dark:bg-black/80 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md shadow-none opacity-90 transition-opacity group-hover/carousel:opacity-100">
                 <Maximize2 className="size-3" />
                 <span>{t("viewFullScreen")}</span>
               </span>
@@ -333,7 +333,7 @@ export function SelectedPlacePanel({
                 <button
                   type="button"
                   onClick={handlePrevSlide}
-                  className="absolute start-2 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-md cursor-pointer active:scale-95 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100"
+                  className="absolute start-2 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full border border-white/15 bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-none cursor-pointer active:scale-95 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100"
                   title={t("prevPhoto")}
                   aria-label={t("prevPhoto")}
                 >
@@ -343,7 +343,7 @@ export function SelectedPlacePanel({
                 <button
                   type="button"
                   onClick={handleNextSlide}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-md cursor-pointer active:scale-95 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100"
+                  className="absolute end-2 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full border border-white/15 bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-none cursor-pointer active:scale-95 opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100"
                   title={t("nextPhoto")}
                   aria-label={t("nextPhoto")}
                 >
@@ -356,7 +356,7 @@ export function SelectedPlacePanel({
             {totalSlides > 1 && (
               <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
                 {/* Dots indicator */}
-                <div className="flex items-center gap-1 bg-black/40 dark:bg-black/60 backdrop-blur-md px-2 py-1 rounded-full pointer-events-auto">
+                <div className="flex items-center gap-1 border border-white/15 bg-black/40 dark:bg-black/60 backdrop-blur-md px-2 py-1 rounded-full pointer-events-auto">
                   {slides.map((_, dotIdx) => (
                     <button
                       key={dotIdx}
@@ -377,7 +377,7 @@ export function SelectedPlacePanel({
                 </div>
 
                 {/* Counter Badge */}
-                <span className="flex items-center rounded-full bg-black/60 dark:bg-black/80 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md shadow-xs">
+                <span className="flex items-center rounded-full border border-white/15 bg-black/60 dark:bg-black/80 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md shadow-none">
                   {t("photoCounter", {
                     current: activeSlideIndex + 1,
                     total: totalSlides,
@@ -572,12 +572,12 @@ export function SelectedPlacePanel({
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title & Counter Badge */}
-              <div className="flex items-center gap-2.5 rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-xl pointer-events-auto max-w-[calc(100vw-6rem)]">
-                <span className="font-bold text-sm text-foreground truncate">
+              <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/60 dark:bg-black/80 px-4 py-1.5 shadow-none backdrop-blur-md pointer-events-auto max-w-[calc(100vw-6rem)]">
+                <span className="font-bold text-sm text-white truncate">
                   {currentViewerSlide.title || place.name}
                 </span>
                 {totalSlides > 1 && (
-                  <span className="rounded-full bg-primary/15 text-primary px-2 py-0.5 text-xs font-semibold shrink-0">
+                  <span className="rounded-full bg-white/20 text-white px-2 py-0.5 text-xs font-semibold shrink-0">
                     {t("photoCounter", {
                       current: viewerIndex + 1,
                       total: totalSlides,
@@ -590,7 +590,7 @@ export function SelectedPlacePanel({
               <button
                 type="button"
                 onClick={() => setViewerOpen(false)}
-                className="flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 hover:bg-background dark:hover:bg-black text-foreground transition-all shadow-lg backdrop-blur-xl cursor-pointer pointer-events-auto"
+                className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-none cursor-pointer active:scale-95 pointer-events-auto"
                 title={t("close")}
                 aria-label={t("close")}
               >
@@ -624,11 +624,11 @@ export function SelectedPlacePanel({
                       (prev) => (prev - 1 + totalSlides) % totalSlides,
                     );
                   }}
-                  className="absolute start-3 sm:start-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                  className="absolute start-3 sm:start-6 top-1/2 -translate-y-1/2 z-30 flex size-10 sm:size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-none cursor-pointer active:scale-95"
                   title={t("prevPhoto")}
                   aria-label={t("prevPhoto")}
                 >
-                  <ChevronLeft className="size-6 rtl:rotate-180" />
+                  <ChevronLeft className="size-5 sm:size-6 rtl:rotate-180" />
                 </button>
 
                 <button
@@ -637,11 +637,11 @@ export function SelectedPlacePanel({
                     e.stopPropagation();
                     setViewerIndex((prev) => (prev + 1) % totalSlides);
                   }}
-                  className="absolute end-3 sm:end-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                  className="absolute end-3 sm:end-6 top-1/2 -translate-y-1/2 z-30 flex size-10 sm:size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-all shadow-none cursor-pointer active:scale-95"
                   title={t("nextPhoto")}
                   aria-label={t("nextPhoto")}
                 >
-                  <ChevronRight className="size-6 rtl:rotate-180" />
+                  <ChevronRight className="size-5 sm:size-6 rtl:rotate-180" />
                 </button>
               </>
             )}
