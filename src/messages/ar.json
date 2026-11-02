@@ -665,6 +665,10 @@
     "expandDirections": "عرض التفاصيل والخطوات",
     "collapseDirections": "تصغير التفاصيل",
     "fitRoute": "إظهار كامل المسار",
+    "nextPhoto": "الصورة التالية",
+    "prevPhoto": "الصورة السابقة",
+    "viewFullScreen": "عرض ملء الشاشة",
+    "photoCounter": "{current} من {total}",
       "orExternalUrl": "أو إضافة رابط صورة أو فيديو خارجي",
       "externalUrlPlaceholder": "https://... (رابط صورة أو يوتيوب)",
       "attachedMedia": "الوسائط المضافة ({count})",
@@ -1914,6 +1918,10 @@
     "coverPhoto": "الصورة الرئيسية",
     "expandDirections": "عرض التفاصيل والخطوات",
     "collapseDirections": "تصغير التفاصيل",
-    "fitRoute": "إظهار كامل المسار"
+    "fitRoute": "إظهار كامل المسار",
+    "nextPhoto": "الصورة التالية",
+    "prevPhoto": "الصورة السابقة",
+    "viewFullScreen": "عرض ملء الشاشة",
+    "photoCounter": "{current} من {total}"
   }
 }

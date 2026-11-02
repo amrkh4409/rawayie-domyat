@@ -665,6 +665,10 @@
     "expandDirections": "Show details & steps",
     "collapseDirections": "Hide steps",
     "fitRoute": "Fit route on map",
+    "nextPhoto": "Next photo",
+    "prevPhoto": "Previous photo",
+    "viewFullScreen": "View full screen",
+    "photoCounter": "{current} of {total}",
       "orExternalUrl": "Or add external image / video URL",
       "externalUrlPlaceholder": "https://... (image URL or YouTube link)",
       "attachedMedia": "Attached Media ({count})",
@@ -1914,6 +1918,10 @@
     "coverPhoto": "Cover photo",
     "expandDirections": "Show details & steps",
     "collapseDirections": "Hide steps",
-    "fitRoute": "Fit route on map"
+    "fitRoute": "Fit route on map",
+    "nextPhoto": "Next photo",
+    "prevPhoto": "Previous photo",
+    "viewFullScreen": "View full screen",
+    "photoCounter": "{current} of {total}"
   }
 }

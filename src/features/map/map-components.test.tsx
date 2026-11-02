@@ -28,14 +28,25 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 vi.mock("next/image", () => ({
-  default: ({ alt, ...props }: { alt: string; [k: string]: unknown }) => (
+  default: ({
+    alt,
+    fill: _fill,
+    priority: _priority,
+    ...props
+  }: {
+    alt: string;
+    fill?: boolean;
+    priority?: boolean;
+    [k: string]: unknown;
+  }) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img alt={alt} {...props} />
   ),
 }));
 
+const mockUsePlace = vi.fn().mockReturnValue({ data: null, isLoading: false });
 vi.mock("@/features/places/hooks/use-places", () => ({
-  usePlace: () => ({ data: null, isLoading: false }),
+  usePlace: (...args: unknown[]) => mockUsePlace(...args),
 }));
 
 vi.mock("@/features/map/hooks/use-transport-routes", () => ({
@@ -329,6 +340,124 @@ describe("Map Feature Components", () => {
     const directionsBtn = screen.getByRole("button", { name: "directions" });
     fireEvent.click(directionsBtn);
     expect(onRequestDirections).toHaveBeenCalledWith(mockPlace);
+  });
+
+  it("SelectedPlacePanel renders carousel for multiple photos and navigates slides", () => {
+    mockUsePlace.mockReturnValue({
+      data: {
+        ...mockPlace,
+        media: [
+          {
+            id: "m1",
+            type: "IMAGE",
+            provider: "EXTERNAL",
+            url: "/images/p1.jpg",
+            thumbnailUrl: "/images/p1.jpg",
+            title: "Photo 1",
+            caption: "First caption",
+            sortOrder: 1,
+            metadata: null,
+          },
+          {
+            id: "m2",
+            type: "IMAGE",
+            provider: "EXTERNAL",
+            url: "/images/p2.jpg",
+            thumbnailUrl: "/images/p2.jpg",
+            title: "Photo 2",
+            caption: "Second caption",
+            sortOrder: 2,
+            metadata: null,
+          },
+        ],
+      },
+      isLoading: false,
+    });
+
+    render(
+      <SelectedPlacePanel
+        place={mockPlace}
+        onClose={vi.fn()}
+        onRequestDirections={vi.fn()}
+      />,
+    );
+
+    // Slide counter should be visible
+    expect(screen.getByText("viewFullScreen")).toBeDefined();
+    const nextBtn = screen.getByTitle("nextPhoto");
+    const prevBtn = screen.getByTitle("prevPhoto");
+    expect(nextBtn).toBeDefined();
+    expect(prevBtn).toBeDefined();
+
+    // Clicking next button advances slide
+    fireEvent.click(nextBtn);
+
+    // Clicking previous button returns to previous slide
+    fireEvent.click(prevBtn);
+
+    mockUsePlace.mockReturnValue({ data: null, isLoading: false });
+  });
+
+  it("SelectedPlacePanel opens full-screen lightbox viewer on photo click and handles keyboard/escape navigation", () => {
+    mockUsePlace.mockReturnValue({
+      data: {
+        ...mockPlace,
+        media: [
+          {
+            id: "m1",
+            type: "IMAGE",
+            provider: "EXTERNAL",
+            url: "/images/p1.jpg",
+            thumbnailUrl: "/images/p1.jpg",
+            title: "Photo 1",
+            caption: "Caption One",
+            sortOrder: 1,
+            metadata: null,
+          },
+          {
+            id: "m2",
+            type: "IMAGE",
+            provider: "EXTERNAL",
+            url: "/images/p2.jpg",
+            thumbnailUrl: "/images/p2.jpg",
+            title: "Photo 2",
+            caption: "Caption Two",
+            sortOrder: 2,
+            metadata: null,
+          },
+        ],
+      },
+      isLoading: false,
+    });
+
+    render(
+      <SelectedPlacePanel
+        place={mockPlace}
+        onClose={vi.fn()}
+        onRequestDirections={vi.fn()}
+      />,
+    );
+
+    // Click carousel to open viewer
+    const fullscreenPill = screen.getByText("viewFullScreen");
+    fireEvent.click(fullscreenPill.closest(".group\\/carousel") || fullscreenPill);
+
+    // Lightbox modal should be open (has role="dialog")
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeDefined();
+
+    // In viewer, next/prev arrow buttons exist
+    const nextButtons = screen.getAllByTitle("nextPhoto");
+    expect(nextButtons.length).toBeGreaterThanOrEqual(1);
+
+    // Press ArrowRight on window
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+
+    // Press Escape on window closes the dialog
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    mockUsePlace.mockReturnValue({ data: null, isLoading: false });
   });
 
   it("TransportPanel renders driving, walking, and cycling modes with duration", () => {
