@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -136,6 +137,21 @@ export function SelectedPlacePanel({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Prevent background body scrolling when full-screen viewer is open
+  useEffect(() => {
+    if (!viewerOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [viewerOpen]);
 
   // Reset active slide when place changes
   useEffect(() => {
@@ -536,90 +552,102 @@ export function SelectedPlacePanel({
         </div>
       </div>
 
-      {/* ── FULLSCREEN LIGHTBOX PHOTO VIEWER (Edge-to-Edge & Theme Compatible) ── */}
-      {viewerOpen && currentViewerSlide && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center w-screen h-[100dvh] bg-background/95 dark:bg-black/95 backdrop-blur-2xl animate-in fade-in-0 duration-200 select-none overflow-hidden"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Floating Top Controls Header */}
-          <div className="absolute top-4 inset-x-4 sm:inset-x-8 z-30 flex items-center justify-between pointer-events-none">
-            {/* Title & Counter Badge */}
-            <div className="flex items-center gap-2.5 rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-xl pointer-events-auto max-w-[calc(100vw-6rem)]">
-              <span className="font-bold text-sm text-foreground truncate">
-                {currentViewerSlide.title || place.name}
-              </span>
-              {totalSlides > 1 && (
-                <span className="rounded-full bg-primary/15 text-primary px-2 py-0.5 text-xs font-semibold shrink-0">
-                  {t("photoCounter", {
-                    current: viewerIndex + 1,
-                    total: totalSlides,
-                  })}
+      {/* ── FULLSCREEN LIGHTBOX PHOTO VIEWER (Edge-to-Edge Portal & Theme Compatible) ── */}
+      {isMounted &&
+        viewerOpen &&
+        currentViewerSlide &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setViewerOpen(false)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center w-screen h-[100dvh] bg-background/95 dark:bg-black/95 backdrop-blur-2xl animate-in fade-in-0 duration-200 select-none overflow-hidden cursor-zoom-out"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            {/* Floating Top Controls Header */}
+            <div
+              className="absolute top-4 inset-x-4 sm:inset-x-8 z-30 flex items-center justify-between pointer-events-none"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Title & Counter Badge */}
+              <div className="flex items-center gap-2.5 rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-xl pointer-events-auto max-w-[calc(100vw-6rem)]">
+                <span className="font-bold text-sm text-foreground truncate">
+                  {currentViewerSlide.title || place.name}
                 </span>
-              )}
+                {totalSlides > 1 && (
+                  <span className="rounded-full bg-primary/15 text-primary px-2 py-0.5 text-xs font-semibold shrink-0">
+                    {t("photoCounter", {
+                      current: viewerIndex + 1,
+                      total: totalSlides,
+                    })}
+                  </span>
+                )}
+              </div>
+
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={() => setViewerOpen(false)}
+                className="flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 hover:bg-background dark:hover:bg-black text-foreground transition-all shadow-lg backdrop-blur-xl cursor-pointer pointer-events-auto"
+                title={t("close")}
+                aria-label={t("close")}
+              >
+                <X className="size-5" />
+              </button>
             </div>
 
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setViewerOpen(false)}
-              className="flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 hover:bg-background dark:hover:bg-black text-foreground transition-all shadow-lg backdrop-blur-xl cursor-pointer pointer-events-auto"
-              title={t("close")}
-              aria-label={t("close")}
+            {/* Full-Screen Centered Image (Edge-to-edge max viewport fit) */}
+            <div
+              className="relative w-full h-full flex items-center justify-center p-2 sm:p-8 cursor-default"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="size-5" />
-            </button>
-          </div>
+              <Image
+                src={currentViewerSlide.url}
+                alt={currentViewerSlide.title || place.name || ""}
+                fill
+                sizes="100vw"
+                className="object-contain pointer-events-none"
+                priority
+              />
+            </div>
 
-          {/* Full-Screen Centered Image (Edge-to-edge max viewport fit) */}
-          <div className="relative w-full h-full flex items-center justify-center p-2 sm:p-8">
-            <Image
-              src={currentViewerSlide.url}
-              alt={currentViewerSlide.title || place.name || ""}
-              fill
-              sizes="100vw"
-              className="object-contain"
-              priority
-            />
-          </div>
+            {/* Floating Navigation Arrows */}
+            {totalSlides > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setViewerIndex(
+                      (prev) => (prev - 1 + totalSlides) % totalSlides,
+                    );
+                  }}
+                  className="absolute start-3 sm:start-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                  title={t("prevPhoto")}
+                  aria-label={t("prevPhoto")}
+                >
+                  <ChevronLeft className="size-6 rtl:rotate-180" />
+                </button>
 
-          {/* Floating Navigation Arrows */}
-          {totalSlides > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewerIndex(
-                    (prev) => (prev - 1 + totalSlides) % totalSlides,
-                  );
-                }}
-                className="absolute start-3 sm:start-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
-                title={t("prevPhoto")}
-                aria-label={t("prevPhoto")}
-              >
-                <ChevronLeft className="size-6 rtl:rotate-180" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewerIndex((prev) => (prev + 1) % totalSlides);
-                }}
-                className="absolute end-3 sm:end-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
-                title={t("nextPhoto")}
-                aria-label={t("nextPhoto")}
-              >
-                <ChevronRight className="size-6 rtl:rotate-180" />
-              </button>
-            </>
-          )}
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setViewerIndex((prev) => (prev + 1) % totalSlides);
+                  }}
+                  className="absolute end-3 sm:end-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                  title={t("nextPhoto")}
+                  aria-label={t("nextPhoto")}
+                >
+                  <ChevronRight className="size-6 rtl:rotate-180" />
+                </button>
+              </>
+            )}
+          </div>,
+          document.body,
+        )}
 
       <ConfirmDialog
         isOpen={showDeleteConfirm}
