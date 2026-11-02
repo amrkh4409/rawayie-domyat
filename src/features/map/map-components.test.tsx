@@ -641,7 +641,7 @@ describe("Map Feature Components", () => {
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
-  it("SelectedPlacePanel renders edit and delete buttons for authorized users", () => {
+  it("SelectedPlacePanel renders edit and delete actions in 3-dots menu for authorized users", () => {
     const onEditPlace = vi.fn();
     const onDeletePlace = vi.fn();
 
@@ -655,11 +655,18 @@ describe("Map Feature Components", () => {
       />,
     );
 
+    // Open 3-dots actions menu
+    const menuBtn = screen.getByLabelText("authorActions");
+    expect(menuBtn).toBeDefined();
+    fireEvent.click(menuBtn);
+
     const editBtn = screen.getByText("editPlace").closest("button")!;
     expect(editBtn).toBeDefined();
     fireEvent.click(editBtn);
     expect(onEditPlace).toHaveBeenCalledWith(mockPlace);
 
+    // Reopen menu for delete action
+    fireEvent.click(menuBtn);
     const deleteBtn = screen.getByText("deletePlace").closest("button")!;
     expect(deleteBtn).toBeDefined();
   });

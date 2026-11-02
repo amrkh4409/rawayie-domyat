@@ -7,13 +7,14 @@ import {
   Edit2,
   ExternalLink,
   MapPin,
+  MoreVertical,
   Navigation,
   Phone,
   Route,
   Trash2,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -65,6 +66,29 @@ export function SelectedPlacePanel({
   );
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [hasCoverError, setHasCoverError] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click or escape key
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   // Optionally fetch rich details (e.g. gallery media, opening hours)
   const { data: detailData } = usePlace(place.slug, locale);
@@ -89,7 +113,7 @@ export function SelectedPlacePanel({
         className,
       )}
     >
-      {/* Top Header / Close Button */}
+      {/* Top Header / Actions & Close Button */}
       <div className="flex items-center justify-between gap-2">
         {/* Category Badge */}
         <div className="flex items-center gap-1.5 rounded-full border border-white/20 dark:border-white/10 bg-background/60 px-3 py-1 text-xs font-bold shadow-none backdrop-blur-md">
@@ -100,19 +124,66 @@ export function SelectedPlacePanel({
           <span className="text-foreground">{place.category.name}</span>
         </div>
 
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-          aria-label={t("close")}
-        >
-          <X className="size-4" />
-        </button>
+        {/* Header Right Actions */}
+        <div className="flex items-center gap-1.5">
+          {/* 3-dots Menu for authorized users (Edit / Delete) */}
+          {isAuthorized && (
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                title={t("authorActions")}
+                aria-label={t("authorActions")}
+                aria-expanded={isMenuOpen}
+              >
+                <MoreVertical className="size-4" />
+              </button>
+
+              {isMenuOpen && (
+                <div className="absolute end-0 top-full mt-1.5 z-50 flex w-36 flex-col gap-0.5 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onEditPlace?.(place);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                  >
+                    <Edit2 className="size-3.5" />
+                    <span>{t("editPlace")}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      setShowDeleteConfirm(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>{t("deletePlace")}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+            aria-label={t("close")}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Main Cover Image */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 dark:border-white/10 bg-muted/50 shadow-none">
+      {/* Main Cover Image - 4:3 on mobile with min-h-[220px], 16:9 on desktop */}
+      <div className="relative aspect-[4/3] min-h-[220px] sm:aspect-video sm:min-h-0 w-full overflow-hidden rounded-2xl border border-white/15 dark:border-white/10 bg-muted/50 shadow-none">
         {place.coverImageUrl && !hasCoverError ? (
           <Image
             src={place.coverImageUrl}
@@ -173,71 +244,49 @@ export function SelectedPlacePanel({
         </div>
 
         {place.shortDescription && (
-          <p className="line-clamp-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          <p className="line-clamp-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {place.shortDescription}
           </p>
         )}
-      </div>
 
-      {/* Metadata Badges (Address, Distance, Phone, Hours) */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 p-3 text-xs text-muted-foreground backdrop-blur-md shadow-none">
         {place.address && (
-          <div className="flex items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-            <span className="line-clamp-1 font-medium">{place.address}</span>
-          </div>
-        )}
-
-        {place.distanceKm !== undefined && (
-          <div className="flex items-center gap-2 font-bold text-primary">
-            <Compass className="size-4 shrink-0" aria-hidden />
-            <span>
-              {place.distanceKm} {t("km")}
-            </span>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="size-3.5 shrink-0 text-primary" />
+            <span className="line-clamp-1">{place.address}</span>
           </div>
         )}
 
         {place.phone && (
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2">
-              <Phone className="size-4 shrink-0 text-primary" aria-hidden />
-              <span className="font-mono">{place.phone}</span>
-            </span>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Phone className="size-3.5 shrink-0 text-primary" />
             <a
               href={`tel:${place.phone}`}
-              className="rounded-lg border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-primary/20 transition-colors shadow-none backdrop-blur-md"
+              className="hover:underline dir-ltr text-foreground font-mono"
             >
-              {t("callNow")}
+              {place.phone}
             </a>
           </div>
         )}
       </div>
 
-      {/* Available Transit Routes Trigger (Opens separated card on the map) */}
-      {(hasRoutes || connectedRoutes.length > 0) && (
+      {/* Hub Connected Transit Routes Button */}
+      {hasRoutes && (
         <button
           type="button"
           onClick={onToggleRoutes}
           className={cn(
-            "flex items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-none backdrop-blur-md transition-all cursor-pointer text-start",
+            "flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold transition-all shadow-none cursor-pointer",
             isRoutesCardOpen
               ? "border-primary/40 bg-primary/10 text-primary"
-              : "border-white/15 dark:border-white/10 bg-background/50 text-foreground hover:border-primary/30 hover:bg-primary/5",
+              : "border-white/15 dark:border-white/10 bg-background/50 text-foreground hover:bg-background/80",
           )}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-xl border shadow-none transition-colors",
-                isRoutesCardOpen
-                  ? "bg-primary text-white border-primary"
-                  : "bg-primary/15 text-primary border-primary/25",
-              )}
-            >
-              <Route className="size-4" />
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <Route className="size-3.5" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-bold font-heading text-xs truncate">
+            <div className="flex flex-col text-start min-w-0">
+              <span className="font-bold text-xs truncate">
                 {t("availableRoutes")}
               </span>
               <span className="text-[11px] text-muted-foreground">
@@ -260,8 +309,8 @@ export function SelectedPlacePanel({
       )}
 
       {/* Actions */}
-      <div className="mt-1 flex flex-col sm:flex-row items-center gap-2.5 border-t border-white/15 dark:border-white/10 pt-3">
-        {/* Directions Action */}
+      <div className="mt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-white/15 dark:border-white/10 pt-3">
+        {/* Directions Action (Primary full-width on mobile, flex-1 on desktop) */}
         <button
           type="button"
           onClick={() => onRequestDirections(place)}
@@ -276,49 +325,28 @@ export function SelectedPlacePanel({
           <span>{isLocating ? t("locating") : t("directions")}</span>
         </button>
 
-        {/* View Details Action */}
-        <Link
-          href={`/places/${place.slug}`}
-          className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border border-white/20 dark:border-white/10 bg-background/60 px-4 py-2.5 text-xs font-bold text-foreground hover:bg-background/85 transition-all shadow-none backdrop-blur-xl"
-        >
-          <span>{t("viewDetails")}</span>
-          <span aria-hidden className="rtl:rotate-180">&rarr;</span>
-        </Link>
-
-        {/* External Google Maps Button */}
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t("openInGoogleMaps")}
-          className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/20 dark:border-white/10 bg-background/60 text-foreground hover:bg-background/85 transition-all shadow-none backdrop-blur-xl shrink-0"
-        >
-          <ExternalLink className="size-4 text-primary" />
-        </a>
-      </div>
-
-      {/* Author Actions: Edit & Delete */}
-      {isAuthorized && (
-        <div className="flex items-center gap-2 border-t border-white/10 pt-2.5">
-          <button
-            type="button"
-            onClick={() => onEditPlace?.(place)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary hover:text-white py-2 text-xs font-bold text-primary transition-all shadow-none cursor-pointer"
+        {/* Secondary Actions (Side-by-side View Details + Google Maps on mobile, inline on desktop) */}
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <Link
+            href={`/places/${place.slug}`}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-2xl border border-white/20 dark:border-white/10 bg-background/60 px-4 py-2.5 text-xs font-bold text-foreground hover:bg-background/85 transition-all shadow-none backdrop-blur-xl"
           >
-            <Edit2 className="size-3.5" />
-            <span>{t("editPlace")}</span>
-          </button>
+            <span>{t("viewDetails")}</span>
+            <span aria-hidden className="rtl:rotate-180">&rarr;</span>
+          </Link>
 
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-white px-3 py-2 text-xs font-bold text-destructive transition-all shadow-none cursor-pointer"
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t("openInGoogleMaps")}
+            aria-label={t("openInGoogleMaps")}
+            className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/20 dark:border-white/10 bg-background/60 text-foreground hover:bg-background/85 transition-all shadow-none backdrop-blur-xl shrink-0"
           >
-            <Trash2 className="size-3.5" />
-            <span>{t("deletePlace")}</span>
-          </button>
+            <ExternalLink className="size-4 text-primary" />
+          </a>
         </div>
-      )}
+      </div>
 
       <ConfirmDialog
         isOpen={showDeleteConfirm}
