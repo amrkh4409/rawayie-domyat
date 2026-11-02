@@ -172,10 +172,18 @@ export function SelectedPlacePanel({
     const touchEndX = e.changedTouches[0].clientX;
     const diff = touchStartX - touchEndX;
     if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        handleNextSlide();
+      if (viewerOpen) {
+        if (diff > 0) {
+          setViewerIndex((prev) => (prev + 1) % totalSlides);
+        } else {
+          setViewerIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+        }
       } else {
-        handlePrevSlide();
+        if (diff > 0) {
+          handleNextSlide();
+        } else {
+          handlePrevSlide();
+        }
       }
     }
     setTouchStartX(null);
@@ -528,125 +536,88 @@ export function SelectedPlacePanel({
         </div>
       </div>
 
-      {/* ── FULLSCREEN LIGHTBOX PHOTO VIEWER (Theme Compatible) ── */}
+      {/* ── FULLSCREEN LIGHTBOX PHOTO VIEWER (Edge-to-Edge & Theme Compatible) ── */}
       {viewerOpen && currentViewerSlide && (
         <div
           role="dialog"
           aria-modal="true"
-          onClick={() => setViewerOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 dark:bg-black/95 p-3 sm:p-6 backdrop-blur-2xl animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center w-screen h-[100dvh] bg-background/95 dark:bg-black/95 backdrop-blur-2xl animate-in fade-in-0 duration-200 select-none overflow-hidden"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex flex-col max-h-[92vh] max-w-5xl w-full overflow-hidden rounded-3xl bg-card border border-border/80 dark:border-white/10 shadow-2xl transition-all"
-          >
-            {/* Viewer Top Bar */}
-            <div className="flex items-center justify-between border-b border-border/50 dark:border-white/10 px-4 sm:px-6 py-3.5 bg-card/90">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-bold text-sm sm:text-base text-foreground truncate">
-                  {currentViewerSlide.title || place.name}
+          {/* Floating Top Controls Header */}
+          <div className="absolute top-4 inset-x-4 sm:inset-x-8 z-30 flex items-center justify-between pointer-events-none">
+            {/* Title & Counter Badge */}
+            <div className="flex items-center gap-2.5 rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-xl pointer-events-auto max-w-[calc(100vw-6rem)]">
+              <span className="font-bold text-sm text-foreground truncate">
+                {currentViewerSlide.title || place.name}
+              </span>
+              {totalSlides > 1 && (
+                <span className="rounded-full bg-primary/15 text-primary px-2 py-0.5 text-xs font-semibold shrink-0">
+                  {t("photoCounter", {
+                    current: viewerIndex + 1,
+                    total: totalSlides,
+                  })}
                 </span>
-                {totalSlides > 1 && (
-                  <span className="rounded-full bg-muted/80 dark:bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground shrink-0">
-                    {t("photoCounter", {
-                      current: viewerIndex + 1,
-                      total: totalSlides,
-                    })}
-                  </span>
-                )}
-              </div>
+              )}
+            </div>
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setViewerOpen(false)}
+              className="flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 hover:bg-background dark:hover:bg-black text-foreground transition-all shadow-lg backdrop-blur-xl cursor-pointer pointer-events-auto"
+              title={t("close")}
+              aria-label={t("close")}
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+
+          {/* Full-Screen Centered Image (Edge-to-edge max viewport fit) */}
+          <div className="relative w-full h-full flex items-center justify-center p-2 sm:p-8">
+            <Image
+              src={currentViewerSlide.url}
+              alt={currentViewerSlide.title || place.name || ""}
+              fill
+              sizes="100vw"
+              className="object-contain"
+              priority
+            />
+          </div>
+
+          {/* Floating Navigation Arrows */}
+          {totalSlides > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setViewerIndex(
+                    (prev) => (prev - 1 + totalSlides) % totalSlides,
+                  );
+                }}
+                className="absolute start-3 sm:start-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                title={t("prevPhoto")}
+                aria-label={t("prevPhoto")}
+              >
+                <ChevronLeft className="size-6 rtl:rotate-180" />
+              </button>
 
               <button
                 type="button"
-                onClick={() => setViewerOpen(false)}
-                className="flex size-9 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-muted/70 hover:bg-muted text-foreground transition-colors cursor-pointer"
-                title={t("close")}
-                aria-label={t("close")}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setViewerIndex((prev) => (prev + 1) % totalSlides);
+                }}
+                className="absolute end-3 sm:end-6 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/70 text-foreground hover:bg-background dark:hover:bg-black transition-all shadow-xl backdrop-blur-xl cursor-pointer active:scale-95"
+                title={t("nextPhoto")}
+                aria-label={t("nextPhoto")}
               >
-                <X className="size-4" />
+                <ChevronRight className="size-6 rtl:rotate-180" />
               </button>
-            </div>
-
-            {/* Viewer Image Container */}
-            <div className="relative aspect-[4/3] sm:aspect-16/10 w-full min-h-[280px] max-h-[68vh] bg-black/5 dark:bg-black/60 flex items-center justify-center overflow-hidden">
-              <Image
-                src={currentViewerSlide.url}
-                alt={currentViewerSlide.title || place.name || ""}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
-              />
-
-              {/* Prev / Next buttons inside viewer */}
-              {totalSlides > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setViewerIndex(
-                        (prev) => (prev - 1 + totalSlides) % totalSlides,
-                      );
-                    }}
-                    className="absolute start-3 top-1/2 -translate-y-1/2 z-10 flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/75 text-foreground hover:bg-background transition-all shadow-lg cursor-pointer"
-                    title={t("prevPhoto")}
-                    aria-label={t("prevPhoto")}
-                  >
-                    <ChevronLeft className="size-5 rtl:rotate-180" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setViewerIndex((prev) => (prev + 1) % totalSlides);
-                    }}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 z-10 flex size-10 items-center justify-center rounded-full border border-border/60 dark:border-white/15 bg-background/80 dark:bg-black/75 text-foreground hover:bg-background transition-all shadow-lg cursor-pointer"
-                    title={t("nextPhoto")}
-                    aria-label={t("nextPhoto")}
-                  >
-                    <ChevronRight className="size-5 rtl:rotate-180" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* Viewer Bottom Caption / Thumbnails */}
-            <div className="flex items-center justify-between gap-3 border-t border-border/50 dark:border-white/10 px-4 sm:px-6 py-3 bg-card/90">
-              <span className="text-xs text-muted-foreground line-clamp-1">
-                {currentViewerSlide.caption ||
-                  place.shortDescription ||
-                  place.name}
-              </span>
-
-              {totalSlides > 1 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto max-w-[240px] scrollbar-none shrink-0">
-                  {slides.map((s, sIdx) => (
-                    <button
-                      key={s.id || sIdx}
-                      type="button"
-                      onClick={() => setViewerIndex(sIdx)}
-                      className={cn(
-                        "relative size-9 rounded-lg overflow-hidden border transition-all shrink-0 cursor-pointer",
-                        sIdx === viewerIndex
-                          ? "border-primary ring-2 ring-primary/40"
-                          : "border-border/60 dark:border-white/20 opacity-60 hover:opacity-100",
-                      )}
-                    >
-                      <Image
-                        src={s.thumbnailUrl || s.url}
-                        alt=""
-                        fill
-                        sizes="36px"
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+            </>
+          )}
         </div>
       )}
 
