@@ -306,18 +306,28 @@ export function SelectedPlacePanel({
       >
         {currentSlide && !hasCoverError ? (
           <>
+            {/* Ambient Blurred Background to prevent letterbox voids while displaying full photo unclipped */}
+            <Image
+              src={currentSlide.url}
+              alt=""
+              fill
+              sizes="120px"
+              className="object-cover blur-2xl opacity-30 dark:opacity-45 scale-110 pointer-events-none"
+              aria-hidden="true"
+            />
+
+            {/* Subtle Gradient Overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+
             <Image
               key={currentSlide.id || activeSlideIndex}
               src={currentSlide.url}
               alt={currentSlide.title || place.name || t("unnamedPlace")}
               fill
               sizes="(max-width: 768px) 100vw, 420px"
-              className="object-cover transition-transform duration-500 group-hover/carousel:scale-105"
+              className="object-contain transition-transform duration-500 group-hover/carousel:scale-105"
               onError={() => setHasCoverError(true)}
             />
-
-            {/* Subtle Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
             {/* View Fullscreen Pill Button */}
             <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
@@ -401,37 +411,6 @@ export function SelectedPlacePanel({
           </div>
         )}
       </div>
-
-      {/* Optional Mini Gallery Thumbnails (Syncs with carousel and opens viewer) */}
-      {slides.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {slides.slice(0, 6).map((media, idx) => (
-            <button
-              key={media.id || idx}
-              type="button"
-              onClick={() => {
-                setActiveSlideIndex(idx);
-                handleOpenViewer(idx);
-              }}
-              className={cn(
-                "relative size-14 shrink-0 overflow-hidden rounded-xl border transition-all cursor-pointer shadow-none",
-                idx === activeSlideIndex
-                  ? "border-primary ring-2 ring-primary/40 opacity-100"
-                  : "border-white/20 dark:border-white/10 opacity-70 hover:opacity-100",
-              )}
-              aria-label={`View photo ${idx + 1}`}
-            >
-              <Image
-                src={media.thumbnailUrl || media.url}
-                alt={media.title || ""}
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* Place Title & Info */}
       <div className="flex flex-col gap-1.5">
