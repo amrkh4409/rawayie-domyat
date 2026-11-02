@@ -1886,6 +1886,20 @@
     "save": "حفظ",
     "placeNotFound": "تعذر العثور على المكان المطلوب",
     "dragPinToAdjustLocation": "انقر أو اسحب النقطة على الخريطة لتعديل الموقع",
-    "confirmLocationAndReturn": "تأكيد الموقع والعودة"
+    "confirmLocationAndReturn": "تأكيد الموقع والعودة",
+    "locationRequiredTitle": "مطلوب إذن الموقع وتشغيل GPS",
+    "gpsRequired": "يلزم تفعيل الـ GPS",
+    "locationPermissionDenied": "تم رفض إذن الوصول للموقع. يرجى تفعيل إذن الموقع من إعدادات المتصفح لحساب الاتجاهات.",
+    "locationPermissionDeniedTip": "تلميح: اضغط على أيقونة القفل في شريط عنوان المتصفح لتفعيل إذن الموقع.",
+    "locationGpsDisabled": "خدمة تحديد الموقع (GPS) مغلقة على جهازك. يرجى تشغيل الـ GPS لحساب المسار.",
+    "locationGpsDisabledTip": "تلميح: فعّل خيار الموقع (Location) من شريط الإعدادات السريعة بجهازك.",
+    "locationUnavailable": "تعذر تحديد موقعك الحالي. يرجى التحقق من اتصالك وتشغيل الـ GPS.",
+    "tryAgain": "إعادة المحاولة",
+    "gpsLost": "انقطعت إشارة الـ GPS",
+    "stopDirectionsTitle": "إنهاء الملاحة والاتجاهات؟",
+    "stopDirectionsButtonPrompt": "إيقاف تحديد الموقع سيؤدي إلى إغلاق مسار الاتجاهات النشط. هل أنت متأكد من رغبتك في إنهاء الاتجاهات؟",
+    "stopDirectionsGpsLostPrompt": "انقطعت إشارة الـ GPS أو تم إيقافها. هل تريد إنهاء الاتجاهات، أم الاستمرار وإعادة تشغيل الـ GPS؟",
+    "stopDirectionsConfirm": "إنهاء الاتجاهات",
+    "keepDirections": "متابعة الاتجاهات"
   }
 }

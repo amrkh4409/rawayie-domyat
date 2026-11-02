@@ -1886,6 +1886,20 @@
     "save": "Save",
     "placeNotFound": "Requested place could not be found",
     "dragPinToAdjustLocation": "Click or drag pin on the map to adjust location",
-    "confirmLocationAndReturn": "Confirm Location and Return"
+    "confirmLocationAndReturn": "Confirm Location and Return",
+    "locationRequiredTitle": "Location & GPS Required",
+    "gpsRequired": "GPS Required",
+    "locationPermissionDenied": "Location permission was denied. Please allow location access in your browser or site settings to get directions.",
+    "locationPermissionDeniedTip": "Tip: Tap the lock icon in your browser address bar to allow location permissions.",
+    "locationGpsDisabled": "GPS or location service appears to be turned off. Please enable GPS on your device to calculate your route.",
+    "locationGpsDisabledTip": "Tip: Turn on Location in your device quick settings or system settings.",
+    "locationUnavailable": "Unable to determine your current location. Please verify your connection and GPS.",
+    "tryAgain": "Try Again",
+    "gpsLost": "GPS signal lost",
+    "stopDirectionsTitle": "End Directions Navigation?",
+    "stopDirectionsButtonPrompt": "Disabling location will close the active directions to this place. Are you sure you want to stop directions?",
+    "stopDirectionsGpsLostPrompt": "GPS signal was lost or turned off. Would you like to end directions, or keep navigating and re-enable GPS?",
+    "stopDirectionsConfirm": "End Directions",
+    "keepDirections": "Keep Directions"
   }
 }

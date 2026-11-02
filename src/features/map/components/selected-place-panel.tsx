@@ -38,6 +38,7 @@ interface SelectedPlacePanelProps {
   routesCount?: number;
   isRoutesCardOpen?: boolean;
   onToggleRoutes?: () => void;
+  isLocating?: boolean;
   className?: string;
 }
 
@@ -52,6 +53,7 @@ export function SelectedPlacePanel({
   routesCount,
   isRoutesCardOpen,
   onToggleRoutes,
+  isLocating = false,
   className,
 }: SelectedPlacePanelProps) {
   const t = useTranslations("map");
@@ -261,10 +263,15 @@ export function SelectedPlacePanel({
         <button
           type="button"
           onClick={() => onRequestDirections(place)}
-          className="inline-flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary/90 px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-none backdrop-blur-xl hover:bg-primary transition-all hover:scale-102 cursor-pointer"
+          disabled={isLocating}
+          className="inline-flex w-full sm:w-auto flex-1 items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary/90 px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-none backdrop-blur-xl hover:bg-primary transition-all hover:scale-102 cursor-pointer disabled:opacity-70 disabled:pointer-events-none"
         >
-          <Navigation className="size-4" />
-          <span>{t("directions")}</span>
+          {isLocating ? (
+            <span className="size-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+          ) : (
+            <Navigation className="size-4" />
+          )}
+          <span>{isLocating ? t("locating") : t("directions")}</span>
         </button>
 
         {/* View Details Action */}

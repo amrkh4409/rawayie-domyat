@@ -18,7 +18,16 @@ import {
   type MapStyleKey,
 } from "@/config/map";
 import { useTheme } from "@/providers/theme-provider";
-import { useUserLocation } from "@/features/places/hooks/use-user-location";
+import {
+  useUserLocation,
+  type Coordinates,
+  type LocationErrorCode,
+} from "@/features/places/hooks/use-user-location";
+import { LocationPermissionDialog } from "./location-permission-dialog";
+import {
+  StopDirectionsDialog,
+  type StopDirectionsTrigger,
+} from "./stop-directions-dialog";
 import {
   useCreatePlace,
   useUpdatePlace,
@@ -434,9 +443,25 @@ export default function MapView({
   const {
     location: userLocation,
     loading: isLocating,
+    error: locationError,
+    errorCode: locationErrorCode,
     requestLocation,
+    startWatchingLocation,
+    stopWatchingLocation,
     clearLocation,
   } = useUserLocation();
+
+  // Location permission & GPS enforcement dialog
+  const [showLocationDialog, setShowLocationDialog] = useState(false);
+  const [activeLocationErrorCode, setActiveLocationErrorCode] =
+    useState<LocationErrorCode | null>(null);
+  const [pendingDirectionPlace, setPendingDirectionPlace] =
+    useState<PlaceFlatView | null>(null);
+
+  // Stop directions confirmation dialog (button click or GPS lost)
+  const [showStopDirectionsDialog, setShowStopDirectionsDialog] = useState(false);
+  const [stopDirectionsTrigger, setStopDirectionsTrigger] =
+    useState<StopDirectionsTrigger>("BUTTON");
 
   // Handle adding an existing place marker as a stop during Transport Drawing
   const handleAddExistingPlaceAsStop = useCallback((place: PlaceFlatView) => {
@@ -952,19 +977,26 @@ export default function MapView({
     }
   }, [userLocation]);
 
-  // Request route calculation
+  // Request route calculation - strictly requires valid origin coordinates (no silent Damietta fallback)
   const calculateRoute = useCallback(
     async (
       dest: PlaceFlatView,
       mode: TransportMode = transportMode,
+      originCoords: Coordinates | null = userLocation,
     ) => {
+      if (!originCoords) {
+        setRouteError(t("locationUnavailable"));
+        return;
+      }
+
       setIsRouteLoading(true);
       setRouteError(null);
 
       try {
-        const origin: RouteCoordinates = userLocation
-          ? { latitude: userLocation.latitude, longitude: userLocation.longitude }
-          : { latitude: DAMIETTA_CENTER[1], longitude: DAMIETTA_CENTER[0] };
+        const origin: RouteCoordinates = {
+          latitude: originCoords.latitude,
+          longitude: originCoords.longitude,
+        };
 
         const destination: RouteCoordinates = {
           latitude: dest.latitude,
@@ -990,19 +1022,96 @@ export default function MapView({
     [userLocation, transportMode, t],
   );
 
-  const handleStartDirections = (place: PlaceFlatView) => {
+  const handleStartDirections = async (place: PlaceFlatView) => {
+    let currentCoords = userLocation;
+
+    if (!currentCoords) {
+      try {
+        currentCoords = await requestLocation();
+      } catch (err: unknown) {
+        const errorObj = err as { code?: LocationErrorCode };
+        setActiveLocationErrorCode(errorObj?.code || "PERMISSION_DENIED");
+        setPendingDirectionPlace(place);
+        setShowLocationDialog(true);
+        setIsNavigating(false);
+        return;
+      }
+    }
+
+    if (!currentCoords) {
+      setActiveLocationErrorCode("POSITION_UNAVAILABLE");
+      setPendingDirectionPlace(place);
+      setShowLocationDialog(true);
+      setIsNavigating(false);
+      return;
+    }
+
     setIsNavigating(true);
-    calculateRoute(place, transportMode);
+    calculateRoute(place, transportMode, currentCoords);
+    startWatchingLocation(
+      undefined,
+      () => {
+        setStopDirectionsTrigger("GPS_LOST");
+        setShowStopDirectionsDialog(true);
+      },
+    );
+  };
+
+  const handleRetryLocation = async () => {
+    try {
+      const coords = await requestLocation();
+      setShowLocationDialog(false);
+      setActiveLocationErrorCode(null);
+      if (pendingDirectionPlace) {
+        setIsNavigating(true);
+        calculateRoute(pendingDirectionPlace, transportMode, coords);
+        startWatchingLocation(
+          undefined,
+          () => {
+            setStopDirectionsTrigger("GPS_LOST");
+            setShowStopDirectionsDialog(true);
+          },
+        );
+        setPendingDirectionPlace(null);
+      }
+    } catch (err: unknown) {
+      const errorObj = err as { code?: LocationErrorCode };
+      setActiveLocationErrorCode(errorObj?.code || "PERMISSION_DENIED");
+    }
+  };
+
+  const handleClearLocationClick = () => {
+    if (isNavigating) {
+      setStopDirectionsTrigger("BUTTON");
+      setShowStopDirectionsDialog(true);
+      return;
+    }
+    clearLocation();
+  };
+
+  const handleConfirmStopDirections = () => {
+    setShowStopDirectionsDialog(false);
+    handleExitRoute();
+    clearLocation();
+  };
+
+  const handleKeepDirections = () => {
+    setShowStopDirectionsDialog(false);
+    if (stopDirectionsTrigger === "GPS_LOST") {
+      setActiveLocationErrorCode("POSITION_UNAVAILABLE");
+      setShowLocationDialog(true);
+    }
   };
 
   const handleSelectTransportMode = (mode: TransportMode) => {
     setTransportMode(mode);
-    if (selectedPlace) {
-      calculateRoute(selectedPlace, mode);
+    if (selectedPlace && userLocation) {
+      calculateRoute(selectedPlace, mode, userLocation);
     }
   };
 
   const handleExitRoute = () => {
+    stopWatchingLocation();
     if (mapInstanceRef.current) {
       clearRouteFromMap(mapInstanceRef.current);
     }
@@ -1315,7 +1424,7 @@ export default function MapView({
                 isLocating={isLocating}
                 hasLocation={Boolean(userLocation)}
                 onRequestLocation={requestLocation}
-                onClearLocation={clearLocation}
+                onClearLocation={handleClearLocationClick}
               />
             </div>
             <MapAddMenu
@@ -1457,6 +1566,7 @@ export default function MapView({
                 onToggleRoutes={() => setIsRoutesCardOpen((prev) => !prev)}
                 onEditPlace={handleEditPlace}
                 onDeletePlace={handleDeletePlace}
+                isLocating={isLocating}
               />
 
               {uniqueConnectedRoutes.length > 0 && isRoutesCardOpen && (
@@ -1481,6 +1591,28 @@ export default function MapView({
       <div className="absolute bottom-4 start-4 sm:start-auto sm:end-6 z-10 rounded-full border border-white/20 dark:border-white/10 bg-background/70 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-xl shadow-none pointer-events-none">
         {t("placesCount", { count: visiblePlaces.length })}
       </div>
+
+      {/* Location Permission & GPS Requirement Dialog */}
+      <LocationPermissionDialog
+        isOpen={showLocationDialog}
+        errorCode={activeLocationErrorCode}
+        onRetry={handleRetryLocation}
+        onClose={() => {
+          setShowLocationDialog(false);
+          setActiveLocationErrorCode(null);
+          setPendingDirectionPlace(null);
+        }}
+        isRetrying={isLocating}
+      />
+
+      {/* Stop Directions Confirmation Dialog (When user closes GPS button or GPS signal is lost) */}
+      <StopDirectionsDialog
+        isOpen={showStopDirectionsDialog}
+        trigger={stopDirectionsTrigger}
+        destinationName={selectedPlace?.name}
+        onConfirmStop={handleConfirmStopDirections}
+        onKeepDirections={handleKeepDirections}
+      />
     </div>
   );
 }
