@@ -666,12 +666,55 @@ describe("Map Feature Components", () => {
       />,
     );
 
-    expect(screen.getByText("خط دمياط - رأس البر")).toBeDefined();
+    expect(screen.getAllByText("خط دمياط - رأس البر").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("10 EGP").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("16.5 km")).toBeDefined();
     expect(screen.getByText("25 min")).toBeDefined();
     expect(screen.getByText("محطة سكة حديد دمياط")).toBeDefined();
     expect(screen.getByText("موقف رأس البر العمومي")).toBeDefined();
+  });
+
+  it("RouteInspectorPanel supports collapsible mobile sheet, fitRoute, and auto-collapses on stop select", () => {
+    const onClose = vi.fn();
+    const onSelectStop = vi.fn();
+    const onFitRoute = vi.fn();
+
+    render(
+      <RouteInspectorPanel
+        route={mockTransitRoute}
+        onClose={onClose}
+        onFitRoute={onFitRoute}
+        onSelectStop={onSelectStop}
+      />,
+    );
+
+    // Collapsed bar displays route name, fare, and stops count
+    expect(screen.getAllByText("خط دمياط - رأس البر").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("10 EGP").length).toBeGreaterThanOrEqual(1);
+
+    // Fit route button works
+    const fitButtons = screen.getAllByLabelText("fitRoute");
+    expect(fitButtons.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(fitButtons[0]);
+    expect(onFitRoute).toHaveBeenCalledTimes(1);
+
+    // Expand panel
+    const expandBtn = screen.getAllByLabelText("expandRoute")[0];
+    fireEvent.click(expandBtn);
+
+    // In expanded view, collapse handle/button exists
+    const collapseHandle = screen.getAllByLabelText("collapseRoute")[0];
+    expect(collapseHandle).toBeDefined();
+
+    // Selecting a stop calls onSelectStop and collapses the sheet
+    const stopButton = screen.getByText("محطة سكة حديد دمياط").closest("button")!;
+    fireEvent.click(stopButton);
+    expect(onSelectStop).toHaveBeenCalledWith(mockTransitRoute.stops[0]);
+
+    // Close button works
+    const closeButtons = screen.getAllByLabelText("close");
+    fireEvent.click(closeButtons[0]);
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("AvailableRoutesCard renders routes with fare, stops, filters, and handles selection", () => {

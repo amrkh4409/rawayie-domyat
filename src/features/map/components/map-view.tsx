@@ -1343,6 +1343,40 @@ export default function MapView({
     stopMarkersRef.current = [];
   };
 
+  const handleFitTransitRoute = () => {
+    if (!mapInstanceRef.current || !selectedTransitRoute) return;
+    const coords = selectedTransitRoute.geometry?.coordinates ?? [];
+    const stops = selectedTransitRoute.stops ?? [];
+    if (!coords.length && !stops.length) return;
+
+    const initialLng = coords.length ? coords[0][0] : stops[0]?.place?.longitude;
+    const initialLat = coords.length ? coords[0][1] : stops[0]?.place?.latitude;
+    if (initialLng === undefined || initialLat === undefined) return;
+
+    const bounds = new mapboxgl.LngLatBounds(
+      [initialLng, initialLat],
+      [initialLng, initialLat],
+    );
+
+    for (const [lng, lat] of coords) {
+      bounds.extend([lng, lat]);
+    }
+    for (const stop of stops) {
+      if (stop.place) {
+        bounds.extend([stop.place.longitude, stop.place.latitude]);
+      }
+    }
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    mapInstanceRef.current.fitBounds(bounds, {
+      padding: isMobile
+        ? { top: 90, bottom: 130, left: 30, right: 30 }
+        : { top: 120, bottom: 120, left: 100, right: 100 },
+      maxZoom: 16,
+      duration: 800,
+    });
+  };
+
   // Map Mode Handlers
   const handleStartAddPlace = () => {
     setSelectedPlace(null);
@@ -1737,6 +1771,7 @@ export default function MapView({
           <RouteInspectorPanel
             route={selectedTransitRoute}
             onClose={handleClearTransitRoute}
+            onFitRoute={handleFitTransitRoute}
             onSelectStop={(stop) => {
               if (stop.place) {
                 mapInstanceRef.current?.flyTo({
