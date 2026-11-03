@@ -7,13 +7,11 @@ import {
   ChevronUp,
   Clock,
   Compass,
-  Edit2,
   MapPin,
   Navigation,
   Route as RouteIcon,
   Ship,
   Train,
-  Trash2,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -21,16 +19,12 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import type { RouteStopView, TransportRouteDetailView, TransportType } from "@/types/api/transport";
-import { useSession } from "@/providers/session-provider";
-import { ConfirmDialog } from "./unsaved-changes-dialog";
 
 interface RouteInspectorPanelProps {
   route: TransportRouteDetailView;
   onClose: () => void;
   onFitRoute?: () => void;
   onSelectStop?: (stop: RouteStopView) => void;
-  onEditRoute?: (route: TransportRouteDetailView) => void;
-  onDeleteRoute?: (route: TransportRouteDetailView) => void;
   className?: string;
 }
 
@@ -39,17 +33,33 @@ export function RouteInspectorPanel({
   onClose,
   onFitRoute,
   onSelectStop,
-  onEditRoute,
-  onDeleteRoute,
   className,
 }: RouteInspectorPanelProps) {
   const t = useTranslations("map");
-  const { user } = useSession();
-  const isAuthorized = Boolean(
-    user && ["EDITOR", "ADMIN", "SUPER_ADMIN"].includes(user.role),
-  );
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+
+  const handleDragTouchStart = (e: React.TouchEvent) => {
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleDragTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY === null) return;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (deltaY < -35) {
+      // Swiped up -> expand to full-screen
+      setIsFullScreen(true);
+    } else if (deltaY > 35) {
+      // Swiped down -> if full-screen reduce to half; if already half, collapse to bottom bar
+      if (isFullScreen) {
+        setIsFullScreen(false);
+      } else {
+        setIsExpanded(false);
+      }
+    }
+    setTouchStartY(null);
+  };
 
   const getTransportIcon = (type: TransportType) => {
     switch (type) {
@@ -82,9 +92,16 @@ export function RouteInspectorPanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/80 dark:bg-background/85 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[380px] md:w-[410px] z-30 shrink-0",
+        "pointer-events-auto flex flex-col bg-background/80 dark:bg-background/85 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] z-30 shrink-0",
+        // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
+        "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isExpanded
-          ? "p-3.5 sm:p-5 gap-3.5 max-h-[min(70vh,560px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-y-auto scrollbar-thin overscroll-contain"
+          ? cn(
+              "p-3.5 sm:p-5 gap-3.5 overflow-y-auto scrollbar-thin overscroll-contain",
+              isFullScreen
+                ? "h-[94dvh] max-h-[94dvh]"
+                : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
+            )
           : "p-2.5 sm:p-5 gap-2 sm:gap-3.5 sm:max-h-[calc(100dvh-9.5rem)] sm:overflow-y-auto sm:scrollbar-thin sm:overscroll-contain",
         className,
       )}
@@ -175,12 +192,15 @@ export function RouteInspectorPanel({
           isExpanded ? "flex" : "hidden sm:flex",
         )}
       >
-        {/* Mobile Drag Handle to collapse */}
+        {/* Mobile Drag Handle: tap or swipe to toggle between 55vh and 94dvh full screen */}
         <button
           type="button"
-          onClick={() => setIsExpanded(false)}
-          className="mx-auto h-1 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 transition-colors sm:hidden cursor-pointer"
-          aria-label={t("collapseRoute")}
+          onClick={() => setIsFullScreen((prev) => !prev)}
+          onTouchStart={handleDragTouchStart}
+          onTouchEnd={handleDragTouchEnd}
+          className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+          title={isFullScreen ? t("collapseRoute") : t("expandRoute")}
+          aria-label={isFullScreen ? t("collapseRoute") : t("expandRoute")}
         />
 
         {/* Header */}
@@ -224,7 +244,10 @@ export function RouteInspectorPanel({
             {/* Collapse on mobile */}
             <button
               type="button"
-              onClick={() => setIsExpanded(false)}
+              onClick={() => {
+                setIsExpanded(false);
+                setIsFullScreen(false);
+              }}
               className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
               title={t("collapseRoute")}
               aria-label={t("collapseRoute")}
@@ -313,6 +336,7 @@ export function RouteInspectorPanel({
                   onClick={() => {
                     onSelectStop?.(stop);
                     setIsExpanded(false);
+                    setIsFullScreen(false);
                   }}
                   className="group relative flex items-start justify-between text-start cursor-pointer hover:opacity-80 transition-opacity"
                 >
@@ -359,7 +383,7 @@ export function RouteInspectorPanel({
           </div>
         </div>
 
-        {/* Clear Route Button & Author Actions */}
+        {/* Clear Route Button */}
         <div className="mt-1 flex flex-col gap-2 border-t border-white/15 dark:border-white/10 pt-3">
           <button
             type="button"
@@ -368,44 +392,8 @@ export function RouteInspectorPanel({
           >
             <span>{t("exitRoute")}</span>
           </button>
-
-          {isAuthorized && (
-            <div className="flex items-center gap-2 pt-1 border-t border-white/10">
-              <button
-                type="button"
-                onClick={() => onEditRoute?.(route)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary hover:text-white py-2 text-xs font-bold text-primary transition-all shadow-none cursor-pointer"
-              >
-                <Edit2 className="size-3.5" />
-                <span>{t("editRoute")}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-white px-3 py-2 text-xs font-bold text-destructive transition-all shadow-none cursor-pointer"
-              >
-                <Trash2 className="size-3.5" />
-                <span>{t("deleteRoute")}</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
-
-      <ConfirmDialog
-        isOpen={showDeleteConfirm}
-        type="delete"
-        title={t("deleteRoute")}
-        message={t("deleteRouteConfirm")}
-        confirmLabel={t("deleteRoute")}
-        onConfirm={() => {
-          setShowDeleteConfirm(false);
-          onDeleteRoute?.(route);
-        }}
-        onCancel={() => setShowDeleteConfirm(false)}
-        isDestructive
-      />
     </div>
   );
 }

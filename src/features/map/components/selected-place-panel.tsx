@@ -71,7 +71,24 @@ export function SelectedPlacePanel({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [hasCoverError, setHasCoverError] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [dragTouchStartY, setDragTouchStartY] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleDragTouchStart = (e: React.TouchEvent) => {
+    setDragTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleDragTouchEnd = (e: React.TouchEvent) => {
+    if (dragTouchStartY === null) return;
+    const deltaY = e.changedTouches[0].clientY - dragTouchStartY;
+    if (deltaY < -35) {
+      setIsFullScreen(true);
+    } else if (deltaY > 35) {
+      setIsFullScreen(false);
+    }
+    setDragTouchStartY(null);
+  };
 
   // Close dropdown on outside click or escape key
   useEffect(() => {
@@ -224,10 +241,25 @@ export function SelectedPlacePanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col gap-3.5 sm:gap-4 rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[380px] md:w-[410px] max-h-[min(65vh,520px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        "pointer-events-auto flex flex-col gap-3.5 sm:gap-4 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
+        "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
+        isFullScreen
+          ? "h-[94dvh] max-h-[94dvh]"
+          : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
         className,
       )}
     >
+      {/* Mobile Top Drag Handle: tap or swipe to toggle height */}
+      <button
+        type="button"
+        onClick={() => setIsFullScreen((prev) => !prev)}
+        onTouchStart={handleDragTouchStart}
+        onTouchEnd={handleDragTouchEnd}
+        className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+        title={t("toggleSheetHeight")}
+        aria-label={t("toggleSheetHeight")}
+      />
       {/* Top Header / Actions & Close Button */}
       <div className="flex items-center justify-between gap-2">
         {/* Category Badge */}

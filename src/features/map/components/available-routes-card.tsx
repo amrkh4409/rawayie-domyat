@@ -39,6 +39,27 @@ export function AvailableRoutesCard({
 }: AvailableRoutesCardProps) {
   const t = useTranslations("map");
   const [activeFilter, setActiveFilter] = useState<string>("ALL");
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+
+  const handleDragTouchStart = (e: React.TouchEvent) => {
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleDragTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY === null) return;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (deltaY < -35) {
+      setIsFullScreen(true);
+    } else if (deltaY > 35) {
+      if (isFullScreen) {
+        setIsFullScreen(false);
+      } else {
+        (onBack || onClose)();
+      }
+    }
+    setTouchStartY(null);
+  };
 
   const getTransportIcon = (type: TransportType) => {
     switch (type) {
@@ -79,17 +100,24 @@ export function AvailableRoutesCard({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[370px] md:w-[400px] max-h-[min(70vh,560px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-hidden z-30 shrink-0",
+        "pointer-events-auto flex flex-col bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[370px] md:w-[400px] overflow-hidden z-30 shrink-0",
+        // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
+        "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
+        isFullScreen
+          ? "h-[94dvh] max-h-[94dvh]"
+          : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
         className,
       )}
     >
-      {/* Mobile Drag Handle (Tap to return to Place Details Phase 1) */}
+      {/* Mobile Drag Handle: tap or swipe to toggle height */}
       <button
         type="button"
-        onClick={onBack || onClose}
-        className="mx-auto h-1 w-12 -mt-1 mb-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 transition-colors sm:hidden cursor-pointer shrink-0"
-        title={t("backToPlace")}
-        aria-label={t("backToPlace")}
+        onClick={() => setIsFullScreen((prev) => !prev)}
+        onTouchStart={handleDragTouchStart}
+        onTouchEnd={handleDragTouchEnd}
+        className="mx-auto h-1.5 w-12 -mt-1 mb-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+        title={t("toggleSheetHeight")}
+        aria-label={t("toggleSheetHeight")}
       />
 
       {/* Card Header (Fixed at top) */}

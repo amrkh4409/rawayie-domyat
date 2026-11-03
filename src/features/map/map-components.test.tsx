@@ -832,11 +832,15 @@ describe("Map Feature Components", () => {
       />,
     );
 
-    const backButtons = screen.getAllByLabelText("backToPlace");
-    expect(backButtons.length).toBeGreaterThanOrEqual(1);
+    const backBtn = screen.getByLabelText("backToPlace");
+    expect(backBtn).toBeDefined();
 
-    fireEvent.click(backButtons[0]);
+    fireEvent.click(backBtn);
     expect(onBack).toHaveBeenCalledTimes(1);
+
+    const dragHandle = screen.getByLabelText("toggleSheetHeight");
+    expect(dragHandle).toBeDefined();
+    fireEvent.click(dragHandle);
   });
 
   it("SelectedPlacePanel toggles separated routes card via trigger button", () => {
@@ -996,26 +1000,32 @@ describe("Map Feature Components", () => {
     expect(deleteBtn).toBeDefined();
   });
 
-  it("RouteInspectorPanel renders edit and delete buttons for authorized users", () => {
-    const onEditRoute = vi.fn();
-    const onDeleteRoute = vi.fn();
-
+  it("RouteInspectorPanel does not render edit and delete buttons and supports interactive height drag handle", () => {
     render(
       <RouteInspectorPanel
         route={mockTransitRoute}
         onClose={vi.fn()}
-        onEditRoute={onEditRoute}
-        onDeleteRoute={onDeleteRoute}
       />,
     );
 
-    const editBtn = screen.getByText("editRoute").closest("button")!;
-    expect(editBtn).toBeDefined();
-    fireEvent.click(editBtn);
-    expect(onEditRoute).toHaveBeenCalledWith(mockTransitRoute);
+    // Edit and delete buttons are removed
+    expect(screen.queryByText("editRoute")).toBeNull();
+    expect(screen.queryByText("deleteRoute")).toBeNull();
 
-    const deleteBtn = screen.getByText("deleteRoute").closest("button")!;
-    expect(deleteBtn).toBeDefined();
+    // Expand to test drag handle
+    const expandBtn = screen.getAllByLabelText("expandRoute")[0];
+    fireEvent.click(expandBtn);
+
+    const dragHandle = screen.getAllByLabelText("collapseRoute")[0];
+    expect(dragHandle).toBeDefined();
+
+    // Tap drag handle to toggle full screen
+    fireEvent.click(dragHandle);
+    expect(dragHandle).toBeDefined();
+
+    // Touch swipe gestures
+    fireEvent.touchStart(dragHandle, { touches: [{ clientY: 300 }] });
+    fireEvent.touchEnd(dragHandle, { changedTouches: [{ clientY: 200 }] });
   });
 
   describe("Transit Stop Filter Logic (isTransitStopWaypoint & isStationOrStandardPlace)", () => {

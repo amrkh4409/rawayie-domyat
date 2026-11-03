@@ -58,6 +58,27 @@ export function TransportPanel({
 }: TransportPanelProps) {
   const t = useTranslations("map");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+
+  const handleDragTouchStart = (e: React.TouchEvent) => {
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleDragTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY === null) return;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (deltaY < -35) {
+      setIsFullScreen(true);
+    } else if (deltaY > 35) {
+      if (isFullScreen) {
+        setIsFullScreen(false);
+      } else {
+        setIsExpanded(false);
+      }
+    }
+    setTouchStartY(null);
+  };
 
   const googleMapsUrl =
     destination.googleMapsUrl ||
@@ -106,9 +127,16 @@ export function TransportPanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[380px] md:w-[410px] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        "pointer-events-auto flex flex-col bg-background/85 dark:bg-background/90 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
+        "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isExpanded
-          ? "p-3.5 sm:p-5 max-h-[min(65vh,520px)] sm:max-h-[calc(100dvh-9.5rem)] gap-3.5 sm:gap-4"
+          ? cn(
+              "p-3.5 sm:p-5 gap-3.5 sm:gap-4",
+              isFullScreen
+                ? "h-[94dvh] max-h-[94dvh]"
+                : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
+            )
           : "p-2.5 sm:p-5 sm:max-h-[calc(100dvh-9.5rem)] sm:gap-4",
         className,
       )}
@@ -213,12 +241,15 @@ export function TransportPanel({
           isExpanded ? "flex" : "hidden sm:flex",
         )}
       >
-        {/* Mobile Drag Handle to collapse */}
+        {/* Mobile Drag Handle: tap or swipe to toggle height */}
         <button
           type="button"
-          onClick={() => setIsExpanded(false)}
-          className="mx-auto h-1 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 transition-colors sm:hidden cursor-pointer"
-          aria-label={t("collapseDirections")}
+          onClick={() => setIsFullScreen((prev) => !prev)}
+          onTouchStart={handleDragTouchStart}
+          onTouchEnd={handleDragTouchEnd}
+          className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+          title={isFullScreen ? t("collapseDirections") : t("expandDirections")}
+          aria-label={isFullScreen ? t("collapseDirections") : t("expandDirections")}
         />
 
         {/* Header */}
@@ -265,7 +296,10 @@ export function TransportPanel({
             {/* Collapse on mobile */}
             <button
               type="button"
-              onClick={() => setIsExpanded(false)}
+              onClick={() => {
+                setIsExpanded(false);
+                setIsFullScreen(false);
+              }}
               className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
               title={t("collapseDirections")}
               aria-label={t("collapseDirections")}
