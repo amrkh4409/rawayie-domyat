@@ -781,6 +781,64 @@ describe("Map Feature Components", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("AvailableRoutesCard supports mobile back button and top drag handle", () => {
+    const mockFlatRoutes: TransportRouteFlatView[] = [
+      {
+        id: "r1",
+        slug: "bus-damietta-ras-el-bar",
+        name: "أتوبيس دمياط - رأس البر",
+        transportType: "BUS",
+        status: "ACTIVE",
+        color: "#2563eb",
+        fare: 10,
+        currency: "EGP",
+        distanceKm: 16.5,
+        durationMinutes: 25,
+        via: "طريق رأس البر الغربي",
+        description: null,
+        scheduleInfo: null,
+        origin: {
+          id: "p1",
+          slug: "damietta-station",
+          name: "محطة دمياط",
+          latitude: 31.4165,
+          longitude: 31.8133,
+        },
+        destination: {
+          id: "p2",
+          slug: "ras-el-bar-market",
+          name: "سوق رأس البر",
+          latitude: 31.5165,
+          longitude: 31.8233,
+        },
+        stopsCount: 8,
+        isFallbackLocale: false,
+        createdAt: "2026-01-01",
+        updatedAt: "2026-01-01",
+      },
+    ];
+
+    const onSelectRoute = vi.fn();
+    const onClose = vi.fn();
+    const onBack = vi.fn();
+
+    render(
+      <AvailableRoutesCard
+        routes={mockFlatRoutes}
+        hubName="محطة سكة حديد دمياط"
+        onSelectRoute={onSelectRoute}
+        onClose={onClose}
+        onBack={onBack}
+      />,
+    );
+
+    const backButtons = screen.getAllByLabelText("backToPlace");
+    expect(backButtons.length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(backButtons[0]);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it("SelectedPlacePanel toggles separated routes card via trigger button", () => {
     const onToggleRoutes = vi.fn();
     render(

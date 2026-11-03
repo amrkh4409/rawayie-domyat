@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ArrowLeft,
   Bus,
   ChevronRight,
   Clock,
@@ -24,6 +25,7 @@ interface AvailableRoutesCardProps {
   hubName?: string | null;
   onSelectRoute: (route: TransportRouteFlatView) => void;
   onClose: () => void;
+  onBack?: () => void;
   className?: string;
 }
 
@@ -32,6 +34,7 @@ export function AvailableRoutesCard({
   hubName,
   onSelectRoute,
   onClose,
+  onBack,
   className,
 }: AvailableRoutesCardProps) {
   const t = useTranslations("map");
@@ -76,10 +79,19 @@ export function AvailableRoutesCard({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[370px] md:w-[400px] max-h-[min(65vh,520px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-hidden z-30 shrink-0",
+        "pointer-events-auto flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full max-w-[calc(100vw-1.5rem)] sm:w-[370px] md:w-[400px] max-h-[min(70vh,560px)] sm:max-h-[calc(100dvh-9.5rem)] overflow-hidden z-30 shrink-0",
         className,
       )}
     >
+      {/* Mobile Drag Handle (Tap to return to Place Details Phase 1) */}
+      <button
+        type="button"
+        onClick={onBack || onClose}
+        className="mx-auto h-1 w-12 -mt-1 mb-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 transition-colors sm:hidden cursor-pointer shrink-0"
+        title={t("backToPlace")}
+        aria-label={t("backToPlace")}
+      />
+
       {/* Card Header (Fixed at top) */}
       <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -103,15 +115,30 @@ export function AvailableRoutesCard({
           </div>
         </div>
 
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-          aria-label={t("close")}
-        >
-          <X className="size-4" />
-        </button>
+        {/* Action Button: Back on Mobile (< sm), Close on Desktop (sm+) */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* Mobile Back Button */}
+          <button
+            type="button"
+            onClick={onBack || onClose}
+            className="flex sm:hidden size-8 shrink-0 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+            title={t("backToPlace")}
+            aria-label={t("backToPlace")}
+          >
+            <ArrowLeft className="size-4 rtl:rotate-180" />
+          </button>
+
+          {/* Desktop Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="hidden sm:flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+            title={t("close")}
+            aria-label={t("close")}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
       </div>
 
       {/* Filter Tags / Pills (Fixed at top, never scrolled away) */}

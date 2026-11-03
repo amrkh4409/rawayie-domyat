@@ -82,6 +82,7 @@ import {
   MapTransportDrawerPanel,
   type DrawnStop,
 } from "./map-transport-drawer-panel";
+import { cn } from "@/lib/utils";
 import { SelectedPlacePanel } from "./selected-place-panel";
 import { AvailableRoutesCard } from "./available-routes-card";
 import { RouteInspectorPanel } from "./route-inspector-panel";
@@ -1811,6 +1812,9 @@ export default function MapView({
             <>
               <SelectedPlacePanel
                 place={selectedPlace}
+                className={cn(
+                  uniqueConnectedRoutes.length > 0 && isRoutesCardOpen && "hidden lg:flex",
+                )}
                 onClose={() => setSelectedPlace(null)}
                 onRequestDirections={handleStartDirections}
                 hasRoutes={uniqueConnectedRoutes.length > 0}
@@ -1827,6 +1831,7 @@ export default function MapView({
                   routes={uniqueConnectedRoutes}
                   hubName={selectedPlace.name}
                   onSelectRoute={(r) => handleSelectTransitRoute(r.slug)}
+                  onBack={() => setIsRoutesCardOpen(false)}
                   onClose={() => setIsRoutesCardOpen(false)}
                 />
               )}

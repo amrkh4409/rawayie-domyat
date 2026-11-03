@@ -470,13 +470,14 @@ export function SelectedPlacePanel({
 
           <span
             className={cn(
-              "rounded-xl px-2.5 py-1 text-[11px] font-bold border transition-colors shrink-0",
+              "inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold border transition-colors shrink-0",
               isRoutesCardOpen
                 ? "bg-primary text-white border-primary/40"
                 : "bg-background/80 text-foreground border-white/20 hover:border-primary/40",
             )}
           >
-            {isRoutesCardOpen ? t("hideRoutes") : t("showRoutes")}
+            <span>{isRoutesCardOpen ? t("hideRoutes") : t("showRoutes")}</span>
+            <ChevronRight className="size-3 rtl:rotate-180" />
           </span>
         </button>
       )}
