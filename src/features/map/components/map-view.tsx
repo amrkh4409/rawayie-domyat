@@ -1821,7 +1821,7 @@ export default function MapView({
 
       {/* Floating Route Inspector Panel */}
       {mapMode === "NORMAL" && selectedTransitRoute && (
-        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 w-full sm:w-auto sm:max-w-md max-h-[100dvh] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
+        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 w-full sm:w-auto sm:max-w-md max-h-[calc(100dvh-4.75rem)] sm:max-h-[calc(100dvh-7.5rem)] pointer-events-none">
           <RouteInspectorPanel
             route={selectedTransitRoute}
             onClose={handleClearTransitRoute}
@@ -1841,7 +1841,7 @@ export default function MapView({
 
       {/* Floating Selected Place Drawer & Separated Available Routes Card */}
       {mapMode === "NORMAL" && !selectedTransitRoute && selectedPlace && (
-        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 flex flex-col lg:flex-row items-start gap-3 w-full sm:w-auto max-w-full sm:max-w-[calc(100vw-3rem)] max-h-[100dvh] sm:max-h-[calc(100dvh-7.5rem)] overflow-y-auto lg:overflow-visible pr-0 sm:pr-0 scrollbar-thin pointer-events-none">
+        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 flex flex-col lg:flex-row items-start gap-3 w-full sm:w-auto max-w-full sm:max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-4.75rem)] sm:max-h-[calc(100dvh-7.5rem)] overflow-y-auto lg:overflow-visible pr-0 sm:pr-0 scrollbar-thin pointer-events-none">
           {isNavigating ? (
             <TransportPanel
               destination={selectedPlace}

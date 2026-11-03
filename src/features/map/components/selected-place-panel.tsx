@@ -83,9 +83,15 @@ export function SelectedPlacePanel({
     if (dragTouchStartY === null) return;
     const deltaY = e.changedTouches[0].clientY - dragTouchStartY;
     if (deltaY < -35) {
+      // Swiped UP -> expand to full-screen below navbar
       setIsFullScreen(true);
     } else if (deltaY > 35) {
-      setIsFullScreen(false);
+      // Swiped DOWN -> if full-screen, reduce to half; if already half, close the sheet
+      if (isFullScreen) {
+        setIsFullScreen(false);
+      } else {
+        onClose();
+      }
     }
     setDragTouchStartY(null);
   };
@@ -245,19 +251,21 @@ export function SelectedPlacePanel({
         // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
         "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isFullScreen
-          ? "h-[94dvh] max-h-[94dvh]"
+          ? "h-[calc(100dvh-4.75rem)] max-h-[calc(100dvh-4.75rem)]"
           : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
         className,
       )}
     >
       {/* ── PINNED HEADER (drag handle + category & top actions) ── */}
-      <div className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5">
+      <div
+        className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5 touch-pan-y"
+        onTouchStart={handleDragTouchStart}
+        onTouchEnd={handleDragTouchEnd}
+      >
         {/* Mobile Top Drag Handle: tap or swipe to toggle height */}
         <button
           type="button"
           onClick={() => setIsFullScreen((prev) => !prev)}
-          onTouchStart={handleDragTouchStart}
-          onTouchEnd={handleDragTouchEnd}
           className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
           title={t("toggleSheetHeight")}
           aria-label={t("toggleSheetHeight")}

@@ -104,7 +104,7 @@ export function AvailableRoutesCard({
         // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
         "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isFullScreen
-          ? "h-[94dvh] max-h-[94dvh]"
+          ? "h-[calc(100dvh-4.75rem)] max-h-[calc(100dvh-4.75rem)]"
           : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
         className,
       )}
@@ -113,15 +113,17 @@ export function AvailableRoutesCard({
       <button
         type="button"
         onClick={() => setIsFullScreen((prev) => !prev)}
-        onTouchStart={handleDragTouchStart}
-        onTouchEnd={handleDragTouchEnd}
         className="mx-auto h-1.5 w-12 -mt-1 mb-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
         title={t("toggleSheetHeight")}
         aria-label={t("toggleSheetHeight")}
       />
 
       {/* Card Header (Fixed at top) */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3 shrink-0">
+      <div
+        className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3 shrink-0 touch-pan-y"
+        onTouchStart={handleDragTouchStart}
+        onTouchEnd={handleDragTouchEnd}
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary border border-primary/25 shadow-none">
             <RouteIcon className="size-4.5" />

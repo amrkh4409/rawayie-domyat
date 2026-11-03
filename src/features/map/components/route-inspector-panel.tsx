@@ -48,7 +48,7 @@ export function RouteInspectorPanel({
     if (touchStartY === null) return;
     const deltaY = e.changedTouches[0].clientY - touchStartY;
     if (deltaY < -35) {
-      // Swiped up -> expand to full-screen
+      // Swiped up -> expand to full-screen below navbar
       setIsFullScreen(true);
     } else if (deltaY > 35) {
       // Swiped down -> if full-screen reduce to half; if already half, collapse to bottom bar
@@ -57,6 +57,20 @@ export function RouteInspectorPanel({
       } else {
         setIsExpanded(false);
       }
+    }
+    setTouchStartY(null);
+  };
+
+  const handleCollapsedTouchStart = (e: React.TouchEvent) => {
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleCollapsedTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY === null) return;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (deltaY < -30) {
+      // Swiped UP on collapsed bar -> expand to half sheet
+      setIsExpanded(true);
     }
     setTouchStartY(null);
   };
@@ -99,7 +113,7 @@ export function RouteInspectorPanel({
           ? cn(
               "p-3.5 sm:p-5 overflow-hidden",
               isFullScreen
-                ? "h-[94dvh] max-h-[94dvh]"
+                ? "h-[calc(100dvh-4.75rem)] max-h-[calc(100dvh-4.75rem)]"
                 : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
             )
           : "p-2.5 sm:p-5 gap-2 sm:gap-3.5 sm:max-h-[calc(100dvh-9.5rem)] sm:overflow-hidden",
@@ -108,7 +122,11 @@ export function RouteInspectorPanel({
     >
       {/* ── MOBILE COLLAPSED BAR (< sm) ── */}
       {!isExpanded && (
-        <div className="flex sm:hidden items-center justify-between gap-2 w-full">
+        <div
+          className="flex sm:hidden items-center justify-between gap-2 w-full touch-pan-y"
+          onTouchStart={handleCollapsedTouchStart}
+          onTouchEnd={handleCollapsedTouchEnd}
+        >
           {/* Summary Tap Area */}
           <button
             type="button"
@@ -193,13 +211,15 @@ export function RouteInspectorPanel({
         )}
       >
         {/* Pinned Header (Drag handle + Title, Badges & Actions) */}
-        <div className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5">
+        <div
+          className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5 touch-pan-y"
+          onTouchStart={handleDragTouchStart}
+          onTouchEnd={handleDragTouchEnd}
+        >
           {/* Mobile Drag Handle: tap or swipe to toggle between 55vh and 94dvh full screen */}
           <button
             type="button"
             onClick={() => setIsFullScreen((prev) => !prev)}
-            onTouchStart={handleDragTouchStart}
-            onTouchEnd={handleDragTouchEnd}
             className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
             title={isFullScreen ? t("collapseRoute") : t("expandRoute")}
             aria-label={isFullScreen ? t("collapseRoute") : t("expandRoute")}

@@ -1053,7 +1053,36 @@ describe("Map Feature Components", () => {
     // Toggle full screen via drag handle
     const dragHandle = screen.getByLabelText("toggleSheetHeight");
     fireEvent.click(dragHandle);
-    expect(rootPanel.className).toContain("h-[94dvh]");
+    expect(rootPanel.className).toContain("h-[calc(100dvh-4.75rem)]");
+  });
+
+  it("SelectedPlacePanel supports smooth swipe up to full height and swipe down to close", () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <SelectedPlacePanel
+        place={mockPlace}
+        onClose={onClose}
+        onRequestDirections={vi.fn()}
+      />,
+    );
+
+    const rootPanel = container.firstChild as HTMLElement;
+    const pinnedHeader = rootPanel.querySelector(".shrink-0.border-b") as HTMLElement;
+
+    // Swipe UP on half sheet -> expands to full sheet below navbar
+    fireEvent.touchStart(pinnedHeader, { touches: [{ clientY: 400 }] });
+    fireEvent.touchEnd(pinnedHeader, { changedTouches: [{ clientY: 300 }] });
+    expect(rootPanel.className).toContain("h-[calc(100dvh-4.75rem)]");
+
+    // Swipe DOWN on full sheet -> reduces back to half sheet
+    fireEvent.touchStart(pinnedHeader, { touches: [{ clientY: 300 }] });
+    fireEvent.touchEnd(pinnedHeader, { changedTouches: [{ clientY: 400 }] });
+    expect(rootPanel.className).not.toContain("h-[calc(100dvh-4.75rem)]");
+
+    // Swipe DOWN on half sheet -> smoothly closes panel
+    fireEvent.touchStart(pinnedHeader, { touches: [{ clientY: 400 }] });
+    fireEvent.touchEnd(pinnedHeader, { changedTouches: [{ clientY: 480 }] });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("RouteInspectorPanel pins header and expands content body in full screen", () => {
@@ -1083,7 +1112,7 @@ describe("Map Feature Components", () => {
     const dragHandles = screen.getAllByLabelText("expandRoute");
     const dragHandle = dragHandles[dragHandles.length - 1];
     fireEvent.click(dragHandle);
-    expect(rootPanel.className).toContain("h-[94dvh]");
+    expect(rootPanel.className).toContain("h-[calc(100dvh-4.75rem)]");
   });
 
   it("TransportPanel pins header with mode tabs and allows steps to expand in full screen", () => {
@@ -1135,7 +1164,7 @@ describe("Map Feature Components", () => {
     const dragHandles = screen.getAllByLabelText("expandDirections");
     const dragHandle = dragHandles[dragHandles.length - 1];
     fireEvent.click(dragHandle);
-    expect(rootPanel.className).toContain("h-[94dvh]");
+    expect(rootPanel.className).toContain("h-[calc(100dvh-4.75rem)]");
   });
 
   it("ConfirmDialog renders conflict alert for active directions or transit route", () => {
