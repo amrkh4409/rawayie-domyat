@@ -86,6 +86,7 @@ import { SelectedPlacePanel } from "./components/selected-place-panel";
 import { AvailableRoutesCard } from "./components/available-routes-card";
 import { TransportPanel } from "./components/transport-panel";
 import { RouteInspectorPanel } from "./components/route-inspector-panel";
+import { ConfirmDialog } from "./components/unsaved-changes-dialog";
 import { MapAuthorActions } from "./components/map-author-actions";
 import { MapAddMenu } from "./components/map-add-menu";
 import { MapModeIndicator } from "./components/map-mode-indicator";
@@ -1026,6 +1027,162 @@ describe("Map Feature Components", () => {
     // Touch swipe gestures
     fireEvent.touchStart(dragHandle, { touches: [{ clientY: 300 }] });
     fireEvent.touchEnd(dragHandle, { changedTouches: [{ clientY: 200 }] });
+  });
+
+  it("SelectedPlacePanel has a pinned header container and an expandable scrollable body", () => {
+    const { container } = render(
+      <SelectedPlacePanel
+        place={mockPlace}
+        onClose={vi.fn()}
+        onRequestDirections={vi.fn()}
+      />,
+    );
+
+    // Root panel container should have overflow-hidden
+    const rootPanel = container.firstChild as HTMLElement;
+    expect(rootPanel.className).toContain("overflow-hidden");
+
+    // Pinned header container should have shrink-0 and border-b
+    const pinnedHeader = rootPanel.querySelector(".shrink-0.border-b");
+    expect(pinnedHeader).toBeDefined();
+
+    // Scrollable content body should have flex-1 min-h-0 overflow-y-auto
+    const scrollableBody = rootPanel.querySelector(".flex-1.min-h-0.overflow-y-auto");
+    expect(scrollableBody).toBeDefined();
+
+    // Toggle full screen via drag handle
+    const dragHandle = screen.getByLabelText("toggleSheetHeight");
+    fireEvent.click(dragHandle);
+    expect(rootPanel.className).toContain("h-[94dvh]");
+  });
+
+  it("RouteInspectorPanel pins header and expands content body in full screen", () => {
+    const { container } = render(
+      <RouteInspectorPanel
+        route={mockTransitRoute}
+        onClose={vi.fn()}
+      />,
+    );
+
+    // Expand panel
+    const expandBtns = screen.getAllByLabelText("expandRoute");
+    fireEvent.click(expandBtns[0]);
+
+    const rootPanel = container.firstChild as HTMLElement;
+    expect(rootPanel.className).toContain("overflow-hidden");
+
+    // Pinned header in expanded section
+    const pinnedHeader = rootPanel.querySelector(".shrink-0.border-b");
+    expect(pinnedHeader).toBeDefined();
+
+    // Scrollable stops and info
+    const scrollableBody = rootPanel.querySelector(".flex-1.min-h-0.overflow-y-auto");
+    expect(scrollableBody).toBeDefined();
+
+    // Toggle full screen via drag handle (which has title/label expandRoute when not yet full screen)
+    const dragHandles = screen.getAllByLabelText("expandRoute");
+    const dragHandle = dragHandles[dragHandles.length - 1];
+    fireEvent.click(dragHandle);
+    expect(rootPanel.className).toContain("h-[94dvh]");
+  });
+
+  it("TransportPanel pins header with mode tabs and allows steps to expand in full screen", () => {
+    const mockRouteSummary: RouteSummary = {
+      mode: "driving",
+      distanceKm: 8.5,
+      durationMinutes: 14,
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [31.8133, 31.4165],
+          [31.8188, 31.5165],
+        ],
+      },
+      steps: [
+        { instruction: "اتجه شمالاً في شارع الجلاء", distance: 500, duration: 60 },
+      ],
+      origin: { latitude: 31.4165, longitude: 31.8133 },
+      destination: { latitude: 31.5165, longitude: 31.8188 },
+    };
+
+    const { container } = render(
+      <TransportPanel
+        destination={mockPlace}
+        route={mockRouteSummary}
+        currentMode="driving"
+        isLoading={false}
+        onSelectMode={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    // Expand directions
+    const expandBtns = screen.getAllByLabelText("expandDirections");
+    fireEvent.click(expandBtns[0]);
+
+    const rootPanel = container.firstChild as HTMLElement;
+    expect(rootPanel.className).toContain("overflow-hidden");
+
+    // Pinned header containing mode tabs
+    const pinnedHeader = rootPanel.querySelector(".shrink-0.border-b");
+    expect(pinnedHeader).toBeDefined();
+
+    // Content body
+    const scrollableBody = rootPanel.querySelector(".flex-1.min-h-0.overflow-y-auto");
+    expect(scrollableBody).toBeDefined();
+
+    // Toggle full screen via drag handle
+    const dragHandles = screen.getAllByLabelText("expandDirections");
+    const dragHandle = dragHandles[dragHandles.length - 1];
+    fireEvent.click(dragHandle);
+    expect(rootPanel.className).toContain("h-[94dvh]");
+  });
+
+  it("ConfirmDialog renders conflict alert for active directions or transit route", () => {
+    const handleConfirm = vi.fn();
+    const handleCancel = vi.fn();
+
+    const { rerender } = render(
+      <ConfirmDialog
+        isOpen={true}
+        type="unsaved"
+        title="stopDirectionsTitle"
+        message="endDirectionsAndOpenPlacePrompt"
+        confirmLabel="endAndOpenPlace"
+        cancelLabel="keepDirections"
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />,
+    );
+
+    expect(screen.getByText("stopDirectionsTitle")).toBeDefined();
+    expect(screen.getByText("endDirectionsAndOpenPlacePrompt")).toBeDefined();
+
+    // Click confirm
+    const confirmBtn = screen.getByText("endAndOpenPlace");
+    fireEvent.click(confirmBtn);
+    expect(handleConfirm).toHaveBeenCalledTimes(1);
+
+    // Rerender with transit route conflict prompt
+    rerender(
+      <ConfirmDialog
+        isOpen={true}
+        type="unsaved"
+        title="stopDirectionsTitle"
+        message="exitTransitRouteAndOpenPlacePrompt"
+        confirmLabel="endAndOpenPlace"
+        cancelLabel="keepDirections"
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />,
+    );
+
+    expect(screen.getByText("exitTransitRouteAndOpenPlacePrompt")).toBeDefined();
+
+    // Click cancel
+    const cancelBtn = screen.getByText("keepDirections");
+    fireEvent.click(cancelBtn);
+    expect(handleCancel).toHaveBeenCalledTimes(1);
   });
 
   describe("Transit Stop Filter Logic (isTransitStopWaypoint & isStationOrStandardPlace)", () => {

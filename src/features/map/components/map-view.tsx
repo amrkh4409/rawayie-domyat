@@ -88,6 +88,7 @@ import { AvailableRoutesCard } from "./available-routes-card";
 import { RouteInspectorPanel } from "./route-inspector-panel";
 import { TransportPanel } from "./transport-panel";
 import { MapAuthorActions } from "./map-author-actions";
+import { ConfirmDialog } from "./unsaved-changes-dialog";
 
 type MapMode =
   | "NORMAL"
@@ -399,6 +400,10 @@ export default function MapView({
 
   // Selected transit route state
   const [selectedTransitRouteSlug, setSelectedTransitRouteSlug] = useState<string | null>(null);
+  const selectedTransitRouteSlugRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedTransitRouteSlugRef.current = selectedTransitRouteSlug;
+  }, [selectedTransitRouteSlug]);
   const { data: selectedTransitRoute } = useTransportRouteDetail(
     selectedTransitRouteSlug,
     uiLocale,
@@ -447,6 +452,15 @@ export default function MapView({
 
   // Directions & Routing state
   const [isNavigating, setIsNavigating] = useState(false);
+  const isNavigatingRef = useRef(false);
+  useEffect(() => {
+    isNavigatingRef.current = isNavigating;
+  }, [isNavigating]);
+
+  // Pending place conflict when user selects another place while navigating or inspecting transit route
+  const [pendingPlaceForConflict, setPendingPlaceForConflict] =
+    useState<PlaceFlatView | null>(null);
+
   const [transportMode, setTransportMode] = useState<TransportMode>("driving");
   const [routeData, setRouteData] = useState<RouteSummary | null>(null);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
@@ -620,6 +634,12 @@ export default function MapView({
       ) {
         return;
       }
+
+      // If directions or transit route are active, keep bottom sheet open on empty map tap
+      if (isNavigatingRef.current || selectedTransitRouteSlugRef.current) {
+        return;
+      }
+
       setSelectedPlace(null);
     });
 
@@ -888,6 +908,27 @@ export default function MapView({
     }
   }, [mapMode, drawnStops, isMapReady, selectedTransitRoute, routeData]);
 
+  // Safe place selection handler with directions/transit route conflict check
+  const handleAttemptSelectPlace = useCallback(
+    (place: PlaceFlatView) => {
+      const isNavActive = isNavigatingRef.current;
+      const isCurrentDest = place.id === selectedPlaceRef.current?.id;
+      const isTransitRouteActive = Boolean(selectedTransitRouteSlugRef.current);
+
+      if ((isNavActive && !isCurrentDest) || isTransitRouteActive) {
+        setPendingPlaceForConflict(place);
+        return;
+      }
+      setSelectedPlace(place);
+      mapInstanceRef.current?.flyTo({
+        center: [place.longitude, place.latitude],
+        zoom: Math.max(mapInstanceRef.current?.getZoom() || 14.5, 14.5),
+        duration: 800,
+      });
+    },
+    [],
+  );
+
   // Update Place Markers (only genuine stations and standard places are rendered on main map)
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -914,12 +955,7 @@ export default function MapView({
               handleAddExistingPlaceAsStop(p);
               return;
             }
-            setSelectedPlace(p);
-            map.flyTo({
-              center: [p.longitude, p.latitude],
-              zoom: Math.max(map.getZoom(), 14.5),
-              duration: 800,
-            });
+            handleAttemptSelectPlace(p);
           },
           visibility,
         );
@@ -941,7 +977,7 @@ export default function MapView({
         markersMapRef.current.delete(id);
       }
     });
-  }, [isMapReady, visiblePlaces, selectedPlace, handleAddExistingPlaceAsStop]);
+  }, [isMapReady, visiblePlaces, selectedPlace, handleAddExistingPlaceAsStop, handleAttemptSelectPlace]);
 
   // Camera animation when selected category changes or places filter
   const prevSelectedCategoryRef = useRef<string | undefined>(selectedCategoryId);
@@ -1344,6 +1380,28 @@ export default function MapView({
     stopMarkersRef.current = [];
   };
 
+  const handleConfirmSwitchPlace = () => {
+    if (!pendingPlaceForConflict) return;
+    const target = pendingPlaceForConflict;
+    setPendingPlaceForConflict(null);
+    if (isNavigating) {
+      handleExitRoute();
+    }
+    if (selectedTransitRouteSlug) {
+      handleClearTransitRoute();
+    }
+    setSelectedPlace(target);
+    mapInstanceRef.current?.flyTo({
+      center: [target.longitude, target.latitude],
+      zoom: Math.max(mapInstanceRef.current?.getZoom() || 14.5, 15),
+      duration: 800,
+    });
+  };
+
+  const handleCancelSwitchPlace = () => {
+    setPendingPlaceForConflict(null);
+  };
+
   const handleFitTransitRoute = () => {
     if (!mapInstanceRef.current || !selectedTransitRoute) return;
     const coords = selectedTransitRoute.geometry?.coordinates ?? [];
@@ -1633,12 +1691,7 @@ export default function MapView({
   };
 
   const handleSelectPlaceFromSearch = (place: PlaceFlatView) => {
-    setSelectedPlace(place);
-    mapInstanceRef.current?.flyTo({
-      center: [place.longitude, place.latitude],
-      zoom: 15.5,
-      duration: 1000,
-    });
+    handleAttemptSelectPlace(place);
   };
 
   return (
@@ -1868,6 +1921,26 @@ export default function MapView({
         destinationName={selectedPlace?.name || undefined}
         onConfirmStop={handleConfirmStopDirections}
         onKeepDirections={handleKeepDirections}
+      />
+
+      {/* Navigation or Transit Route Place Selection Conflict Alert */}
+      <ConfirmDialog
+        isOpen={Boolean(pendingPlaceForConflict)}
+        type="unsaved"
+        title={t("stopDirectionsTitle")}
+        message={
+          selectedTransitRouteSlug
+            ? t("exitTransitRouteAndOpenPlacePrompt", {
+                placeName: pendingPlaceForConflict?.name || "",
+              })
+            : t("endDirectionsAndOpenPlacePrompt", {
+                placeName: pendingPlaceForConflict?.name || "",
+              })
+        }
+        confirmLabel={t("endAndOpenPlace")}
+        cancelLabel={t("keepDirections")}
+        onConfirm={handleConfirmSwitchPlace}
+        onCancel={handleCancelSwitchPlace}
       />
     </div>
   );

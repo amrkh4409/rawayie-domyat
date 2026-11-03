@@ -127,17 +127,17 @@ export function TransportPanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col bg-background/85 dark:bg-background/90 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        "pointer-events-auto flex flex-col bg-background/85 dark:bg-background/90 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-hidden z-30 shrink-0",
         // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
         "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isExpanded
           ? cn(
-              "p-3.5 sm:p-5 gap-3.5 sm:gap-4",
+              "p-3.5 sm:p-5 overflow-hidden",
               isFullScreen
                 ? "h-[94dvh] max-h-[94dvh]"
                 : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
             )
-          : "p-2.5 sm:p-5 sm:max-h-[calc(100dvh-9.5rem)] sm:gap-4",
+          : "p-2.5 sm:p-5 sm:max-h-[calc(100dvh-9.5rem)] sm:overflow-hidden",
         className,
       )}
     >
@@ -237,112 +237,118 @@ export function TransportPanel({
       {/* ── EXPANDED / DESKTOP VIEW ── */}
       <div
         className={cn(
-          "flex-col gap-3.5 w-full",
+          "flex-col w-full min-h-0 flex-1",
           isExpanded ? "flex" : "hidden sm:flex",
         )}
       >
-        {/* Mobile Drag Handle: tap or swipe to toggle height */}
-        <button
-          type="button"
-          onClick={() => setIsFullScreen((prev) => !prev)}
-          onTouchStart={handleDragTouchStart}
-          onTouchEnd={handleDragTouchEnd}
-          className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
-          title={isFullScreen ? t("collapseDirections") : t("expandDirections")}
-          aria-label={isFullScreen ? t("collapseDirections") : t("expandDirections")}
-        />
+        {/* Pinned Header (Drag handle + Title, Status & Mode Selector) */}
+        <div className="shrink-0 flex flex-col gap-2.5 border-b border-white/15 dark:border-white/10 pb-2.5">
+          {/* Mobile Drag Handle: tap or swipe to toggle height */}
+          <button
+            type="button"
+            onClick={() => setIsFullScreen((prev) => !prev)}
+            onTouchStart={handleDragTouchStart}
+            onTouchEnd={handleDragTouchEnd}
+            className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+            title={isFullScreen ? t("collapseDirections") : t("expandDirections")}
+            aria-label={isFullScreen ? t("collapseDirections") : t("expandDirections")}
+          />
 
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Navigation className="size-4" />
+          {/* Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Navigation className="size-4" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-foreground">
+                  {t("directions")}
+                </h3>
+                <p className="line-clamp-1 text-xs text-muted-foreground">
+                  {destination.name}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-sm text-foreground">
-                {t("directions")}
-              </h3>
-              <p className="line-clamp-1 text-xs text-muted-foreground">
-                {destination.name}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-1.5">
-            {onRecenterUser && !isTrackingUser && (
-              <button
-                type="button"
-                onClick={onRecenterUser}
-                className="flex size-8 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 backdrop-blur-md shadow-none transition-colors cursor-pointer"
-                title={t("recenterOnMe")}
-                aria-label={t("recenterOnMe")}
-              >
-                <LocateFixed className="size-3.5" />
-              </button>
-            )}
-
-            {onFitRoute && (
-              <button
-                type="button"
-                onClick={onFitRoute}
-                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-                title={t("fitRoute")}
-                aria-label={t("fitRoute")}
-              >
-                <Compass className="size-3.5" />
-              </button>
-            )}
-
-            {/* Collapse on mobile */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsExpanded(false);
-                setIsFullScreen(false);
-              }}
-              className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-              title={t("collapseDirections")}
-              aria-label={t("collapseDirections")}
-            >
-              <ChevronDown className="size-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-              aria-label={t("close")}
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Mode Selector Tabs */}
-        <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 backdrop-blur-md p-1 shadow-none">
-          {(
-            [
-              { mode: "driving", label: t("driving"), icon: Car },
-              { mode: "walking", label: t("walking"), icon: Footprints },
-              { mode: "cycling", label: t("cycling"), icon: Bike },
-            ] as const
-          ).map(({ mode, label, icon: Icon }) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => onSelectMode(mode)}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer shadow-none",
-                currentMode === mode
-                  ? "bg-background/80 text-primary border border-white/20 dark:border-white/10 backdrop-blur-md"
-                  : "text-muted-foreground hover:text-foreground",
+            <div className="flex items-center gap-1.5">
+              {onRecenterUser && !isTrackingUser && (
+                <button
+                  type="button"
+                  onClick={onRecenterUser}
+                  className="flex size-8 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                  title={t("recenterOnMe")}
+                  aria-label={t("recenterOnMe")}
+                >
+                  <LocateFixed className="size-3.5" />
+                </button>
               )}
-            >
-              <Icon className="size-4" />
-              <span>{label}</span>
-            </button>
-          ))}
+
+              {onFitRoute && (
+                <button
+                  type="button"
+                  onClick={onFitRoute}
+                  className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                  title={t("fitRoute")}
+                  aria-label={t("fitRoute")}
+                >
+                  <Compass className="size-3.5" />
+                </button>
+              )}
+
+              {/* Collapse on mobile */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExpanded(false);
+                  setIsFullScreen(false);
+                }}
+                className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                title={t("collapseDirections")}
+                aria-label={t("collapseDirections")}
+              >
+                <ChevronDown className="size-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                aria-label={t("close")}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Mode Selector Tabs */}
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/15 dark:border-white/10 bg-background/40 backdrop-blur-md p-1 shadow-none">
+            {(
+              [
+                { mode: "driving", label: t("driving"), icon: Car },
+                { mode: "walking", label: t("walking"), icon: Footprints },
+                { mode: "cycling", label: t("cycling"), icon: Bike },
+              ] as const
+            ).map(({ mode, label, icon: Icon }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onSelectMode(mode)}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer shadow-none",
+                  currentMode === mode
+                    ? "bg-background/80 text-primary border border-white/20 dark:border-white/10 backdrop-blur-md"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-4" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Scrollable Body Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain flex flex-col gap-3.5 pt-2.5 pr-0.5">
 
         {/* Route Calculation Status */}
         {isLoading ? (
@@ -413,7 +419,12 @@ export function TransportPanel({
 
             {/* Turn-by-Turn Steps Preview */}
             {route.steps.length > 0 && (
-              <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto pe-1 scrollbar-thin">
+              <div
+                className={cn(
+                  "flex flex-col gap-1.5 pe-1",
+                  isFullScreen ? "max-h-none" : "max-h-48 overflow-y-auto scrollbar-thin",
+                )}
+              >
                 {route.steps.map((step, idx) => (
                   <div
                     key={idx}
@@ -457,5 +468,6 @@ export function TransportPanel({
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 }

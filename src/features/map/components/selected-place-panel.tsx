@@ -241,7 +241,7 @@ export function SelectedPlacePanel({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col gap-3.5 sm:gap-4 bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-y-auto scrollbar-thin overscroll-contain z-30 shrink-0",
+        "pointer-events-auto flex flex-col bg-background/85 dark:bg-background/90 p-3.5 sm:p-5 shadow-none backdrop-blur-2xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-start-4 w-full sm:w-[380px] md:w-[410px] overflow-hidden z-30 shrink-0",
         // Full width edge-to-edge on mobile, rounded-3xl floating card on desktop
         "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isFullScreen
@@ -250,87 +250,92 @@ export function SelectedPlacePanel({
         className,
       )}
     >
-      {/* Mobile Top Drag Handle: tap or swipe to toggle height */}
-      <button
-        type="button"
-        onClick={() => setIsFullScreen((prev) => !prev)}
-        onTouchStart={handleDragTouchStart}
-        onTouchEnd={handleDragTouchEnd}
-        className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
-        title={t("toggleSheetHeight")}
-        aria-label={t("toggleSheetHeight")}
-      />
-      {/* Top Header / Actions & Close Button */}
-      <div className="flex items-center justify-between gap-2">
-        {/* Category Badge */}
-        <div className="flex items-center gap-1.5 rounded-full border border-white/20 dark:border-white/10 bg-background/60 px-3 py-1 text-xs font-bold shadow-none backdrop-blur-md">
-          <span
-            className="size-2 rounded-full"
-            style={{ backgroundColor: place.category.color || "#0075ff" }}
-          />
-          <span className="text-foreground">{place.category.name}</span>
-        </div>
+      {/* ── PINNED HEADER (drag handle + category & top actions) ── */}
+      <div className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5">
+        {/* Mobile Top Drag Handle: tap or swipe to toggle height */}
+        <button
+          type="button"
+          onClick={() => setIsFullScreen((prev) => !prev)}
+          onTouchStart={handleDragTouchStart}
+          onTouchEnd={handleDragTouchEnd}
+          className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+          title={t("toggleSheetHeight")}
+          aria-label={t("toggleSheetHeight")}
+        />
+        {/* Top Header / Actions & Close Button */}
+        <div className="flex items-center justify-between gap-2">
+          {/* Category Badge */}
+          <div className="flex items-center gap-1.5 rounded-full border border-white/20 dark:border-white/10 bg-background/60 px-3 py-1 text-xs font-bold shadow-none backdrop-blur-md">
+            <span
+              className="size-2 rounded-full"
+              style={{ backgroundColor: place.category.color || "#0075ff" }}
+            />
+            <span className="text-foreground">{place.category.name}</span>
+          </div>
 
-        {/* Header Right Actions */}
-        <div className="flex items-center gap-1.5">
-          {/* 3-dots Menu for authorized users (Edit / Delete) */}
-          {isAuthorized && (
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-                title={t("authorActions")}
-                aria-label={t("authorActions")}
-                aria-expanded={isMenuOpen}
-              >
-                <MoreVertical className="size-4" />
-              </button>
+          {/* Header Right Actions */}
+          <div className="flex items-center gap-1.5">
+            {/* 3-dots Menu for authorized users (Edit / Delete) */}
+            {isAuthorized && (
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                  title={t("authorActions")}
+                  aria-label={t("authorActions")}
+                  aria-expanded={isMenuOpen}
+                >
+                  <MoreVertical className="size-4" />
+                </button>
 
-              {isMenuOpen && (
-                <div className="absolute end-0 top-full mt-1.5 z-50 flex w-36 flex-col gap-0.5 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      onEditPlace?.(place);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-                  >
-                    <Edit2 className="size-3.5" />
-                    <span>{t("editPlace")}</span>
-                  </button>
+                {isMenuOpen && (
+                  <div className="absolute end-0 top-full mt-1.5 z-50 flex w-36 flex-col gap-0.5 rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 p-1.5 shadow-xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        onEditPlace?.(place);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                    >
+                      <Edit2 className="size-3.5" />
+                      <span>{t("editPlace")}</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      setShowDeleteConfirm(true);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="size-3.5" />
-                    <span>{t("deletePlace")}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        setShowDeleteConfirm(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span>{t("deletePlace")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-            aria-label={t("close")}
-          >
-            <X className="size-4" />
-          </button>
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+              aria-label={t("close")}
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* ── PHOTO CAROUSEL CONTAINER (4:3 on mobile with min-h-[220px], 16:9 on desktop) ── */}
-      <div
+      {/* ── SCROLLABLE BODY (expands to fill space when sheet is expanded/fullscreen) ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain flex flex-col gap-3.5 pt-2.5 pr-0.5">
+        {/* ── PHOTO CAROUSEL CONTAINER (4:3 on mobile with min-h-[220px], 16:9 on desktop) ── */}
+        <div
         className="group/carousel relative aspect-[4/3] min-h-[220px] sm:aspect-video sm:min-h-0 w-full overflow-hidden rounded-2xl border border-white/15 dark:border-white/10 bg-muted/50 shadow-none select-none cursor-pointer"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -552,6 +557,7 @@ export function SelectedPlacePanel({
             <ExternalLink className="size-4 text-primary" />
           </a>
         </div>
+      </div>
       </div>
 
       {/* ── FULLSCREEN LIGHTBOX PHOTO VIEWER (Edge-to-Edge Portal & Theme Compatible) ── */}

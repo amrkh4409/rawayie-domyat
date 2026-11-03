@@ -97,12 +97,12 @@ export function RouteInspectorPanel({
         "rounded-t-3xl rounded-b-none sm:rounded-3xl border-t border-x-0 border-b-0 sm:border border-white/20 dark:border-white/10",
         isExpanded
           ? cn(
-              "p-3.5 sm:p-5 gap-3.5 overflow-y-auto scrollbar-thin overscroll-contain",
+              "p-3.5 sm:p-5 overflow-hidden",
               isFullScreen
                 ? "h-[94dvh] max-h-[94dvh]"
                 : "max-h-[min(55vh,480px)] sm:max-h-[calc(100dvh-9.5rem)] sm:h-auto",
             )
-          : "p-2.5 sm:p-5 gap-2 sm:gap-3.5 sm:max-h-[calc(100dvh-9.5rem)] sm:overflow-y-auto sm:scrollbar-thin sm:overscroll-contain",
+          : "p-2.5 sm:p-5 gap-2 sm:gap-3.5 sm:max-h-[calc(100dvh-9.5rem)] sm:overflow-hidden",
         className,
       )}
     >
@@ -188,83 +188,89 @@ export function RouteInspectorPanel({
       {/* ── EXPANDED / DESKTOP VIEW ── */}
       <div
         className={cn(
-          "flex-col gap-3.5 w-full",
+          "flex-col w-full min-h-0 flex-1",
           isExpanded ? "flex" : "hidden sm:flex",
         )}
       >
-        {/* Mobile Drag Handle: tap or swipe to toggle between 55vh and 94dvh full screen */}
-        <button
-          type="button"
-          onClick={() => setIsFullScreen((prev) => !prev)}
-          onTouchStart={handleDragTouchStart}
-          onTouchEnd={handleDragTouchEnd}
-          className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
-          title={isFullScreen ? t("collapseRoute") : t("expandRoute")}
-          aria-label={isFullScreen ? t("collapseRoute") : t("expandRoute")}
-        />
+        {/* Pinned Header (Drag handle + Title, Badges & Actions) */}
+        <div className="shrink-0 flex flex-col gap-2 border-b border-white/15 dark:border-white/10 pb-2.5">
+          {/* Mobile Drag Handle: tap or swipe to toggle between 55vh and 94dvh full screen */}
+          <button
+            type="button"
+            onClick={() => setIsFullScreen((prev) => !prev)}
+            onTouchStart={handleDragTouchStart}
+            onTouchEnd={handleDragTouchEnd}
+            className="mx-auto h-1.5 w-12 -mt-1 mb-0.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/60 active:scale-95 transition-all sm:hidden cursor-pointer shrink-0"
+            title={isFullScreen ? t("collapseRoute") : t("expandRoute")}
+            aria-label={isFullScreen ? t("collapseRoute") : t("expandRoute")}
+          />
 
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/15 dark:border-white/10 pb-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <div
-              className="flex size-8 shrink-0 items-center justify-center rounded-xl text-white shadow-none"
-              style={{ backgroundColor: route.color || "#2563eb" }}
-            >
-              {getTransportIcon(route.transportType)}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  {getTransportBadgeText(route.transportType)}
-                </span>
-                <span className="size-1 rounded-full bg-muted-foreground/40" />
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  {route.stops.length} {t("stopsCount")}
-                </span>
+          {/* Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl text-white shadow-none"
+                style={{ backgroundColor: route.color || "#2563eb" }}
+              >
+                {getTransportIcon(route.transportType)}
               </div>
-              <h3 className="line-clamp-1 font-bold font-heading text-sm text-foreground">
-                {route.name}
-              </h3>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {getTransportBadgeText(route.transportType)}
+                  </span>
+                  <span className="size-1 rounded-full bg-muted-foreground/40" />
+                  <span className="text-[10px] font-medium text-muted-foreground">
+                    {route.stops.length} {t("stopsCount")}
+                  </span>
+                </div>
+                <h3 className="line-clamp-1 font-bold font-heading text-sm text-foreground">
+                  {route.name}
+                </h3>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {onFitRoute && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {onFitRoute && (
+                <button
+                  type="button"
+                  onClick={onFitRoute}
+                  className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                  title={t("fitRoute")}
+                  aria-label={t("fitRoute")}
+                >
+                  <Compass className="size-3.5" />
+                </button>
+              )}
+
+              {/* Collapse on mobile */}
               <button
                 type="button"
-                onClick={onFitRoute}
-                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-                title={t("fitRoute")}
-                aria-label={t("fitRoute")}
+                onClick={() => {
+                  setIsExpanded(false);
+                  setIsFullScreen(false);
+                }}
+                className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                title={t("collapseRoute")}
+                aria-label={t("collapseRoute")}
               >
-                <Compass className="size-3.5" />
+                <ChevronDown className="size-4" />
               </button>
-            )}
 
-            {/* Collapse on mobile */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsExpanded(false);
-                setIsFullScreen(false);
-              }}
-              className="flex sm:hidden size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-              title={t("collapseRoute")}
-              aria-label={t("collapseRoute")}
-            >
-              <ChevronDown className="size-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
-              aria-label={t("close")}
-            >
-              <X className="size-4" />
-            </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex size-8 items-center justify-center rounded-full border border-white/15 dark:border-white/10 bg-background/50 text-muted-foreground hover:bg-background/80 hover:text-foreground backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                aria-label={t("close")}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
           </div>
         </div>
+
+        {/* Scrollable Content Body (Via, metrics, schedule, stops timeline, exit button) */}
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin overscroll-contain flex flex-col gap-3.5 pt-2.5 pr-0.5">
 
         {/* Via / Corridor note */}
         {route.via && (
@@ -395,5 +401,6 @@ export function RouteInspectorPanel({
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 }
