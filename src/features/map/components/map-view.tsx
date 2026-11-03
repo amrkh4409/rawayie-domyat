@@ -46,6 +46,13 @@ import type {
 import type { RouteCoordinates, RouteSummary, TransportMode } from "../types";
 import { fetchMapboxRoute, fetchMultiStopMapboxRoute } from "../services/mapbox-directions";
 import {
+  calculateDistanceMeters,
+  findClosestPointOnPolyline,
+  calculateRemainingEtaMinutes,
+  isOffRoute,
+  hasArrivedAtDestination,
+} from "../utils/route-tracker";
+import {
   useTransportRoutes,
   useTransportRouteDetail,
   useHubRoutes,
@@ -444,6 +451,19 @@ export default function MapView({
   const [isRouteLoading, setIsRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
 
+  // Live Navigation State
+  const baseRouteRef = useRef<RouteSummary | null>(null);
+  const lastRouteFetchTimeRef = useRef<number>(0);
+  const lastRouteFetchCoordsRef = useRef<Coordinates | null>(null);
+  const isFetchingRouteRef = useRef<boolean>(false);
+  const [isTrackingUser, setIsTrackingUser] = useState(true);
+  const [isArrived, setIsArrived] = useState(false);
+  const [isRerouting, setIsRerouting] = useState(false);
+  const [liveRouteStats, setLiveRouteStats] = useState<{
+    distanceKm: number;
+    durationMinutes: number;
+  } | null>(null);
+
   // Geolocation
   const {
     location: userLocation,
@@ -531,6 +551,14 @@ export default function MapView({
       const currentZoom = map.getZoom();
       currentZoomTierRef.current = getZoomTier(currentZoom);
       updateMarkerRepresentations(currentZoom);
+    });
+
+    map.on("dragstart", () => {
+      setIsTrackingUser(false);
+    });
+
+    map.on("touchstart", () => {
+      setIsTrackingUser(false);
     });
 
     map.on("error", (e) => {
@@ -956,12 +984,17 @@ export default function MapView({
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    if (userMarkerRef.current) {
-      userMarkerRef.current.remove();
-      userMarkerRef.current = null;
+    if (!userLocation) {
+      if (userMarkerRef.current) {
+        userMarkerRef.current.remove();
+        userMarkerRef.current = null;
+      }
+      return;
     }
 
-    if (userLocation) {
+    if (userMarkerRef.current) {
+      userMarkerRef.current.setLngLat([userLocation.longitude, userLocation.latitude]);
+    } else {
       const el = document.createElement("div");
       el.className = "relative flex size-6 items-center justify-center";
       el.innerHTML = `
@@ -975,13 +1008,15 @@ export default function MapView({
 
       userMarkerRef.current = marker;
 
-      map.flyTo({
-        center: [userLocation.longitude, userLocation.latitude],
-        zoom: 14.5,
-        duration: 1000,
-      });
+      if (!isNavigating) {
+        map.flyTo({
+          center: [userLocation.longitude, userLocation.latitude],
+          zoom: 14.5,
+          duration: 1000,
+        });
+      }
     }
-  }, [userLocation]);
+  }, [userLocation, isNavigating]);
 
   // Request route calculation - strictly requires valid origin coordinates (no silent Damietta fallback)
   const calculateRoute = useCallback(
@@ -1012,7 +1047,16 @@ export default function MapView({
         const result = await fetchMapboxRoute(origin, destination, mode);
 
         if (result) {
+          baseRouteRef.current = result;
+          lastRouteFetchTimeRef.current = Date.now();
+          lastRouteFetchCoordsRef.current = originCoords;
           setRouteData(result);
+          setLiveRouteStats({
+            distanceKm: result.distanceKm,
+            durationMinutes: result.durationMinutes,
+          });
+          setIsArrived(false);
+          setIsRerouting(false);
           if (mapInstanceRef.current) {
             renderRouteOnMap(mapInstanceRef.current, result.geometry);
           }
@@ -1026,6 +1070,129 @@ export default function MapView({
       }
     },
     [userLocation, transportMode, t],
+  );
+
+  const handleRecenterOnUser = useCallback(() => {
+    if (!mapInstanceRef.current || !userLocation) return;
+    setIsTrackingUser(true);
+    mapInstanceRef.current.easeTo({
+      center: [userLocation.longitude, userLocation.latitude],
+      zoom: Math.max(mapInstanceRef.current.getZoom(), 15),
+      duration: 800,
+    });
+  }, [userLocation]);
+
+  const handleLocationUpdateWhileNavigating = useCallback(
+    (coords: Coordinates) => {
+      if (!selectedPlaceRef.current) return;
+      const destPlace = selectedPlaceRef.current;
+      const destCoords: RouteCoordinates = {
+        latitude: destPlace.latitude,
+        longitude: destPlace.longitude,
+      };
+
+      // 1. Check arrival (< 25m)
+      if (hasArrivedAtDestination(coords, destCoords, 25)) {
+        setIsArrived(true);
+        setLiveRouteStats({ distanceKm: 0, durationMinutes: 0 });
+        if (mapInstanceRef.current) {
+          clearRouteFromMap(mapInstanceRef.current);
+        }
+        return;
+      }
+
+      setIsArrived(false);
+
+      const baseRoute = baseRouteRef.current;
+      if (!baseRoute || !baseRoute.geometry?.coordinates?.length) return;
+
+      // 2. Project onto polyline
+      const match = findClosestPointOnPolyline(
+        baseRoute.geometry.coordinates as [number, number][],
+        coords,
+      );
+
+      if (!match) return;
+
+      const offRoute = isOffRoute(match.distanceToPolylineMeters, 50);
+      const now = Date.now();
+      const timeSinceLastFetch = now - lastRouteFetchTimeRef.current;
+
+      const distFromLastFetch = lastRouteFetchCoordsRef.current
+        ? calculateDistanceMeters(
+            coords.latitude,
+            coords.longitude,
+            lastRouteFetchCoordsRef.current.latitude,
+            lastRouteFetchCoordsRef.current.longitude,
+          )
+        : Infinity;
+
+      // 3. Re-route if off-route or moved significantly (>45m) with 5s rate limit
+      if (
+        (offRoute || distFromLastFetch > 45) &&
+        timeSinceLastFetch > 5000 &&
+        !isFetchingRouteRef.current
+      ) {
+        isFetchingRouteRef.current = true;
+        setIsRerouting(true);
+        lastRouteFetchTimeRef.current = now;
+        lastRouteFetchCoordsRef.current = coords;
+
+        fetchMapboxRoute(
+          { latitude: coords.latitude, longitude: coords.longitude },
+          destCoords,
+          transportMode,
+        )
+          .then((newRoute) => {
+            if (newRoute) {
+              baseRouteRef.current = newRoute;
+              setRouteData(newRoute);
+              setLiveRouteStats({
+                distanceKm: newRoute.distanceKm,
+                durationMinutes: newRoute.durationMinutes,
+              });
+              if (mapInstanceRef.current) {
+                renderRouteOnMap(mapInstanceRef.current, newRoute.geometry);
+              }
+            }
+          })
+          .catch(() => {
+            // Keep current route on network failure
+          })
+          .finally(() => {
+            isFetchingRouteRef.current = false;
+            setIsRerouting(false);
+          });
+      } else if (!offRoute) {
+        // 4. On-route: immediately update sliced polyline on the map
+        if (mapInstanceRef.current) {
+          renderRouteOnMap(mapInstanceRef.current, {
+            type: "LineString",
+            coordinates: match.remainingCoordinates,
+          });
+        }
+
+        // Live remaining distance & ETA
+        const remKm = Math.round((match.remainingDistanceMeters / 1000) * 10) / 10;
+        const remMins = calculateRemainingEtaMinutes(
+          match.remainingDistanceMeters,
+          baseRoute,
+        );
+        setLiveRouteStats({
+          distanceKm: remKm,
+          durationMinutes: remMins,
+        });
+      }
+
+      // 5. Camera follow if tracking enabled
+      if (isTrackingUser && mapInstanceRef.current) {
+        mapInstanceRef.current.easeTo({
+          center: [coords.longitude, coords.latitude],
+          duration: 600,
+        });
+      }
+    },
+    [transportMode, isTrackingUser],
   );
 
   const handleStartDirections = async (place: PlaceFlatView) => {
@@ -1053,9 +1220,13 @@ export default function MapView({
     }
 
     setIsNavigating(true);
+    setIsTrackingUser(true);
+    setIsArrived(false);
     calculateRoute(place, transportMode, currentCoords);
     startWatchingLocation(
-      undefined,
+      (newCoords) => {
+        handleLocationUpdateWhileNavigating(newCoords);
+      },
       () => {
         setStopDirectionsTrigger("GPS_LOST");
         setShowStopDirectionsDialog(true);
@@ -1070,9 +1241,13 @@ export default function MapView({
       setActiveLocationErrorCode(null);
       if (pendingDirectionPlace) {
         setIsNavigating(true);
+        setIsTrackingUser(true);
+        setIsArrived(false);
         calculateRoute(pendingDirectionPlace, transportMode, coords);
         startWatchingLocation(
-          undefined,
+          (newCoords) => {
+            handleLocationUpdateWhileNavigating(newCoords);
+          },
           () => {
             setStopDirectionsTrigger("GPS_LOST");
             setShowStopDirectionsDialog(true);
@@ -1122,6 +1297,12 @@ export default function MapView({
       clearRouteFromMap(mapInstanceRef.current);
     }
     setRouteData(null);
+    baseRouteRef.current = null;
+    lastRouteFetchCoordsRef.current = null;
+    setLiveRouteStats(null);
+    setIsArrived(false);
+    setIsRerouting(false);
+    setIsTrackingUser(true);
     setIsNavigating(false);
     setRouteError(null);
   };
@@ -1373,6 +1554,10 @@ export default function MapView({
 
   const handleRecenter = () => {
     if (!mapInstanceRef.current) return;
+    if (isNavigating && userLocation) {
+      handleRecenterOnUser();
+      return;
+    }
     mapInstanceRef.current.flyTo({
       center: DAMIETTA_CENTER,
       zoom: DEFAULT_MAP_ZOOM,
@@ -1580,6 +1765,12 @@ export default function MapView({
               error={routeError}
               onClose={handleExitRoute}
               onFitRoute={handleFitActiveRoute}
+              liveDistanceKm={liveRouteStats?.distanceKm}
+              liveDurationMinutes={liveRouteStats?.durationMinutes}
+              isArrived={isArrived}
+              isRerouting={isRerouting}
+              isTrackingUser={isTrackingUser}
+              onRecenterUser={handleRecenterOnUser}
             />
           ) : (
             <>

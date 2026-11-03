@@ -662,13 +662,13 @@
       "multiUploadSuccess": "تم رفع {count} صور بنجاح",
       "setAsCover": "تعيين كصورة رئيسية",
       "coverPhoto": "الصورة الرئيسية",
-    "expandDirections": "عرض التفاصيل والخطوات",
-    "collapseDirections": "تصغير التفاصيل",
-    "fitRoute": "إظهار كامل المسار",
-    "nextPhoto": "الصورة التالية",
-    "prevPhoto": "الصورة السابقة",
-    "viewFullScreen": "عرض ملء الشاشة",
-    "photoCounter": "{current} من {total}",
+      "expandDirections": "عرض التفاصيل والخطوات",
+      "collapseDirections": "تصغير التفاصيل",
+      "fitRoute": "إظهار كامل المسار",
+      "nextPhoto": "الصورة التالية",
+      "prevPhoto": "الصورة السابقة",
+      "viewFullScreen": "عرض ملء الشاشة",
+      "photoCounter": "{current} من {total}",
       "orExternalUrl": "أو إضافة رابط صورة أو فيديو خارجي",
       "externalUrlPlaceholder": "https://... (رابط صورة أو يوتيوب)",
       "attachedMedia": "الوسائط المضافة ({count})",
@@ -686,7 +686,12 @@
       "addressHint": "(العنوان الفعلي أو أقرب معلم)",
       "bilingualContentSubtitle": "أدخل الاسم والأوصاف بالعربية والإنجليزية",
       "contactSubtitle": "بيانات التواصل والروابط الخارجية وساعات العمل الأسبوعية",
-      "mediaSubtitle": "أضف صور المكان أو روابط فيديو يوتيوب لإبراز المعلم"
+      "mediaSubtitle": "أضف صور المكان أو روابط فيديو يوتيوب لإبراز المعلم",
+      "youHaveArrived": "لقد وصلت إلى وجهتك!",
+      "recenterOnMe": "إعادة التوسيط على موقعي",
+      "recalculatingRoute": "جارٍ إعادة حساب المسار...",
+      "completeTrip": "إنهاء الرحلة",
+      "meters": "متر"
     },
     "placeCategories": {
       "title": "أقسام وتصنيفات الأماكن",
@@ -1922,6 +1927,11 @@
     "nextPhoto": "الصورة التالية",
     "prevPhoto": "الصورة السابقة",
     "viewFullScreen": "عرض ملء الشاشة",
-    "photoCounter": "{current} من {total}"
+    "photoCounter": "{current} من {total}",
+    "youHaveArrived": "لقد وصلت إلى وجهتك!",
+    "recenterOnMe": "إعادة التوسيط على موقعي",
+    "recalculatingRoute": "جارٍ إعادة حساب المسار...",
+    "completeTrip": "إنهاء الرحلة",
+    "meters": "متر"
   }
 }

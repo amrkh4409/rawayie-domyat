@@ -662,13 +662,13 @@
       "multiUploadSuccess": "Successfully uploaded {count} photos",
       "setAsCover": "Set as cover photo",
       "coverPhoto": "Cover photo",
-    "expandDirections": "Show details & steps",
-    "collapseDirections": "Hide steps",
-    "fitRoute": "Fit route on map",
-    "nextPhoto": "Next photo",
-    "prevPhoto": "Previous photo",
-    "viewFullScreen": "View full screen",
-    "photoCounter": "{current} of {total}",
+      "expandDirections": "Show details & steps",
+      "collapseDirections": "Hide steps",
+      "fitRoute": "Fit route on map",
+      "nextPhoto": "Next photo",
+      "prevPhoto": "Previous photo",
+      "viewFullScreen": "View full screen",
+      "photoCounter": "{current} of {total}",
       "orExternalUrl": "Or add external image / video URL",
       "externalUrlPlaceholder": "https://... (image URL or YouTube link)",
       "attachedMedia": "Attached Media ({count})",
@@ -686,7 +686,12 @@
       "addressHint": "(Physical address or nearest landmark)",
       "bilingualContentSubtitle": "Enter name and descriptions in Arabic and English",
       "contactSubtitle": "Contact information, external links, and weekly hours",
-      "mediaSubtitle": "Add place photos or YouTube videos to highlight the landmark"
+      "mediaSubtitle": "Add place photos or YouTube videos to highlight the landmark",
+      "youHaveArrived": "You have arrived at your destination!",
+      "recenterOnMe": "Re-center on my location",
+      "recalculatingRoute": "Recalculating route...",
+      "completeTrip": "Complete trip",
+      "meters": "m"
     },
     "placeCategories": {
       "title": "Place Categories",
@@ -1922,6 +1927,11 @@
     "nextPhoto": "Next photo",
     "prevPhoto": "Previous photo",
     "viewFullScreen": "View full screen",
-    "photoCounter": "{current} of {total}"
+    "photoCounter": "{current} of {total}",
+    "youHaveArrived": "You have arrived at your destination!",
+    "recenterOnMe": "Re-center on my location",
+    "recalculatingRoute": "Recalculating route...",
+    "completeTrip": "Complete trip",
+    "meters": "m"
   }
 }

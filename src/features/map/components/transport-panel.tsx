@@ -4,12 +4,14 @@ import { useState } from "react";
 import {
   Bike,
   Car,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
   ExternalLink,
   Footprints,
   Loader2,
+  LocateFixed,
   Navigation,
   X,
 } from "lucide-react";
@@ -29,6 +31,12 @@ interface TransportPanelProps {
   onClose: () => void;
   onFitRoute?: () => void;
   className?: string;
+  liveDistanceKm?: number | null;
+  liveDurationMinutes?: number | null;
+  isArrived?: boolean;
+  isRerouting?: boolean;
+  isTrackingUser?: boolean;
+  onRecenterUser?: () => void;
 }
 
 export function TransportPanel({
@@ -41,6 +49,12 @@ export function TransportPanel({
   onClose,
   onFitRoute,
   className,
+  liveDistanceKm,
+  liveDurationMinutes,
+  isArrived = false,
+  isRerouting = false,
+  isTrackingUser = true,
+  onRecenterUser,
 }: TransportPanelProps) {
   const t = useTranslations("map");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -49,7 +63,29 @@ export function TransportPanel({
     destination.googleMapsUrl ||
     `https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}`;
 
+  const effectiveDistanceKm =
+    typeof liveDistanceKm === "number"
+      ? liveDistanceKm
+      : route?.distanceKm ?? null;
+
+  const effectiveDurationMinutes =
+    typeof liveDurationMinutes === "number"
+      ? liveDurationMinutes
+      : route?.durationMinutes ?? null;
+
+  const formatDistance = (distKm: number | null) => {
+    if (distKm === null) return "";
+    if (distKm < 1) {
+      const meters = Math.max(0, Math.round(distKm * 1000));
+      return `${meters} ${t("meters")}`;
+    }
+    return `${distKm.toFixed(1)} ${t("km")}`;
+  };
+
   const formatDuration = (mins: number) => {
+    if (mins <= 0) {
+      return `0 ${t("min")}`;
+    }
     if (mins < 60) {
       return `${mins} ${t("min")}`;
     }
@@ -92,9 +128,13 @@ export function TransportPanel({
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
-                {route ? (
+                {isArrived ? (
+                  <span className="font-extrabold text-xs text-emerald-600 dark:text-emerald-400 font-heading">
+                    {t("youHaveArrived")}
+                  </span>
+                ) : effectiveDurationMinutes !== null ? (
                   <span className="font-extrabold text-sm text-foreground font-heading">
-                    {formatDuration(route.durationMinutes)}
+                    {formatDuration(effectiveDurationMinutes)}
                   </span>
                 ) : isLoading ? (
                   <span className="text-xs font-semibold text-primary flex items-center gap-1">
@@ -102,10 +142,13 @@ export function TransportPanel({
                     {t("calculatingRoute")}
                   </span>
                 ) : null}
-                {route && (
+                {!isArrived && effectiveDistanceKm !== null && (
                   <span className="text-xs text-muted-foreground font-medium">
-                    ({route.distanceKm} {t("km")})
+                    ({formatDistance(effectiveDistanceKm)})
                   </span>
+                )}
+                {isRerouting && (
+                  <span className="size-2 rounded-full bg-amber-500 animate-ping" />
                 )}
               </div>
               <p className="line-clamp-1 text-[11px] text-muted-foreground truncate">
@@ -116,6 +159,18 @@ export function TransportPanel({
 
           {/* Quick Action Buttons */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {onRecenterUser && !isTrackingUser && (
+              <button
+                type="button"
+                onClick={onRecenterUser}
+                className="flex size-8 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                title={t("recenterOnMe")}
+                aria-label={t("recenterOnMe")}
+              >
+                <LocateFixed className="size-3.5" />
+              </button>
+            )}
+
             {onFitRoute && (
               <button
                 type="button"
@@ -183,6 +238,18 @@ export function TransportPanel({
           </div>
 
           <div className="flex items-center gap-1.5">
+            {onRecenterUser && !isTrackingUser && (
+              <button
+                type="button"
+                onClick={onRecenterUser}
+                className="flex size-8 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 backdrop-blur-md shadow-none transition-colors cursor-pointer"
+                title={t("recenterOnMe")}
+                aria-label={t("recenterOnMe")}
+              >
+                <LocateFixed className="size-3.5" />
+              </button>
+            )}
+
             {onFitRoute && (
               <button
                 type="button"
@@ -255,14 +322,48 @@ export function TransportPanel({
           </div>
         ) : route ? (
           <div className="flex flex-col gap-3">
+            {/* Arrival Banner */}
+            {isArrived && (
+              <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-600 dark:text-emerald-400 backdrop-blur-md animate-in fade-in zoom-in-95">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs">
+                    <Check className="size-4" />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-bold text-xs text-foreground">
+                      {t("youHaveArrived")}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground truncate">
+                      {destination.name}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-bold transition-all shadow-none cursor-pointer shrink-0"
+                >
+                  {t("completeTrip")}
+                </button>
+              </div>
+            )}
+
             {/* Summary Box */}
             <div className="flex items-center justify-between rounded-2xl border border-primary/25 bg-primary/5 p-3 text-foreground backdrop-blur-md shadow-none">
               <div>
-                <span className="text-xs text-muted-foreground">
-                  {t("duration")}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground">
+                    {t("duration")}
+                  </span>
+                  {isRerouting && (
+                    <span className="text-[10px] text-amber-500 font-semibold animate-pulse flex items-center gap-0.5">
+                      <Loader2 className="size-2.5 animate-spin" />
+                      {t("recalculatingRoute")}
+                    </span>
+                  )}
+                </div>
                 <p className="text-xl font-extrabold text-primary font-heading">
-                  {formatDuration(route.durationMinutes)}
+                  {formatDuration(effectiveDurationMinutes ?? route.durationMinutes)}
                 </p>
               </div>
 
@@ -271,7 +372,7 @@ export function TransportPanel({
                   {t("distance")}
                 </span>
                 <p className="text-lg font-bold text-foreground">
-                  {route.distanceKm} {t("km")}
+                  {formatDistance(effectiveDistanceKm ?? route.distanceKm)}
                 </p>
               </div>
             </div>

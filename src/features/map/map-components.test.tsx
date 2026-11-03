@@ -554,6 +554,101 @@ describe("Map Feature Components", () => {
     fireEvent.click(collapseButtons[0]);
   });
 
+  it("TransportPanel renders live dynamic distance in meters and ETA when navigating", () => {
+    const mockRoute: RouteSummary = {
+      mode: "driving",
+      distanceKm: 5.0,
+      durationMinutes: 12,
+      geometry: { type: "LineString", coordinates: [] },
+      steps: [],
+      origin: { latitude: 31.4165, longitude: 31.8133 },
+      destination: { latitude: 31.42, longitude: 31.82 },
+    };
+
+    render(
+      <TransportPanel
+        destination={mockPlace}
+        route={mockRoute}
+        currentMode="driving"
+        onSelectMode={vi.fn()}
+        isLoading={false}
+        onClose={vi.fn()}
+        liveDistanceKm={0.45}
+        liveDurationMinutes={2}
+        isRerouting={true}
+      />,
+    );
+
+    // Live meters distance (< 1km) and live ETA should be rendered
+    expect(screen.getAllByText(/450/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("2 min").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("recalculatingRoute")).toBeDefined();
+  });
+
+  it("TransportPanel renders arrival state banner and handles trip completion", () => {
+    const onClose = vi.fn();
+    const mockRoute: RouteSummary = {
+      mode: "driving",
+      distanceKm: 0.02,
+      durationMinutes: 0,
+      geometry: { type: "LineString", coordinates: [] },
+      steps: [],
+      origin: { latitude: 31.4165, longitude: 31.8133 },
+      destination: { latitude: 31.42, longitude: 31.82 },
+    };
+
+    render(
+      <TransportPanel
+        destination={mockPlace}
+        route={mockRoute}
+        currentMode="driving"
+        onSelectMode={vi.fn()}
+        isLoading={false}
+        onClose={onClose}
+        isArrived={true}
+      />,
+    );
+
+    expect(screen.getAllByText("youHaveArrived").length).toBeGreaterThanOrEqual(1);
+    const completeBtn = screen.getByText("completeTrip");
+    expect(completeBtn).toBeDefined();
+
+    fireEvent.click(completeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("TransportPanel renders re-center on user button when tracking is paused", () => {
+    const onRecenterUser = vi.fn();
+    const mockRoute: RouteSummary = {
+      mode: "driving",
+      distanceKm: 3.2,
+      durationMinutes: 8,
+      geometry: { type: "LineString", coordinates: [] },
+      steps: [],
+      origin: { latitude: 31.4165, longitude: 31.8133 },
+      destination: { latitude: 31.42, longitude: 31.82 },
+    };
+
+    render(
+      <TransportPanel
+        destination={mockPlace}
+        route={mockRoute}
+        currentMode="driving"
+        onSelectMode={vi.fn()}
+        isLoading={false}
+        onClose={vi.fn()}
+        isTrackingUser={false}
+        onRecenterUser={onRecenterUser}
+      />,
+    );
+
+    const recenterButtons = screen.getAllByTitle("recenterOnMe");
+    expect(recenterButtons.length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(recenterButtons[0]);
+    expect(onRecenterUser).toHaveBeenCalledTimes(1);
+  });
+
   it("MapAuthorActions renders button for authorized editor role", () => {
     render(<MapAuthorActions />);
     expect(screen.getByText("suggestPlace")).toBeDefined();
