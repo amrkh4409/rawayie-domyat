@@ -239,21 +239,27 @@ function createStopMarkerElement(
   isOriginOrDest: boolean,
   color = "#0075ff",
   onClick?: () => void,
+  isDraggable = false,
+  dragTooltip?: string,
 ) {
   const el = document.createElement("div");
-  el.className =
-    "group relative flex items-center justify-center cursor-pointer rawaya-stop-marker";
+  el.className = cn(
+    "group relative flex items-center justify-center rawaya-stop-marker select-none",
+    isDraggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
+  );
 
   const badgeBg = isOriginOrDest
     ? "text-white font-black ring-2 ring-white/80"
     : "text-white font-bold ring-2 ring-white/40";
+
+  const tooltipText = dragTooltip ? `${name} • ${dragTooltip}` : name;
 
   el.innerHTML = `
     <div class="flex size-6 items-center justify-center rounded-full text-[11px] border-2 border-white shadow-none transition-transform duration-200 group-hover:scale-125 ${badgeBg}" style="background-color: ${color};">
       ${stopNumber}
     </div>
     <div class="pointer-events-none absolute bottom-full mb-2 hidden whitespace-nowrap rounded-xl border border-white/20 dark:border-white/10 bg-background/95 px-2.5 py-1 text-xs font-bold text-foreground backdrop-blur-xl shadow-none group-hover:block z-50">
-      ${name}
+      ${tooltipText}
     </div>
   `;
 
@@ -515,6 +521,8 @@ export default function MapView({
         tempId: `stop-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         placeId: place.id,
         name: place.name || t("unnamedPlace") || "Place",
+        nameAr: place.name || undefined,
+        nameEn: place.name || undefined,
         longitude: place.longitude,
         latitude: place.latitude,
         stopType: isFirst ? "ORIGIN" : "REGULAR",
@@ -605,11 +613,14 @@ export default function MapView({
         }
         const currentStops = drawnStopsRef.current;
         const isFirst = currentStops.length === 0;
+        const stopNum = currentStops.length + 1;
         const newStop: DrawnStop = {
           tempId: `stop-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-          name: `${t("intermediateStop")} ${currentStops.length + 1}`,
-          longitude: e.lngLat.lng,
-          latitude: e.lngLat.lat,
+          name: `${t("intermediateStop")} ${stopNum}`,
+          nameAr: `محطة توقف ${stopNum}`,
+          nameEn: `Transit Stop ${stopNum}`,
+          longitude: Number(e.lngLat.lng.toFixed(6)),
+          latitude: Number(e.lngLat.lat.toFixed(6)),
           stopType: isFirst ? "ORIGIN" : "REGULAR",
         };
         const updated = [...currentStops, newStop];
@@ -868,14 +879,52 @@ export default function MapView({
               duration: 600,
             });
           },
+          true,
+          t("dragStopToAdjust"),
         );
 
         const marker = new mapboxgl.Marker({
           element: el,
+          draggable: true,
           anchor: "center",
         })
           .setLngLat([stop.longitude, stop.latitude])
           .addTo(map);
+
+        marker.on("drag", () => {
+          const lngLat = marker.getLngLat();
+          const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+          if (source && drawnStopsRef.current.length >= 2) {
+            const currentCoordinates = drawnStopsRef.current.map((s, sIdx) =>
+              sIdx === idx ? [lngLat.lng, lngLat.lat] : [s.longitude, s.latitude],
+            );
+            source.setData({
+              type: "Feature",
+              properties: {},
+              geometry: {
+                type: "LineString",
+                coordinates: currentCoordinates,
+              },
+            });
+          }
+        });
+
+        marker.on("dragend", () => {
+          const lngLat = marker.getLngLat();
+          const newLng = Number(lngLat.lng.toFixed(6));
+          const newLat = Number(lngLat.lat.toFixed(6));
+          setDrawnStops((prev) =>
+            prev.map((s, sIdx) => {
+              if (sIdx !== idx) return s;
+              return {
+                ...s,
+                placeId: undefined,
+                longitude: newLng,
+                latitude: newLat,
+              };
+            }),
+          );
+        });
 
         drawnStopMarkersRef.current.push(marker);
       });
@@ -1504,6 +1553,8 @@ export default function MapView({
       tempId: s.id,
       placeId: s.place?.id,
       name: s.place?.name || `Stop ${s.sequence}`,
+      nameAr: s.place?.name || undefined,
+      nameEn: s.place?.name || undefined,
       longitude: s.place ? s.place.longitude : DAMIETTA_CENTER[0],
       latitude: s.place ? s.place.latitude : DAMIETTA_CENTER[1],
       stopType: s.stopType,
@@ -1590,6 +1641,12 @@ export default function MapView({
       return { ...s, stopType: "REGULAR" as const };
     });
     setDrawnStops(updated);
+  };
+
+  const handleUpdateDrawnStop = (index: number, updatedStop: Partial<DrawnStop>) => {
+    setDrawnStops((prev) =>
+      prev.map((s, idx) => (idx === index ? { ...s, ...updatedStop } : s)),
+    );
   };
 
   const handleSavePlace = async (body: CreatePlaceBody) => {
@@ -1813,6 +1870,7 @@ export default function MapView({
             onReorderStops={handleReorderDrawnStops}
             onRemoveStop={handleRemoveDrawnStop}
             onAddExistingPlaceAsStop={handleAddExistingPlaceAsStop}
+            onUpdateStop={handleUpdateDrawnStop}
             onSave={handleSaveTransportRoute}
             onCancel={handleCancelMode}
           />

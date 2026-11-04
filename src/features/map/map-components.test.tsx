@@ -76,6 +76,22 @@ vi.mock("@/providers/session-provider", () => ({
   }),
 }));
 
+const mockCreatePlace = vi.fn().mockImplementation(async (body) => ({
+  id: "created-place-id",
+  ...body,
+}));
+vi.mock("@/lib/api/places", () => ({
+  createPlace: (...args: unknown[]) => mockCreatePlace(...args),
+}));
+
+vi.mock("./services/mapbox-directions", () => ({
+  fetchMultiStopMapboxRoute: vi.fn().mockResolvedValue({
+    geometry: { type: "LineString", coordinates: [[31.8, 31.4], [31.81, 31.41]] },
+    distanceKm: 2.5,
+    durationMinutes: 6,
+  }),
+}));
+
 import type { PlaceFlatView } from "@/types/api/place";
 import type { PlaceCategoryView } from "@/types/api/place-category";
 import { createPlaceMarkerElement } from "./components/place-marker-element";
@@ -91,6 +107,10 @@ import { MapAuthorActions } from "./components/map-author-actions";
 import { MapAddMenu } from "./components/map-add-menu";
 import { MapModeIndicator } from "./components/map-mode-indicator";
 import { MapPlaceEditorPanel } from "./components/map-place-editor-panel";
+import {
+  MapTransportDrawerPanel,
+  type DrawnStop,
+} from "./components/map-transport-drawer-panel";
 import type { RouteSummary } from "./types";
 import type { TransportRouteFlatView } from "@/types/api/transport";
 import type { TransportRouteDetailView } from "@/types/api/transport";
@@ -1378,6 +1398,166 @@ describe("Map Feature Components", () => {
         "div.grid.grid-cols-2 span.truncate",
       );
       expect(mediaCaptions[0]?.textContent).toContain("lighthouse.webp");
+    });
+  });
+
+  describe("MapTransportDrawerPanel Stop Renaming & Bilingual Translations", () => {
+    const initialStops: DrawnStop[] = [
+      {
+        tempId: "stop-1",
+        name: "محطة توقف 1",
+        nameAr: "محطة توقف 1",
+        nameEn: "Transit Stop 1",
+        longitude: 31.8144,
+        latitude: 31.4172,
+        stopType: "ORIGIN",
+      },
+      {
+        tempId: "stop-2",
+        name: "محطة توقف 2",
+        nameAr: "محطة توقف 2",
+        nameEn: "Transit Stop 2",
+        longitude: 31.82,
+        latitude: 31.42,
+        stopType: "DESTINATION",
+      },
+    ];
+
+    it("renders stops list and expands inline editor on edit button click", () => {
+      const handleReorder = vi.fn();
+      const handleRemove = vi.fn();
+      const handleAddPlace = vi.fn();
+      const handleUpdate = vi.fn();
+      const handleSave = vi.fn().mockResolvedValue(undefined);
+      const handleCancel = vi.fn();
+
+      render(
+        <MapTransportDrawerPanel
+          stops={initialStops}
+          availablePlaces={[]}
+          onReorderStops={handleReorder}
+          onRemoveStop={handleRemove}
+          onAddExistingPlaceAsStop={handleAddPlace}
+          onUpdateStop={handleUpdate}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />,
+      );
+
+      // Verify stop names are rendered
+      expect(screen.getByText("محطة توقف 1")).toBeDefined();
+      expect(screen.getByText("محطة توقف 2")).toBeDefined();
+
+      // Find edit buttons
+      const editButtons = screen.getAllByRole("button", { name: "editStop" });
+      expect(editButtons.length).toBe(2);
+
+      // Click edit button for stop 1
+      fireEvent.click(editButtons[0]);
+
+      // Verify inputs for Arabic and English names are displayed
+      expect(screen.getByText("stopNameAr")).toBeDefined();
+      expect(screen.getByText("stopNameEn")).toBeDefined();
+      expect(screen.getByText("stopNotes")).toBeDefined();
+
+      // Change Arabic Name
+      const arInput = screen.getByPlaceholderText("stopNameArPlaceholder") as HTMLInputElement;
+      fireEvent.change(arInput, { target: { value: "موقف الشهابية" } });
+
+      expect(handleReorder).toHaveBeenCalled();
+      expect(handleUpdate).toHaveBeenCalledWith(0, expect.objectContaining({ nameAr: "موقف الشهابية" }));
+
+      // Click "Done" button to collapse editor
+      const doneBtn = screen.getByRole("button", { name: "done" });
+      fireEvent.click(doneBtn);
+
+      // Inputs should now be collapsed
+      expect(screen.queryByPlaceholderText("stopNameArPlaceholder")).toBeNull();
+    });
+
+    it("uses custom Arabic and English names when creating places on route save", async () => {
+      mockCreatePlace.mockClear();
+      const customStops: DrawnStop[] = [
+        {
+          tempId: "stop-1",
+          name: "موقف عزب النهضة",
+          nameAr: "موقف عزب النهضة",
+          nameEn: "Azab El Nahda Station",
+          longitude: 31.8144,
+          latitude: 31.4172,
+          stopType: "ORIGIN",
+        },
+        {
+          tempId: "stop-2",
+          name: "موقف الشهابية",
+          nameAr: "موقف الشهابية",
+          nameEn: "Shehabeya Station",
+          longitude: 31.82,
+          latitude: 31.42,
+          stopType: "DESTINATION",
+        },
+      ];
+
+      const handleSave = vi.fn().mockResolvedValue(undefined);
+
+      render(
+        <MapTransportDrawerPanel
+          stops={customStops}
+          availablePlaces={[mockPlace]}
+          onReorderStops={vi.fn()}
+          onRemoveStop={vi.fn()}
+          onAddExistingPlaceAsStop={vi.fn()}
+          onSave={handleSave}
+          onCancel={vi.fn()}
+        />,
+      );
+
+      // Proceed to details (Step 2)
+      const continueBtn = screen.getByText("continueToDetails");
+      fireEvent.click(continueBtn);
+
+      // Fill in required Arabic route name
+      await waitFor(() => {
+        expect(screen.getByText("transportType")).toBeDefined();
+      });
+
+      const routeNameInput = screen.getByPlaceholderText("مثال: خط دمياط - رأس البر (أتوبيس)");
+      fireEvent.change(routeNameInput, { target: { value: "خط الشهابية - عزب النهضة" } });
+
+      // Click save button
+      const saveBtn = screen.getByText("save");
+      fireEvent.click(saveBtn);
+
+      await waitFor(() => {
+        expect(mockCreatePlace).toHaveBeenCalledTimes(2);
+      });
+
+      // Verify custom bilingual translations passed to createPlace for Stop 1
+      expect(mockCreatePlace).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          translations: [
+            { locale: "AR", name: "موقف عزب النهضة" },
+            { locale: "EN", name: "Azab El Nahda Station" },
+          ],
+        }),
+      );
+
+      // Verify custom bilingual translations passed to createPlace for Stop 2
+      expect(mockCreatePlace).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          translations: [
+            { locale: "AR", name: "موقف الشهابية" },
+            { locale: "EN", name: "Shehabeya Station" },
+          ],
+        }),
+      );
+
+      // Verify onSave payload was submitted
+      await waitFor(() => {
+        expect(handleSave).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

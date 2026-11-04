@@ -14,6 +14,7 @@ import {
   Flag,
   Loader2,
   MapPin,
+  Pencil,
   Play,
   Plus,
   Route as RouteIcon,
@@ -41,6 +42,8 @@ export interface DrawnStop {
   tempId: string;
   placeId?: string;
   name: string;
+  nameAr?: string;
+  nameEn?: string;
   longitude: number;
   latitude: number;
   stopType: "ORIGIN" | "REGULAR" | "DESTINATION" | "TRANSFER";
@@ -56,6 +59,7 @@ interface MapTransportDrawerPanelProps {
   onReorderStops: (newStops: DrawnStop[]) => void;
   onRemoveStop: (index: number) => void;
   onAddExistingPlaceAsStop: (place: PlaceFlatView) => void;
+  onUpdateStop?: (index: number, updatedStop: Partial<DrawnStop>) => void;
   onSave: (body: CreateTransportRouteBody) => Promise<void>;
   onCancel: () => void;
   className?: string;
@@ -78,6 +82,7 @@ export function MapTransportDrawerPanel({
   onReorderStops,
   onRemoveStop,
   onAddExistingPlaceAsStop,
+  onUpdateStop,
   onSave,
   onCancel,
   className,
@@ -87,9 +92,25 @@ export function MapTransportDrawerPanel({
 
   // Steps: "stops" (Phase 1) or "info" (Phase 2)
   const [step, setStep] = useState<"stops" | "info">("stops");
+  const [expandedStopId, setExpandedStopId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"ar" | "en">("ar");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
+
+  const handleUpdateStopData = (index: number, updates: Partial<DrawnStop>) => {
+    const updated = stops.map((s, idx) => {
+      if (idx !== index) return s;
+      const merged = { ...s, ...updates };
+      if (updates.nameAr !== undefined || updates.nameEn !== undefined) {
+        merged.name = updates.nameAr?.trim() || updates.nameEn?.trim() || merged.name;
+      }
+      return merged;
+    });
+    onReorderStops(updated);
+    if (onUpdateStop) {
+      onUpdateStop(index, updates);
+    }
+  };
 
   // Line Information Form
   const [transportType, setTransportType] = useState<TransportType>(
@@ -202,6 +223,8 @@ export function MapTransportDrawerPanel({
         const stop = stops[i];
         if (!stop.placeId) {
           try {
+            const finalNameAr = stop.nameAr?.trim() || stop.name || `محطة توقف ${i + 1}`;
+            const finalNameEn = stop.nameEn?.trim() || `Transit Stop ${i + 1}`;
             const created = await createPlace({
               status: "PUBLISHED",
               categoryId: transportCatId || "",
@@ -210,11 +233,11 @@ export function MapTransportDrawerPanel({
               translations: [
                 {
                   locale: "AR",
-                  name: stop.name || `محطة توقف ${i + 1}`,
+                  name: finalNameAr,
                 },
                 {
                   locale: "EN",
-                  name: `Transit Stop ${i + 1}`,
+                  name: finalNameEn,
                 },
               ],
             });
@@ -402,72 +425,176 @@ export function MapTransportDrawerPanel({
               {stops.map((stop, idx) => {
                 const isFirst = idx === 0;
                 const isLast = idx === stops.length - 1;
+                const isExpanded = expandedStopId === stop.tempId;
 
                 return (
                   <div
                     key={stop.tempId}
-                    className="flex items-center justify-between gap-2 rounded-2xl border border-white/15 dark:border-white/10 bg-background/50 p-2.5 backdrop-blur-md"
+                    className={cn(
+                      "flex flex-col rounded-2xl border border-white/15 dark:border-white/10 bg-background/50 backdrop-blur-md transition-all overflow-hidden",
+                      isExpanded && "ring-1 ring-primary/40 bg-background/70 shadow-sm",
+                    )}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {/* Badge (Start, End, or Stop Number) */}
-                      <span
-                        className={cn(
-                          "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-none",
-                          isFirst
-                            ? "bg-emerald-600"
-                            : isLast
-                              ? "bg-rose-600"
-                              : "bg-blue-600",
-                        )}
-                      >
-                        {isFirst ? <Play className="size-3 fill-current" /> : isLast ? <Flag className="size-3 fill-current" /> : idx + 1}
-                      </span>
+                    <div className="flex items-center justify-between gap-2 p-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {/* Badge (Start, End, or Stop Number) */}
+                        <span
+                          className={cn(
+                            "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-none",
+                            isFirst
+                              ? "bg-emerald-600"
+                              : isLast
+                                ? "bg-rose-600"
+                                : "bg-blue-600",
+                          )}
+                        >
+                          {isFirst ? <Play className="size-3 fill-current" /> : isLast ? <Flag className="size-3 fill-current" /> : idx + 1}
+                        </span>
 
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-xs text-foreground truncate">
-                          {stop.name}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground truncate">
-                          {isFirst
-                            ? `🟢 ${t("startPoint")}`
-                            : isLast
-                              ? `🔴 ${t("endPoint")}`
-                              : `🔵 ${t("intermediateStop")} #${idx + 1}`}
-                        </span>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-bold text-xs text-foreground truncate">
+                            {stop.name}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground truncate">
+                            {isFirst
+                              ? `🟢 ${t("startPoint")}`
+                              : isLast
+                                ? `🔴 ${t("endPoint")}`
+                                : `🔵 ${t("intermediateStop")} #${idx + 1}`}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Actions: Edit, Move Up/Down, Remove */}
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedStopId(isExpanded ? null : stop.tempId)}
+                          title={t("editStop")}
+                          aria-label={t("editStop")}
+                          className={cn(
+                            "rounded-lg p-1.5 transition-colors cursor-pointer",
+                            isExpanded
+                              ? "bg-primary text-white"
+                              : "text-muted-foreground hover:bg-background/80 hover:text-foreground",
+                          )}
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isFirst}
+                          onClick={() => handleMoveStop(idx, "up")}
+                          title={t("moveUp")}
+                          aria-label={t("moveUp")}
+                          className="rounded-lg p-1 text-muted-foreground hover:bg-background/80 hover:text-foreground disabled:opacity-20 cursor-pointer"
+                        >
+                          <ArrowUp className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isLast}
+                          onClick={() => handleMoveStop(idx, "down")}
+                          title={t("moveDown")}
+                          aria-label={t("moveDown")}
+                          className="rounded-lg p-1 text-muted-foreground hover:bg-background/80 hover:text-foreground disabled:opacity-20 cursor-pointer"
+                        >
+                          <ArrowDown className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (expandedStopId === stop.tempId) {
+                              setExpandedStopId(null);
+                            }
+                            onRemoveStop(idx);
+                          }}
+                          title={t("removeStop")}
+                          aria-label={t("removeStop")}
+                          className="rounded-lg p-1 text-destructive/80 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
                       </div>
                     </div>
 
-                    {/* Up / Down / Remove Actions */}
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        disabled={isFirst}
-                        onClick={() => handleMoveStop(idx, "up")}
-                        title={t("moveUp")}
-                        className="rounded-lg p-1 text-muted-foreground hover:bg-background/80 hover:text-foreground disabled:opacity-20 cursor-pointer"
-                      >
-                        <ArrowUp className="size-3.5" />
-                      </button>
+                    {/* Expandable Stop Details Editor */}
+                    {isExpanded && (
+                      <div className="border-t border-white/10 p-3 pt-2.5 flex flex-col gap-2.5 bg-background/40 animate-in fade-in slide-in-from-top-1 duration-200">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {/* Arabic Name */}
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[11px] font-bold text-foreground">
+                              {t("stopNameAr")}
+                            </label>
+                            <input
+                              type="text"
+                              dir="rtl"
+                              value={stop.nameAr ?? stop.name ?? ""}
+                              onChange={(e) =>
+                                handleUpdateStopData(idx, {
+                                  nameAr: e.target.value,
+                                  name: e.target.value.trim() || stop.nameEn || stop.name,
+                                })
+                              }
+                              placeholder={t("stopNameArPlaceholder")}
+                              className="h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20"
+                            />
+                          </div>
 
-                      <button
-                        type="button"
-                        disabled={isLast}
-                        onClick={() => handleMoveStop(idx, "down")}
-                        title={t("moveDown")}
-                        className="rounded-lg p-1 text-muted-foreground hover:bg-background/80 hover:text-foreground disabled:opacity-20 cursor-pointer"
-                      >
-                        <ArrowDown className="size-3.5" />
-                      </button>
+                          {/* English Name */}
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[11px] font-bold text-foreground">
+                              {t("stopNameEn")}
+                            </label>
+                            <input
+                              type="text"
+                              dir="ltr"
+                              value={stop.nameEn ?? ""}
+                              onChange={(e) =>
+                                handleUpdateStopData(idx, {
+                                  nameEn: e.target.value,
+                                  name: stop.nameAr?.trim() || e.target.value.trim() || stop.name,
+                                })
+                              }
+                              placeholder={t("stopNameEnPlaceholder")}
+                              className="h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20"
+                            />
+                          </div>
+                        </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onRemoveStop(idx)}
-                        title={t("removeStop")}
-                        className="rounded-lg p-1 text-destructive/80 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
+                        {/* Notes */}
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[11px] font-bold text-foreground">
+                            {t("stopNotes")}
+                          </label>
+                          <input
+                            type="text"
+                            value={stop.notes ?? ""}
+                            onChange={(e) =>
+                              handleUpdateStopData(idx, { notes: e.target.value })
+                            }
+                            placeholder={t("stopNotesPlaceholder")}
+                            className="h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20"
+                          />
+                        </div>
+
+                        {/* Done Button */}
+                        <div className="flex justify-end pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedStopId(null)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-colors cursor-pointer"
+                          >
+                            <Check className="size-3.5" />
+                            <span>{t("done")}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

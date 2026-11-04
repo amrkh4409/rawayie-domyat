@@ -667,7 +667,6 @@
       "expandRoute": "Show route details & stops",
       "collapseRoute": "Collapse route details",
       "backToPlace": "Back to Place Details",
-    "toggleSheetHeight": "Toggle sheet height",
       "toggleSheetHeight": "Toggle sheet height",
       "fitRoute": "Fit route on map",
       "nextPhoto": "Next photo",
@@ -1944,6 +1943,15 @@
     "recenterOnMe": "Re-center on my location",
     "recalculatingRoute": "Recalculating route...",
     "completeTrip": "Complete trip",
-    "meters": "m"
+    "meters": "m",
+    "editStop": "Edit Stop",
+    "stopNameAr": "Stop Name (Arabic)",
+    "stopNameEn": "Stop Name (English)",
+    "stopNameArPlaceholder": "e.g. Shehabeya Station",
+    "stopNameEnPlaceholder": "e.g. Shehabeya Station",
+    "stopNotes": "Stop Notes",
+    "stopNotesPlaceholder": "Any notes or instructions for this stop...",
+    "done": "Done",
+    "dragStopToAdjust": "Drag stop to adjust its location"
   }
 }

@@ -667,7 +667,6 @@
       "expandRoute": "عرض تفاصيل ومحطات الخط",
       "collapseRoute": "تصغير تفاصيل الخط",
       "backToPlace": "العودة لتفاصيل المكان",
-    "toggleSheetHeight": "تغيير ارتفاع القائمة",
       "toggleSheetHeight": "تغيير ارتفاع القائمة",
       "fitRoute": "إظهار كامل المسار",
       "nextPhoto": "الصورة التالية",
@@ -1944,6 +1943,15 @@
     "recenterOnMe": "إعادة التوسيط على موقعي",
     "recalculatingRoute": "جارٍ إعادة حساب المسار...",
     "completeTrip": "إنهاء الرحلة",
-    "meters": "متر"
+    "meters": "متر",
+    "editStop": "تعديل المحطة",
+    "stopNameAr": "اسم المحطة (بالعربية)",
+    "stopNameEn": "اسم المحطة (بالإنجليزية)",
+    "stopNameArPlaceholder": "مثال: موقف الشهابية",
+    "stopNameEnPlaceholder": "مثال: Shehabeya Station",
+    "stopNotes": "ملاحظات المحطة",
+    "stopNotesPlaceholder": "أي ملاحظات أو إرشادات للمحطة...",
+    "done": "تم",
+    "dragStopToAdjust": "اسحب المحطة لتعديل موقعها"
   }
 }
