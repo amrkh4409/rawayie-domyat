@@ -27,7 +27,7 @@ export function MapAddMenu({
 
   // Close popup if clicked outside
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: MouseEvent | TouchEvent) {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -37,9 +37,11 @@ export function MapAddMenu({
     }
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("touchstart", handleClickOutside);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
     };
   }, [isOpen]);
 
@@ -65,7 +67,7 @@ export function MapAddMenu({
 
       {/* Popover Menu */}
       {isOpen && (
-        <div className="absolute top-full start-0 mt-2 z-40 flex flex-col gap-1.5 min-w-[200px] rounded-2xl border border-white/20 dark:border-white/10 bg-background/85 p-2 shadow-none backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full end-0 mt-2 z-40 flex flex-col gap-1.5 w-56 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/20 dark:border-white/10 bg-background/95 dark:bg-zinc-900/95 p-2 shadow-xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
           <button
             type="button"
             onClick={() => {

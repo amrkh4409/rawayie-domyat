@@ -885,6 +885,11 @@ describe("Map Feature Components", () => {
     expect(screen.getByText("addPlace")).toBeDefined();
     expect(screen.getByText("addTransportLine")).toBeDefined();
 
+    // Verify popover stays in-bounds on mobile by anchoring at end-0
+    const popover = screen.getByText("addPlace").closest(".absolute") as HTMLElement;
+    expect(popover.className).toContain("end-0");
+    expect(popover.className).toContain("max-w-[calc(100vw-2rem)]");
+
     fireEvent.click(screen.getByText("addPlace"));
     expect(onSelectAddPlace).toHaveBeenCalledTimes(1);
 

@@ -1713,7 +1713,7 @@ export default function MapView({
           />
         </div>
       ) : mapMode === "PLACE_EDITING" || mapMode === "TRANSPORT_EDITING" ? null : (
-        <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-20 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
+        <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-30 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
           <div className="flex items-center gap-2">
             <div className="flex-1 pointer-events-auto">
               <MapSearch
