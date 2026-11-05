@@ -1559,5 +1559,61 @@ describe("Map Feature Components", () => {
         expect(handleSave).toHaveBeenCalledTimes(1);
       });
     });
+
+    it("locks name editing and shows linked place badge for stops linked to existing places", () => {
+      const linkedStops: DrawnStop[] = [
+        {
+          tempId: "stop-linked-1",
+          placeId: "p1",
+          name: "موقف عزب النهضة",
+          nameAr: "موقف عزب النهضة",
+          nameEn: "Azab El Nahda Station",
+          longitude: 31.8144,
+          latitude: 31.4172,
+          stopType: "ORIGIN",
+        },
+        {
+          tempId: "stop-custom-2",
+          name: "محطة توقف 2",
+          nameAr: "محطة توقف 2",
+          nameEn: "Transit Stop 2",
+          longitude: 31.82,
+          latitude: 31.42,
+          stopType: "DESTINATION",
+        },
+      ];
+
+      render(
+        <MapTransportDrawerPanel
+          stops={linkedStops}
+          availablePlaces={[]}
+          onReorderStops={vi.fn()}
+          onRemoveStop={vi.fn()}
+          onAddExistingPlaceAsStop={vi.fn()}
+          onSave={vi.fn()}
+          onCancel={vi.fn()}
+        />,
+      );
+
+      // Verify linked place badge is shown for stop 1
+      expect(screen.getByText(/linkedPlaceBadge/)).toBeDefined();
+
+      // Click edit button for stop 1 (linked)
+      const editButtons = screen.getAllByRole("button", { name: "editStop" });
+      fireEvent.click(editButtons[0]);
+
+      // Verify lock warning is shown
+      expect(screen.getByText("linkedPlaceNameLocked")).toBeDefined();
+
+      // Verify Arabic and English name inputs are disabled
+      const arInput = screen.getByPlaceholderText("stopNameArPlaceholder") as HTMLInputElement;
+      const enInput = screen.getByPlaceholderText("stopNameEnPlaceholder") as HTMLInputElement;
+      expect(arInput.disabled).toBe(true);
+      expect(enInput.disabled).toBe(true);
+
+      // Verify notes input is NOT disabled
+      const notesInput = screen.getByPlaceholderText("stopNotesPlaceholder") as HTMLInputElement;
+      expect(notesInput.disabled).toBe(false);
+    });
   });
 });

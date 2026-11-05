@@ -1952,6 +1952,9 @@
     "stopNotes": "ملاحظات المحطة",
     "stopNotesPlaceholder": "أي ملاحظات أو إرشادات للمحطة...",
     "done": "تم",
-    "dragStopToAdjust": "اسحب المحطة لتعديل موقعها"
+    "dragStopToAdjust": "اسحب المحطة لتعديل موقعها",
+    "linkedPlaceBadge": "مرتبط بمكان",
+    "linkedPlaceFixed": "المحطة مرتبطة بمكان محدد ولا يمكن نقلها",
+    "linkedPlaceNameLocked": "اسم المحطة مرتبط بالمعلم المحدد ولا يمكن تعديله"
   }
 }

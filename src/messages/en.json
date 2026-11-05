@@ -1952,6 +1952,9 @@
     "stopNotes": "Stop Notes",
     "stopNotesPlaceholder": "Any notes or instructions for this stop...",
     "done": "Done",
-    "dragStopToAdjust": "Drag stop to adjust its location"
+    "dragStopToAdjust": "Drag stop to adjust its location",
+    "linkedPlaceBadge": "Linked Place",
+    "linkedPlaceFixed": "Stop is linked to a fixed place and cannot be moved",
+    "linkedPlaceNameLocked": "Stop name is linked to the selected place and cannot be changed"
   }
 }

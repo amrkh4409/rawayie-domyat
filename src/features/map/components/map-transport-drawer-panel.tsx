@@ -426,6 +426,7 @@ export function MapTransportDrawerPanel({
                 const isFirst = idx === 0;
                 const isLast = idx === stops.length - 1;
                 const isExpanded = expandedStopId === stop.tempId;
+                const isLinked = Boolean(stop.placeId);
 
                 return (
                   <div
@@ -452,9 +453,16 @@ export function MapTransportDrawerPanel({
                         </span>
 
                         <div className="flex flex-col min-w-0">
-                          <span className="font-bold text-xs text-foreground truncate">
-                            {stop.name}
-                          </span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-bold text-xs text-foreground truncate">
+                              {stop.name}
+                            </span>
+                            {isLinked && (
+                              <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 border border-blue-500/20 dark:border-blue-400/30 px-1.5 py-0.2 text-[9px] font-bold text-blue-600 dark:text-blue-400">
+                                🔒 {t("linkedPlaceBadge")}
+                              </span>
+                            )}
+                          </div>
                           <span className="text-[10px] text-muted-foreground truncate">
                             {isFirst
                               ? `🟢 ${t("startPoint")}`
@@ -524,15 +532,26 @@ export function MapTransportDrawerPanel({
                     {/* Expandable Stop Details Editor */}
                     {isExpanded && (
                       <div className="border-t border-white/10 p-3 pt-2.5 flex flex-col gap-2.5 bg-background/40 animate-in fade-in slide-in-from-top-1 duration-200">
+                        {isLinked && (
+                          <div className="flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                            <span>🔒</span>
+                            <span>{t("linkedPlaceNameLocked")}</span>
+                          </div>
+                        )}
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {/* Arabic Name */}
                           <div className="flex flex-col gap-1">
-                            <label className="text-[11px] font-bold text-foreground">
-                              {t("stopNameAr")}
+                            <label className="text-[11px] font-bold text-foreground flex items-center justify-between">
+                              <span>{t("stopNameAr")}</span>
+                              {isLinked && (
+                                <span className="text-[10px] text-muted-foreground font-normal">🔒 {t("linkedPlaceBadge")}</span>
+                              )}
                             </label>
                             <input
                               type="text"
                               dir="rtl"
+                              disabled={isLinked}
                               value={stop.nameAr ?? stop.name ?? ""}
                               onChange={(e) =>
                                 handleUpdateStopData(idx, {
@@ -541,18 +560,25 @@ export function MapTransportDrawerPanel({
                                 })
                               }
                               placeholder={t("stopNameArPlaceholder")}
-                              className="h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20"
+                              className={cn(
+                                "h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20",
+                                isLinked && "opacity-60 cursor-not-allowed bg-muted/40",
+                              )}
                             />
                           </div>
 
                           {/* English Name */}
                           <div className="flex flex-col gap-1">
-                            <label className="text-[11px] font-bold text-foreground">
-                              {t("stopNameEn")}
+                            <label className="text-[11px] font-bold text-foreground flex items-center justify-between">
+                              <span>{t("stopNameEn")}</span>
+                              {isLinked && (
+                                <span className="text-[10px] text-muted-foreground font-normal">🔒 {t("linkedPlaceBadge")}</span>
+                              )}
                             </label>
                             <input
                               type="text"
                               dir="ltr"
+                              disabled={isLinked}
                               value={stop.nameEn ?? ""}
                               onChange={(e) =>
                                 handleUpdateStopData(idx, {
@@ -561,7 +587,10 @@ export function MapTransportDrawerPanel({
                                 })
                               }
                               placeholder={t("stopNameEnPlaceholder")}
-                              className="h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20"
+                              className={cn(
+                                "h-8 rounded-xl border border-white/20 bg-background/80 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/20",
+                                isLinked && "opacity-60 cursor-not-allowed bg-muted/40",
+                              )}
                             />
                           </div>
                         </div>

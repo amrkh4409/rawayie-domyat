@@ -867,6 +867,9 @@ export default function MapView({
             ? "#ef4444"
             : "#3b82f6";
 
+        const isLinkedToPlace = Boolean(stop.placeId);
+        const canDrag = !isLinkedToPlace;
+
         const el = createStopMarkerElement(
           idx + 1,
           stop.name,
@@ -879,52 +882,54 @@ export default function MapView({
               duration: 600,
             });
           },
-          true,
-          t("dragStopToAdjust"),
+          canDrag,
+          isLinkedToPlace ? `🔒 ${t("linkedPlaceFixed")}` : t("dragStopToAdjust"),
         );
 
         const marker = new mapboxgl.Marker({
           element: el,
-          draggable: true,
+          draggable: canDrag,
           anchor: "center",
         })
           .setLngLat([stop.longitude, stop.latitude])
           .addTo(map);
 
-        marker.on("drag", () => {
-          const lngLat = marker.getLngLat();
-          const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
-          if (source && drawnStopsRef.current.length >= 2) {
-            const currentCoordinates = drawnStopsRef.current.map((s, sIdx) =>
-              sIdx === idx ? [lngLat.lng, lngLat.lat] : [s.longitude, s.latitude],
-            );
-            source.setData({
-              type: "Feature",
-              properties: {},
-              geometry: {
-                type: "LineString",
-                coordinates: currentCoordinates,
-              },
-            });
-          }
-        });
+        if (canDrag) {
+          marker.on("drag", () => {
+            const lngLat = marker.getLngLat();
+            const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+            if (source && drawnStopsRef.current.length >= 2) {
+              const currentCoordinates = drawnStopsRef.current.map((s, sIdx) =>
+                sIdx === idx ? [lngLat.lng, lngLat.lat] : [s.longitude, s.latitude],
+              );
+              source.setData({
+                type: "Feature",
+                properties: {},
+                geometry: {
+                  type: "LineString",
+                  coordinates: currentCoordinates,
+                },
+              });
+            }
+          });
 
-        marker.on("dragend", () => {
-          const lngLat = marker.getLngLat();
-          const newLng = Number(lngLat.lng.toFixed(6));
-          const newLat = Number(lngLat.lat.toFixed(6));
-          setDrawnStops((prev) =>
-            prev.map((s, sIdx) => {
-              if (sIdx !== idx) return s;
-              return {
-                ...s,
-                placeId: undefined,
-                longitude: newLng,
-                latitude: newLat,
-              };
-            }),
-          );
-        });
+          marker.on("dragend", () => {
+            const lngLat = marker.getLngLat();
+            const newLng = Number(lngLat.lng.toFixed(6));
+            const newLat = Number(lngLat.lat.toFixed(6));
+            setDrawnStops((prev) =>
+              prev.map((s, sIdx) => {
+                if (sIdx !== idx) return s;
+                return {
+                  ...s,
+                  placeId: undefined,
+                  longitude: newLng,
+                  latitude: newLat,
+                };
+              }),
+            );
+          });
+        }
 
         drawnStopMarkersRef.current.push(marker);
       });
