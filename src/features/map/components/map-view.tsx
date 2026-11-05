@@ -87,7 +87,6 @@ import { SelectedPlacePanel } from "./selected-place-panel";
 import { AvailableRoutesCard } from "./available-routes-card";
 import { RouteInspectorPanel } from "./route-inspector-panel";
 import { TransportPanel } from "./transport-panel";
-import { MapAuthorActions } from "./map-author-actions";
 import { ConfirmDialog } from "./unsaved-changes-dialog";
 
 type MapMode =
@@ -1953,11 +1952,6 @@ export default function MapView({
           )}
         </div>
       )}
-
-      {/* Author & Editorial Floating Action (Bottom Start) */}
-      <div className="absolute bottom-4 start-4 sm:start-6 z-20 hidden sm:block">
-        <MapAuthorActions />
-      </div>
 
       {/* Places Count Badge (Bottom Start on mobile, Bottom End on desktop) */}
       <div className="absolute bottom-4 start-4 sm:start-auto sm:end-6 z-10 rounded-full border border-white/20 dark:border-white/10 bg-background/70 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur-xl shadow-none pointer-events-none">
