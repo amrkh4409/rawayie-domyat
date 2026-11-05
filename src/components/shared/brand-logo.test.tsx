@@ -40,3 +40,4 @@ describe("BrandLogo Component", () => {
     expect(c4.querySelector("span")?.className).toContain("max-w-xs");
   });
 });
+

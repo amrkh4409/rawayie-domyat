@@ -189,7 +189,7 @@ export function StatsSection() {
           <Button
             asChild
             size="lg"
-            className="rounded-full px-8 h-11 font-bold text-sm shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 shrink-0 cursor-pointer"
+            className="rounded-full px-8 h-11 font-bold text-sm shadow-none hover:shadow-none shrink-0 cursor-pointer"
           >
             <Link href="/register">
               <span>{t("join")}</span>

@@ -193,7 +193,7 @@ export function AboutSection() {
               <Button
                 asChild
                 size="lg"
-                className="rounded-full px-8 h-12 font-bold text-sm shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 cursor-pointer"
+                className="rounded-full px-8 h-12 font-bold text-sm shadow-none hover:shadow-none cursor-pointer"
               >
                 <Link href="/articles">
                   <span>{t("cta")}</span>
