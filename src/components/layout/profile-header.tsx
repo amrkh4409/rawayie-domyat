@@ -17,6 +17,7 @@ import { useState } from "react";
 
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -101,14 +102,11 @@ export function ProfileHeader() {
             searchOpen ? "text-base sm:text-xl" : "text-lg sm:text-xl"
           )}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
+          <BrandLogo
+            size="md"
             alt=""
-            width={50}
-            height={35}
             className={cn(
-              "h-auto transition-[width] duration-300 motion-reduce:transition-none",
+              "transition-[width] duration-300 motion-reduce:transition-none",
               searchOpen ? "w-8 sm:w-10" : "w-10"
             )}
           />

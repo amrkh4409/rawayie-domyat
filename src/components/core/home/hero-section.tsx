@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Compass } from "lucide-react";
 
 import Plasma from "@/components/Plasma";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -96,7 +97,7 @@ export function HeroSection() {
           className="absolute -top-24 start-1/2 -translate-x-1/2 w-[140%] aspect-[1/1] max-w-[500px] rounded-full opacity-70 dark:opacity-60"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 15%, rgba(0, 117, 255, 0.28) 0%, rgba(56, 189, 248, 0.16) 35%, rgba(0, 117, 255, 0.04) 65%, transparent 80%)",
+              "radial-gradient(ellipse at 50% 15%, rgba(0, 39, 128, 0.24) 0%, rgba(0, 117, 255, 0.28) 32%, rgba(56, 189, 248, 0.14) 62%, transparent 80%)",
           }}
         />
 
@@ -105,7 +106,7 @@ export function HeroSection() {
           className="absolute top-0 start-1/2 -translate-x-1/2 w-full max-w-md h-full opacity-75 dark:opacity-65"
           style={{
             background:
-              "linear-gradient(180deg, rgba(0, 117, 255, 0.18) 0%, rgba(56, 189, 248, 0.08) 25%, rgba(0, 117, 255, 0.02) 60%, transparent 85%)",
+              "linear-gradient(180deg, rgba(0, 39, 128, 0.16) 0%, rgba(0, 117, 255, 0.18) 22%, rgba(56, 189, 248, 0.06) 55%, transparent 85%)",
           }}
         />
 
@@ -139,15 +140,8 @@ export function HeroSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full">
         <div className="flex flex-col gap-6 sm:gap-8 items-center text-center">
           {/* Logo */}
-          <div className="hero-logo px-6 sm:px-12 w-full max-w-xs sm:max-w-sm drop-shadow-xs">
-            <Image
-              src="/logo.svg"
-              alt={siteT("name")}
-              width={417}
-              height={292}
-              className="w-full h-auto"
-              priority
-            />
+          <div className="hero-logo px-6 sm:px-12 w-full max-w-xs sm:max-w-sm drop-shadow-xs flex items-center justify-center">
+            <BrandLogo size="hero" priority alt={siteT("name")} />
           </div>
 
           {/* Headline & Subtitle */}

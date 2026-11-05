@@ -208,11 +208,19 @@ export function AboutSection() {
             <div className="about-image-card relative group w-full max-w-md overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card/80 to-card/40 p-4 shadow-xl backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:shadow-2xl">
               <div className="relative overflow-hidden rounded-2xl aspect-[4/5] flex items-center justify-center bg-muted/20">
                 <Image
-                  src="/image2.png"
+                  src="/about-showcase.svg"
                   alt={siteT("name")}
-                  className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
-                  width={507}
-                  height={607}
+                  className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 dark:hidden"
+                  width={500}
+                  height={600}
+                  priority={false}
+                />
+                <Image
+                  src="/about-showcase-dark.svg"
+                  alt={siteT("name")}
+                  className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 hidden dark:block"
+                  width={500}
+                  height={600}
                   priority={false}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-50 pointer-events-none" />

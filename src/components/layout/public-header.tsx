@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -39,14 +40,11 @@ export function PublicHeader() {
               searchOpen ? "text-base sm:text-xl" : "text-lg sm:text-xl",
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.svg"
+            <BrandLogo
+              size="md"
               alt=""
-              width={50}
-              height={35}
               className={cn(
-                "h-auto transition-[width] duration-300 motion-reduce:transition-none",
+                "transition-[width] duration-300 motion-reduce:transition-none",
                 searchOpen ? "w-8 sm:w-10" : "w-10",
               )}
             />

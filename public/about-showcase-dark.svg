@@ -1,0 +1,85 @@
+<svg width="500" height="600" viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="dark-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Ambient dark glow -->
+  <circle cx="250" cy="300" r="170" fill="#0075FF" fill-opacity="0.15" filter="url(#dark-glow)" />
+
+  <!-- Frosted glass geometric shapes -->
+  <rect x="30" y="30" width="95" height="95" rx="28" fill="#0075FF" fill-opacity="0.35" stroke="rgba(61,155,255,0.4)" stroke-width="1" />
+  <rect x="135" y="30" width="95" height="95" rx="28" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+  <rect x="30" y="135" width="95" height="95" rx="28" fill="rgba(16,185,129,0.12)" stroke="rgba(52,211,153,0.25)" stroke-width="1" />
+  <rect x="135" y="135" width="95" height="95" rx="28" fill="rgba(255,255,255,0.03)" />
+
+  <!-- Bottom-left and right tiles -->
+  <rect x="30" y="410" width="110" height="110" rx="34" fill="#0075FF" fill-opacity="0.3" stroke="rgba(61,155,255,0.3)" stroke-width="1" />
+  <rect x="150" y="430" width="90" height="90" rx="28" fill="rgba(255,255,255,0.05)" />
+  <rect x="370" y="440" width="90" height="90" rx="28" fill="rgba(16,185,129,0.12)" stroke="rgba(52,211,153,0.2)" stroke-width="1" />
+
+  <!-- Flowing glowing wave contours -->
+  <g opacity="0.75">
+  <path d="M 50 60 C 160 10, 280 120, 460 240" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 58 82 C 166 32, 284 142, 462 262" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 66 104 C 172 54, 288 164, 464 284" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 74 126 C 178 76, 292 186, 466 306" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 82 148 C 184 98, 296 208, 468 328" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 90 170 C 190 120, 300 230, 470 350" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 98 192 C 196 142, 304 252, 472 372" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 106 214 C 202 164, 308 274, 474 394" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 114 236 C 208 186, 312 296, 476 416" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 122 258 C 214 208, 316 318, 478 438" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 130 280 C 220 230, 320 340, 480 460" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 138 302 C 226 252, 324 362, 482 482" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 146 324 C 232 274, 328 384, 484 504" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 154 346 C 238 296, 332 406, 486 526" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 162 368 C 244 318, 336 428, 488 548" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 170 390 C 250 340, 340 450, 490 570" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 178 412 C 256 362, 344 472, 492 592" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 186 434 C 262 384, 348 494, 494 614" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round" />
+
+  </g>
+
+  <!-- Center Card Backdrop for Dark Emblem -->
+  <rect x="85" y="150" width="330" height="280" rx="36" fill="rgba(25, 29, 39, 0.85)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1.5" />
+
+  <!-- Centered New Brand Logo Dark Emblem -->
+  <g transform="translate(119, 186) scale(0.52)">
+    <path d="M263.591 75.0972C266.643 77.2308 275.828 87.2878 278.747 90.4223C292.518 104.942 305.731 119.978 318.368 135.497C356.847 183.709 400.368 250.598 393.116 315.346C386.007 307.98 379.76 304.685 370.717 300.461C335.777 286.129 278.99 278.32 241.514 275.611C248.818 265.397 254.859 256.75 260.311 245.403C288.132 187.482 283.228 133.977 263.591 75.0972Z" fill="url(#paint0_linear_288_4927)"/>
+<path d="M262.04 97.0306C263.797 98.7867 265.987 121.685 266.221 125.801C268.049 164.03 260.064 202.092 243.026 236.361C236.461 249.675 230.391 259.241 222.519 271.683C181.445 270.397 147.711 280.977 109.571 293.119C108.009 293.795 105.883 294.486 104.24 295.081C111.145 290.229 117.899 285.025 124.689 280.011C175.93 242.194 226.39 198.699 250.878 138.215C255.986 125.599 260.583 110.578 262.04 97.0306Z" fill="url(#paint1_linear_288_4927)"/>
+<path d="M159.885 360.648C219.888 357.796 265.21 386.823 322.754 396.527C339.396 399.331 354.995 399.341 371.76 397.708C354.095 408.583 327.654 416.111 307.203 418.811C276.338 423.282 243.617 416.602 215.024 405.088C176.691 389.651 138.215 371.157 95.5479 377.909C117.292 366.91 135.675 362.201 159.885 360.648Z" fill="url(#paint2_linear_288_4927)"/>
+<path d="M97.1708 36.9896C97.1648 16.3769 113.165 0.186281 133.778 0.193452L259.644 0.185858C280.842 0.18681 301.065 -0.00673199 322.154 2.86206C364.256 8.58977 404.949 25.7858 437.108 53.7715C463.525 76.7557 488.962 112.254 498.542 146.341C499.451 148.439 500.37 152.145 501.041 154.501C518.497 216.063 505.117 292.991 437.936 317.322C425.665 321.77 414.428 323.313 401.658 324.427C404.396 322.37 407.205 320.146 409.824 317.931C463.787 272.282 476.081 177.798 422.975 126.722C418.217 122.147 412.88 118.164 407.514 114.291L405.215 112.637C401.626 110.463 397.697 108.266 393.875 106.178L390.107 104.131C359.414 90.873 336.115 85.9773 302.194 85.6392C283.181 70.5754 263.867 55.9012 244.257 41.6245C249.702 57.3196 253.084 73.6569 254.314 90.2238C241.657 92.0046 226.806 96.3587 214.793 100.753C166.442 118.442 130.835 147.76 97.2141 185.805L97.1708 36.9896Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_288_4927)"/>
+<path d="M0 375.747C61.4729 305.471 165.036 279.101 253.992 300.357C280.422 306.671 305.563 314.442 331.366 322.874C339.834 325.642 348.604 327.43 357.113 329.883L358.812 330.384C359.538 330.529 360.264 330.672 360.989 330.814C363.888 331.382 366.779 331.92 369.66 332.423C373.981 333.177 378.281 333.851 382.557 334.421C386.833 334.992 391.086 335.459 395.312 335.801C396.017 335.857 396.721 335.91 397.424 335.96C400.236 336.159 403.036 336.3 405.824 336.377C407.567 336.425 409.304 336.448 411.037 336.444C411.383 336.443 411.73 336.441 412.076 336.438C420.384 336.367 428.578 335.669 436.641 334.162C436.977 334.1 437.313 334.035 437.649 333.97C441.003 333.314 444.335 332.516 447.643 331.563C450.289 330.801 452.92 329.94 455.535 328.973C466.974 324.74 478.107 318.479 488.879 309.622C488.292 310.639 487.693 311.649 487.083 312.65C486.474 313.652 485.854 314.645 485.223 315.63C484.907 316.123 484.59 316.614 484.269 317.102C483.627 318.079 482.975 319.048 482.313 320.008C477.344 327.21 471.787 333.935 465.703 340.092C464.081 341.734 462.421 343.336 460.725 344.895C458.604 346.845 456.427 348.728 454.195 350.543C453.302 351.269 452.401 351.984 451.491 352.688C450.581 353.391 449.662 354.084 448.735 354.765C445.953 356.808 443.095 358.747 440.165 360.578C439.677 360.883 439.187 361.186 438.694 361.485C437.71 362.083 436.717 362.669 435.717 363.242C434.716 363.816 433.708 364.377 432.692 364.925C431.168 365.748 429.627 366.542 428.069 367.307C427.549 367.562 427.028 367.814 426.505 368.062C425.459 368.559 424.405 369.044 423.344 369.514C421.753 370.22 420.145 370.897 418.522 371.543C417.44 371.973 416.35 372.39 415.254 372.793C411.417 374.204 407.495 375.445 403.495 376.509C402.717 376.713 401.937 376.91 401.155 377.098C400.374 377.286 399.591 377.466 398.805 377.637C395.757 379.099 383.71 380.67 379.882 381.075C304.192 389.136 236.685 345.968 162.967 336.216C101.335 328.059 49.8337 338.454 0 375.747Z" fill="url(#paint4_linear_288_4927)"/>
+<defs>
+<linearGradient id="paint0_linear_288_4927" x1="256.754" y1="123.147" x2="412.094" y2="197.051" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0.79"/>
+<stop offset="1" stop-color="white" stop-opacity="0.39"/>
+</linearGradient>
+<linearGradient id="paint1_linear_288_4927" x1="120.464" y1="136.641" x2="267.689" y2="227.092" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0.79"/>
+<stop offset="1" stop-color="white" stop-opacity="0.39"/>
+</linearGradient>
+<linearGradient id="paint2_linear_288_4927" x1="123.169" y1="372.404" x2="149.693" y2="464.351" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0.79"/>
+<stop offset="1" stop-color="white" stop-opacity="0.39"/>
+</linearGradient>
+<linearGradient id="paint3_linear_288_4927" x1="138.244" y1="64.8854" x2="408.241" y2="321.32" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0.79"/>
+<stop offset="1" stop-color="white" stop-opacity="0.39"/>
+</linearGradient>
+<linearGradient id="paint4_linear_288_4927" x1="48.8879" y1="310.974" x2="82.7978" y2="450.876" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0.79"/>
+<stop offset="1" stop-color="white" stop-opacity="0.39"/>
+</linearGradient>
+</defs>
+
+  </g>
+</svg>

@@ -19,6 +19,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { visibleNavItems } from "@/config/site.config";
 import type { UserRole } from "@/types/api/enums";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 const NAV_ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -69,8 +70,7 @@ export function AdminSidebar({
           onClick={onNavigate}
           className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={28} height={28} className="size-7 object-contain" />
+          <BrandLogo size="xs" alt="" className="size-7" />
           <div className="flex flex-col">
             <span translate="no" className="font-heading text-sm font-extrabold tracking-tight text-foreground">
               {siteT("name")}

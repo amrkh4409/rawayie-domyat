@@ -11,6 +11,7 @@ import { Eye, EyeOff, Lock } from "lucide-react";
 import { resetPassword } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { StaggerContainer } from "@/components/shared/gsap-animations";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import {
   getResetPasswordFormSchema,
   type ResetPasswordInput,
@@ -120,7 +121,7 @@ function ResetPasswordFormInner() {
     <StaggerContainer selector=".stagger-item" className="space-y-6">
       <div className="mb-2 flex justify-center">
         <Link href="/" className="mb-2 flex items-center gap-2">
-          <img src="/logo.svg" alt="logo" className="w-11" />
+          <BrandLogo size="lg" alt="logo" />
           <span className="font-heading text-xl font-normal text-foreground/90 select-none">
             {siteT("name")}
           </span>

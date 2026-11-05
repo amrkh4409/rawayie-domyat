@@ -4,6 +4,7 @@ import React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { FadeInUp } from "@/components/shared/gsap-animations";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 export default function AuthLayout({
   children,
@@ -25,7 +26,7 @@ export default function AuthLayout({
         {/* Brand Header with Logo */}
         <div className="relative z-10 text-start">
           <Link href="/" className="flex items-center gap-2">
-              <img src="/logo.svg" alt="logo" className="h-8 w-auto" />
+            <BrandLogo size="sm" alt="logo" className="h-8 w-auto" />
             <span className="text-white/95 font-heading text-2xl font-bold tracking-tight select-none">
               {siteT("name")}
             </span>
@@ -66,7 +67,7 @@ export default function AuthLayout({
         <div className="w-full max-w-md space-y-8 rounded-2xl p-6 text-start backdrop-blur-md sm:p-8 md:border md:border-border md:bg-card/40 md:shadow-2xs">
           <div className="mb-2 flex justify-center">
             <Link href="/" className="mb-2 flex items-center gap-2">
-              <img src="/logo.svg" alt="logo" className="w-11" />
+              <BrandLogo size="lg" alt="logo" />
               <span className="font-heading text-xl font-normal text-foreground/90 select-none">
                 {siteT("name")}
               </span>

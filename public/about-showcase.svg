@@ -1,0 +1,80 @@
+<svg width="500" height="600" viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Ambient background glow -->
+  <circle cx="250" cy="300" r="160" fill="#0075FF" fill-opacity="0.06" />
+
+  <!-- Rounded mosaic geometric background shapes -->
+  <rect x="30" y="30" width="95" height="95" rx="28" fill="#0075FF" />
+  <rect x="135" y="30" width="95" height="95" rx="28" fill="#EBF4FF" />
+  <rect x="30" y="135" width="95" height="95" rx="28" fill="#E6F8F3" />
+  <rect x="135" y="135" width="95" height="95" rx="28" fill="#FFFFFF" fill-opacity="0.8" />
+
+  <!-- Bottom-left and right tiles -->
+  <rect x="30" y="410" width="110" height="110" rx="34" fill="#0075FF" fill-opacity="0.9" />
+  <rect x="150" y="430" width="90" height="90" rx="28" fill="#EBF4FF" />
+  <rect x="370" y="440" width="90" height="90" rx="28" fill="#E6F8F3" />
+
+  <!-- Flowing wave contours -->
+  <g opacity="0.85">
+  <path d="M 50 60 C 160 10, 280 120, 460 240" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 58 82 C 166 32, 284 142, 462 262" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 66 104 C 172 54, 288 164, 464 284" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 74 126 C 178 76, 292 186, 466 306" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 82 148 C 184 98, 296 208, 468 328" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 90 170 C 190 120, 300 230, 470 350" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 98 192 C 196 142, 304 252, 472 372" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 106 214 C 202 164, 308 274, 474 394" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 114 236 C 208 186, 312 296, 476 416" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 122 258 C 214 208, 316 318, 478 438" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 130 280 C 220 230, 320 340, 480 460" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 138 302 C 226 252, 324 362, 482 482" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 146 324 C 232 274, 328 384, 484 504" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 154 346 C 238 296, 332 406, 486 526" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 162 368 C 244 318, 336 428, 488 548" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 170 390 C 250 340, 340 450, 490 570" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 178 412 C 256 362, 344 472, 492 592" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 186 434 C 262 384, 348 494, 494 614" fill="none" stroke="#0075FF" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+
+  </g>
+
+  <!-- Center Card Backdrop for Emblem -->
+  <rect x="85" y="150" width="330" height="280" rx="36" fill="#FFFFFF" fill-opacity="0.88" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Centered New Brand Logo Emblem -->
+  <g transform="translate(118, 185) scale(0.404)">
+    <path d="M338.958 96.5696C342.882 99.3133 354.694 112.246 358.447 116.277C376.155 134.948 393.146 154.283 409.397 174.239C458.877 236.237 514.842 322.251 505.517 405.512C496.375 396.04 488.341 391.803 476.714 386.372C431.783 367.941 358.759 357.899 310.567 354.415C319.96 341.281 327.729 330.162 334.739 315.571C370.516 241.089 364.209 172.285 338.958 96.5696Z" fill="url(#paint0_linear_302_4800)"/>
+<path d="M336.968 124.774C339.227 127.032 342.044 156.478 342.344 161.77C344.695 210.931 334.427 259.876 312.517 303.943C304.075 321.063 296.27 333.364 286.147 349.364C233.329 347.711 189.949 361.316 140.904 376.93C138.895 377.799 136.161 378.687 134.049 379.453C142.928 373.213 151.613 366.521 160.344 360.073C226.236 311.444 291.124 255.513 322.615 177.734C329.183 161.511 335.094 142.195 336.968 124.774Z" fill="url(#paint1_linear_302_4800)"/>
+<path d="M205.599 463.767C282.759 460.099 341.04 497.425 415.037 509.904C436.437 513.511 456.496 513.523 478.055 511.423C455.338 525.408 421.337 535.088 395.039 538.56C355.349 544.31 313.272 535.719 276.504 520.913C227.21 501.062 177.733 477.281 122.866 485.963C150.827 471.819 174.467 465.763 205.599 463.767Z" fill="url(#paint2_linear_302_4800)"/>
+<path d="M124.953 47.5659C124.945 21.0595 145.521 0.239544 172.027 0.248766L333.882 0.239C361.141 0.240224 387.146 -0.00865698 414.265 3.68041C468.405 11.0458 520.733 33.1586 562.088 69.1462C596.058 98.7022 628.767 144.351 641.087 188.183C642.256 190.881 643.437 195.647 644.301 198.676C666.748 277.841 649.542 376.765 563.152 408.053C547.373 413.772 532.923 415.756 516.501 417.189C520.022 414.544 523.634 411.684 527.002 408.837C596.394 350.135 612.204 228.636 543.914 162.956C537.796 157.072 530.932 151.951 524.032 146.97L521.075 144.843C516.46 142.048 511.407 139.222 506.493 136.537L501.647 133.905C462.178 116.856 432.218 110.56 388.598 110.126C364.148 90.7548 339.312 71.8848 314.095 53.5261C321.097 73.7089 325.446 94.7173 327.028 116.021C310.751 118.311 291.654 123.91 276.207 129.561C218.252 150.763 174.534 184.959 133.853 229.125C130.733 232.511 125.006 230.333 125.005 225.728L124.953 47.5659Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_302_4800)"/>
+<path d="M0 483.183C79.0497 392.813 212.224 358.904 326.615 386.237C360.602 394.356 392.932 404.349 426.112 415.193C437.002 418.752 448.279 421.051 459.222 424.206L461.406 424.849C462.34 425.036 463.273 425.221 464.205 425.403C467.934 426.133 471.651 426.825 475.355 427.471C480.912 428.441 486.442 429.308 491.94 430.042C497.439 430.775 502.908 431.376 508.343 431.815C509.249 431.888 510.154 431.956 511.058 432.02C514.674 432.276 518.275 432.458 521.86 432.556C524.101 432.618 526.335 432.647 528.563 432.642C529.009 432.641 529.454 432.639 529.899 432.635C540.583 432.544 551.12 431.646 561.488 429.709C561.921 429.628 562.352 429.545 562.784 429.461C567.098 428.617 571.382 427.591 575.636 426.366C579.039 425.386 582.422 424.279 585.784 423.035C600.495 417.592 614.81 409.54 628.663 398.152C627.907 399.46 627.137 400.758 626.354 402.046C625.57 403.333 624.772 404.611 623.961 405.878C623.555 406.511 623.147 407.142 622.734 407.77C621.909 409.027 621.071 410.273 620.219 411.507C613.829 420.768 606.684 429.416 598.86 437.334C596.774 439.445 594.639 441.505 592.458 443.51C589.731 446.017 586.931 448.439 584.062 450.773C582.914 451.707 581.754 452.626 580.584 453.531C579.414 454.436 578.232 455.326 577.04 456.202C573.463 458.829 569.788 461.323 566.021 463.677C565.392 464.07 564.762 464.459 564.129 464.843C562.863 465.612 561.586 466.366 560.3 467.103C559.013 467.841 557.717 468.562 556.41 469.267C554.45 470.325 552.469 471.347 550.465 472.331C549.797 472.659 549.127 472.982 548.454 473.301C547.109 473.941 545.754 474.563 544.39 475.169C542.343 476.077 540.276 476.947 538.188 477.777C536.797 478.33 535.396 478.866 533.986 479.384C529.052 481.198 524.009 482.795 518.865 484.163C517.864 484.426 516.861 484.679 515.856 484.921C514.852 485.162 513.844 485.393 512.834 485.614C508.915 487.494 493.423 489.514 488.5 490.035C391.168 500.401 304.359 444.889 209.563 432.349C130.31 421.861 64.0825 435.228 0 483.183Z" fill="url(#paint4_linear_302_4800)"/>
+<defs>
+<linearGradient id="paint0_linear_302_4800" x1="310.567" y1="251.041" x2="506.543" y2="251.041" gradientUnits="userSpaceOnUse">
+<stop stop-color="#002780"/>
+<stop offset="1" stop-color="#0075FF"/>
+</linearGradient>
+<linearGradient id="paint1_linear_302_4800" x1="238.361" y1="379.453" x2="238.361" y2="124.774" gradientUnits="userSpaceOnUse">
+<stop stop-color="#002378"/>
+<stop offset="1" stop-color="#0075FF"/>
+</linearGradient>
+<linearGradient id="paint2_linear_302_4800" x1="122.866" y1="501.938" x2="478.055" y2="501.938" gradientUnits="userSpaceOnUse">
+<stop stop-color="#002374"/>
+<stop offset="1" stop-color="#0075FF"/>
+</linearGradient>
+<linearGradient id="paint3_linear_302_4800" x1="177.77" y1="333.751" x2="524.967" y2="3.99575" gradientUnits="userSpaceOnUse">
+<stop stop-color="#002780"/>
+<stop offset="1" stop-color="#0075FF"/>
+</linearGradient>
+<linearGradient id="paint4_linear_302_4800" x1="0" y1="434.175" x2="628.663" y2="434.175" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00237C"/>
+<stop offset="1" stop-color="#0075FF"/>
+</linearGradient>
+</defs>
+
+  </g>
+</svg>

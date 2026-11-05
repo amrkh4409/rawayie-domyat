@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Anchor, Compass } from "lucide-react";
 
+import { BrandLogo } from "@/components/shared/brand-logo";
+
 import { Link, usePathname } from "@/i18n/navigation";
 import { CookieTriggerButton } from "@/features/legal/components/cookie-trigger-button";
 import { ScrollToTopButton } from "./scroll-to-top-button";
@@ -66,11 +68,9 @@ export function PublicFooter() {
           <div className="md:col-span-8 flex flex-col gap-4">
             <Link href="/" className="inline-block w-fit group">
               <div className="flex items-center gap-3">
-                <Image
-                  src="/logo.svg"
+                <BrandLogo
+                  size="md"
                   alt={siteT("name")}
-                  width={140}
-                  height={50}
                   className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
