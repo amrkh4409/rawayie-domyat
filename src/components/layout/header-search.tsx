@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowLeft, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -8,9 +8,10 @@ import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Old Navbar port — round magnifier pill that expands into an inline search
- * input. No invented suggestion API: submitting navigates to the real
- * /search?q= route (SearchForm owns the debounced backend query).
+ * Responsive Header Search:
+ * - Desktop (>= 640px): sleek expanding inline search pill that preserves layout.
+ * - Mobile (< 640px): full-width header takeover bar with back arrow, autofocus,
+ *   clear button, and dimmed tap-to-dismiss backdrop to prevent navbar crowding.
  */
 export function HeaderSearch({
   open,
@@ -22,29 +23,55 @@ export function HeaderSearch({
   const t = useTranslations("common");
   const router = useRouter();
   const [value, setValue] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+
+  const desktopContainerRef = useRef<HTMLDivElement>(null);
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
 
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
-  // Desktop-only autofocus (WIG: avoid autoFocus on touch) + close on
-  // Escape / click-outside — same interactions as the old search.
+  // Autofocus input on open (desktop & mobile)
   useEffect(() => {
     if (!open) return;
-    if (window.matchMedia("(pointer: fine)").matches) {
-      inputRef.current?.focus();
+
+    const isDesktop =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(min-width: 640px)").matches
+        : false;
+
+    if (isDesktop) {
+      desktopInputRef.current?.focus();
+    } else {
+      const timer = setTimeout(() => {
+        mobileInputRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
     }
+  }, [open]);
+
+  // Handle click-outside on desktop and Escape key on both
+  useEffect(() => {
+    if (!open) return;
+
     function onPointerDown(event: MouseEvent) {
+      const isDesktop =
+        typeof window !== "undefined" && typeof window.matchMedia === "function"
+          ? window.matchMedia("(min-width: 640px)").matches
+          : false;
+
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        isDesktop &&
+        desktopContainerRef.current &&
+        !desktopContainerRef.current.contains(event.target as Node)
       ) {
         close();
       }
     }
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") close();
     }
+
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -63,14 +90,15 @@ export function HeaderSearch({
   }
 
   return (
-    <div ref={containerRef} className="flex shrink-0 items-center gap-1.5">
+    <>
+      {/* ── Mobile Trigger Button (< 640px) ─────────────────────────── */}
       <button
         type="button"
         onClick={() => onOpenChange(!open)}
         aria-label={open ? t("nav.searchClose") : t("nav.searchOpen")}
         aria-expanded={open}
         className={cn(
-          "shrink-0 p-2 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          "shrink-0 p-2 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden",
           open
             ? "bg-primary text-primary-foreground hover:opacity-90"
             : "bg-accent text-accent-foreground",
@@ -79,35 +107,131 @@ export function HeaderSearch({
         <Search className="size-4" aria-hidden />
       </button>
 
-      <form
-        role="search"
-        aria-label={t("nav.search")}
-        onSubmit={handleSubmit}
-        className={cn(
-          "relative transition-[width,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-          open
-            ? "w-full sm:w-56 md:w-72 lg:w-80 max-w-[calc(100vw-140px)] sm:max-w-none"
-            : "w-0 overflow-hidden opacity-0 pointer-events-none",
-        )}
+      {/* ── Mobile Full-Width Takeover Bar (< 640px) ───────────────── */}
+      {open ? (
+        <div className="sm:hidden">
+          {/* Tap-to-dismiss dimmed backdrop below header */}
+          <div
+            role="presentation"
+            aria-hidden="true"
+            onClick={close}
+            className="fixed inset-0 top-16 z-40 bg-background/60 backdrop-blur-xs transition-opacity duration-200"
+          />
+
+          {/* Full-width header overlay */}
+          <div className="fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-border/60 bg-background/95 px-3 backdrop-blur-md animate-in fade-in slide-in-from-top-1 duration-200">
+            <button
+              type="button"
+              onClick={close}
+              aria-label={t("nav.back")}
+              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:scale-95"
+            >
+              <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden />
+            </button>
+
+            <form
+              role="search"
+              aria-label={t("nav.search")}
+              onSubmit={handleSubmit}
+              className="relative flex flex-1 items-center"
+            >
+              <Search
+                className="pointer-events-none absolute start-3.5 size-4 text-muted-foreground"
+                aria-hidden
+              />
+              <input
+                ref={mobileInputRef}
+                type="search"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                placeholder={t("nav.searchPlaceholder")}
+                aria-label={t("nav.searchPlaceholder")}
+                autoComplete="off"
+                spellCheck={false}
+                dir="auto"
+                className="h-10 w-full rounded-full border border-primary/30 bg-muted/50 ps-10 pe-10 text-base text-foreground shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20"
+              />
+              {value ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValue("");
+                    mobileInputRef.current?.focus();
+                  }}
+                  aria-label={t("nav.clearSearch")}
+                  className="absolute end-2.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:scale-90"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              ) : null}
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {/* ── Desktop Trigger & Expanding Form (>= 640px) ─────────────── */}
+      <div
+        ref={desktopContainerRef}
+        className="hidden shrink-0 items-center gap-1.5 sm:flex"
       >
-        <input
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder={t("nav.searchPlaceholder")}
-          aria-label={t("nav.searchPlaceholder")}
-          autoComplete="off"
-          spellCheck={false}
-          dir="auto"
+        <button
+          type="button"
+          onClick={() => onOpenChange(!open)}
+          aria-label={open ? t("nav.searchClose") : t("nav.searchOpen")}
+          aria-expanded={open}
           className={cn(
-            "h-9 w-full rounded-full border bg-card/90 px-4 text-sm text-foreground shadow-xs outline-none transition-colors duration-300 placeholder:text-muted-foreground focus:border-primary/40 focus:ring-2 focus:ring-primary/20",
+            "shrink-0 p-2 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             open
-              ? "border-primary/30 opacity-100 ring-1 ring-primary/20"
-              : "border-border opacity-0",
+              ? "bg-primary text-primary-foreground hover:opacity-90"
+              : "bg-accent text-accent-foreground",
           )}
-        />
-      </form>
-    </div>
+        >
+          <Search className="size-4" aria-hidden />
+        </button>
+
+        <form
+          role="search"
+          aria-label={t("nav.search")}
+          onSubmit={handleSubmit}
+          className={cn(
+            "relative transition-[width,opacity] duration-300 ease-in-out motion-reduce:transition-none",
+            open
+              ? "w-56 md:w-72 lg:w-80 opacity-100"
+              : "w-0 overflow-hidden opacity-0 pointer-events-none",
+          )}
+        >
+          <input
+            ref={desktopInputRef}
+            type="search"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={t("nav.searchPlaceholder")}
+            aria-label={t("nav.searchPlaceholder")}
+            autoComplete="off"
+            spellCheck={false}
+            dir="auto"
+            className={cn(
+              "h-9 w-full rounded-full border bg-card/90 ps-4 pe-8 text-sm text-foreground shadow-xs outline-none transition-colors duration-300 placeholder:text-muted-foreground focus:border-primary/40 focus:ring-2 focus:ring-primary/20",
+              open
+                ? "border-primary/30 opacity-100 ring-1 ring-primary/20"
+                : "border-border opacity-0",
+            )}
+          />
+          {open && value ? (
+            <button
+              type="button"
+              onClick={() => {
+                setValue("");
+                desktopInputRef.current?.focus();
+              }}
+              aria-label={t("nav.clearSearch")}
+              className="absolute end-2 top-1/2 -translate-y-1/2 flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden />
+            </button>
+          ) : null}
+        </form>
+      </div>
+    </>
   );
 }

@@ -778,7 +778,9 @@
       "menu": "Menu",
       "unreadCount": "{count, plural, =0 {No unread notifications} one {1 unread notification} other {# unread notifications}}",
       "places": "Places & Maps",
-      "map": "Map"
+      "map": "Map",
+      "clearSearch": "Clear search",
+      "back": "Back"
     },
     "pagination": {
       "label": "Pagination",

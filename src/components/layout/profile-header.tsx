@@ -61,6 +61,11 @@ export function ProfileHeader() {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleSearchOpen = (open: boolean) => {
+    setSearchOpen(open);
+    if (open) setMobileOpen(false);
+  };
   const [articlesDropdownOpen, setArticlesDropdownOpen] = useState(false);
   const [mobileArticlesOpen, setMobileArticlesOpen] = useState(false);
 
@@ -252,7 +257,7 @@ export function ProfileHeader() {
 
         {/* Right side controls */}
         <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
-          <HeaderSearch open={searchOpen} onOpenChange={setSearchOpen} />
+          <HeaderSearch open={searchOpen} onOpenChange={handleSearchOpen} />
           <ThemeToggle />
           <LocaleSwitcher />
 

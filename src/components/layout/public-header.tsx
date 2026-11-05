@@ -21,6 +21,11 @@ export function PublicHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const handleSearchOpen = (open: boolean) => {
+    setSearchOpen(open);
+    if (open) setMobileOpen(false);
+  };
+
   return (
     <>
       <a
@@ -61,7 +66,7 @@ export function PublicHeader() {
           <div className="flex-1 lg:hidden" aria-hidden />
 
           <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
-            <HeaderSearch open={searchOpen} onOpenChange={setSearchOpen} />
+            <HeaderSearch open={searchOpen} onOpenChange={handleSearchOpen} />
             <ThemeToggle />
             <LocaleSwitcher />
             <NotificationBell />
