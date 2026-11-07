@@ -8,7 +8,6 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => {
     const map: Record<string, string> = {
       dialogTitle: "مشاركة المقال",
-      quickApps: "تطبيقات سريعة",
       customCaptions: "نصوص مخصصة",
       qrCode: "رمز الاستجابة السريعة",
       whatsapp: "واتساب",
@@ -24,10 +23,12 @@ vi.mock("next-intl", () => ({
       copiedFacebookToast: "تم نسخ منشور فيسبوك",
       scanQrHint: "امسح الرمز",
       preview: "معاينة النص:",
-      copyWhatsApp: "نسخ رسالة واتساب",
-      copyInstagram: "نسخ كابشن إنستجرام",
-      copyFacebook: "نسخ منشور فيسبوك",
-      copySuccess: "تم النسخ!",
+      copyLink: "نسخ الرابط",
+      viewSnippet: "معاينة النص والهاشتاجات",
+      hideSnippet: "إخفاء النص",
+      viewQr: "عرض رمز QR",
+      hideQr: "إخفاء رمز QR",
+      copied: "تم النسخ!",
     };
     return map[key] ?? key;
   },
@@ -81,7 +82,7 @@ describe("ArticleShareDialog", () => {
     expect(screen.getByText("لينكد إن")).toBeDefined();
   });
 
-  it("switches to custom captions tab and previews formatted text", () => {
+  it("toggles custom snippet view and displays formatted text", () => {
     render(
       <ArticleShareDialog
         open={true}
@@ -90,11 +91,12 @@ describe("ArticleShareDialog", () => {
       />
     );
 
-    const captionsTabTrigger = screen.getByText("نصوص مخصصة");
-    fireEvent.click(captionsTabTrigger);
+    const toggleSnippetBtn = screen.getByText("معاينة النص والهاشتاجات");
+    fireEvent.click(toggleSnippetBtn);
 
-    // Verify preview snippet contains bold title for WhatsApp
-    expect(screen.getByText(/صناعة الحلويات الدمياطية/)).toBeDefined();
+    // Verify preview snippet contains article title and custom captions header
+    expect(screen.getAllByText(/صناعة الحلويات الدمياطية/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("نصوص مخصصة")).toBeDefined();
   });
 });
 

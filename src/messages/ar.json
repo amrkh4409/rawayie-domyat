@@ -243,6 +243,12 @@
         "openApp": "فتح التطبيق",
         "quickShareTooltip": "مشاركة المقال",
         "floatingShare": "مشاركة",
+        "copySnippet": "نسخ النص المنسق مع الهاشتاجات",
+        "viewQr": "عرض رمز QR",
+        "hideQr": "إخفاء رمز QR",
+        "viewSnippet": "معاينة النص والهاشتاجات",
+        "hideSnippet": "إخفاء النص",
+        "copied": "تم النسخ!",
         "close": "إغلاق"
       }
     },

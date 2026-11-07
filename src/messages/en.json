@@ -243,6 +243,12 @@
         "openApp": "Open App",
         "quickShareTooltip": "Share article",
         "floatingShare": "Share",
+        "copySnippet": "Copy Formatted Text & Hashtags",
+        "viewQr": "View QR Code",
+        "hideQr": "Hide QR Code",
+        "viewSnippet": "Preview Text & Hashtags",
+        "hideSnippet": "Hide Text",
+        "copied": "Copied!",
         "close": "Close"
       }
     },
