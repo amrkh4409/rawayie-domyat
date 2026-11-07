@@ -66,8 +66,17 @@ export async function generateMetadata({
       type: "article",
       title: article.title ?? undefined,
       description: article.excerpt ?? undefined,
+      url: locale === "en" ? `/en/articles/${slug}` : `/articles/${slug}`,
+      siteName: locale === "en" ? "Rawaya Domyat" : "روائع دمياط",
       publishedTime: article.publishedAt ?? undefined,
-      images: [article.cover?.url ?? "/images/article-fallback.webp"],
+      images: [
+        {
+          url: article.cover?.url ?? "/images/article-fallback.webp",
+          width: 1200,
+          height: 630,
+          alt: article.title ?? "روائع دمياط",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

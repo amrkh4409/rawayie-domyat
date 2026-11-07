@@ -64,7 +64,9 @@ describe("share-generator", () => {
 
   it("builds Facebook share URL and formatted post text", () => {
     const shareUrl = buildFacebookShareUrl(sampleArticle);
-    expect(shareUrl).toContain("https://www.facebook.com/sharer/sharer.php?u=");
+    expect(shareUrl).toContain("https://www.facebook.com/sharer/sharer.php?");
+    expect(shareUrl).toContain("u=");
+    expect(shareUrl).toContain("quote=");
 
     const postText = buildFacebookPostText(sampleArticle);
     expect(postText).toContain("مقال جديد على روائع دمياط");

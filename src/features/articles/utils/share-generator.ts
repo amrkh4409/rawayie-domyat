@@ -103,10 +103,17 @@ export function buildTwitterShareUrl(data: ShareArticleData): string {
 }
 
 /**
- * Facebook web sharer URL.
+ * Facebook web sharer URL with URL and fallback quote parameter.
  */
 export function buildFacebookShareUrl(data: ShareArticleData): string {
-  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`;
+  const quote = `${data.title}\n\n${data.excerpt || ""}`.trim();
+  const params = new URLSearchParams({
+    u: data.url,
+  });
+  if (quote) {
+    params.set("quote", quote);
+  }
+  return `https://www.facebook.com/sharer/sharer.php?${params.toString()}`;
 }
 
 /**

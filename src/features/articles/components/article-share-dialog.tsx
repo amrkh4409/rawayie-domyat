@@ -121,6 +121,17 @@ export function ArticleShareDialog({
     }
   };
 
+  const handleFacebookShare = async () => {
+    if (typeof window !== "undefined" && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(facebookText);
+        toast.success(t("copiedFacebookToast"));
+      } catch {
+        // Fallback
+      }
+    }
+  };
+
   const hasNativeShare = typeof navigator !== "undefined" && Boolean(navigator.share);
 
   const whatsappText = buildWhatsAppText(shareData);
@@ -232,6 +243,7 @@ export function ArticleShareDialog({
                     href={app.href}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={app.key === "facebook" ? handleFacebookShare : undefined}
                     className={cn(
                       "flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-all hover:scale-[1.02] active:scale-[0.98]",
                       app.bgClass
@@ -423,3 +435,4 @@ export function ArticleShareDialog({
     </Dialog>
   );
 }
+

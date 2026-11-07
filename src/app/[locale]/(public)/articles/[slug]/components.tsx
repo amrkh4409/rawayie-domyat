@@ -25,6 +25,7 @@ import {
   buildWhatsAppShareUrl,
   buildTwitterShareUrl,
   buildFacebookShareUrl,
+  buildFacebookPostText,
   buildInstagramCaption,
   type ShareArticleData,
 } from "@/features/articles/utils/share-generator";
@@ -151,6 +152,18 @@ export function SocialShareCard({ className, article }: SocialShareCardProps) {
     }
   };
 
+  const handleFacebookClick = async () => {
+    if (typeof window !== "undefined") {
+      if (navigator.clipboard) {
+        const postText = buildFacebookPostText(shareData);
+        await navigator.clipboard.writeText(postText);
+        toast.success(shareT("copiedFacebookToast"));
+      }
+      const fbUrl = buildFacebookShareUrl(shareData);
+      window.open(fbUrl, "_blank", "noopener,noreferrer,width=620,height=580");
+    }
+  };
+
   return (
     <>
       <div className={cn("bg-card border border-border/70 rounded-2xl p-6", className)}>
@@ -178,18 +191,17 @@ export function SocialShareCard({ className, article }: SocialShareCardProps) {
             <span>{t("whatsapp")}</span>
           </a>
 
-          {/* 2. Facebook Sharer */}
-          <a
-            href={buildFacebookShareUrl(shareData)}
-            target="_blank"
-            rel="noreferrer"
+          {/* 2. Facebook Sharer with Clipboard Text & Quote */}
+          <button
+            type="button"
+            onClick={handleFacebookClick}
             className="w-full flex items-center justify-start gap-3 rounded-xl h-11 border border-border/70 bg-card px-4 text-xs font-bold text-foreground hover:bg-blue-600 hover:text-white hover:border-blue-600/50 transition-all cursor-pointer group"
           >
             <svg className="w-[18px] h-[18px] fill-current text-blue-600 group-hover:text-white transition-colors" viewBox="0 0 24 24">
               <path d="M9 8H7v3h2v9h3v-9h3.6L16 8h-4V6.5c0-.8.7-1 1.3-1H16V2h-4.2C7.5 2 7 3.8 7 5.7V8z" />
             </svg>
             <span>{t("facebook")}</span>
-          </a>
+          </button>
 
           {/* 3. X (Twitter) with Hashtags & Teaser */}
           <a
