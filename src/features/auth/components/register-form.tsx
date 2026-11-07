@@ -27,6 +27,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "@/i18n/navigation";
+import { usePublicSettings } from "@/features/settings/hooks/use-settings";
+import { CommunityWelcomeDialog } from "./community-welcome-dialog";
 
 function RegisterFormInner() {
   const t = useTranslations("auth.register");
@@ -37,8 +39,10 @@ function RegisterFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refetch } = useSession();
+  const { data: publicSettings } = usePublicSettings();
   const [showVerifyBanner, setShowVerifyBanner] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showCommunityModal, setShowCommunityModal] = useState(false);
 
   const schema = useMemo(() => getRegisterSchema(vt), [vt]);
 
@@ -47,17 +51,29 @@ function RegisterFormInner() {
     defaultValues: { name: "", email: "", password: "" },
   });
 
+  const proceedToNext = () => {
+    const rawNext = searchParams.get("next") ?? "/";
+    const next =
+      rawNext.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
+    router.push(next);
+  };
+
   const mutation = useMutation({
     mutationFn: register,
     onSuccess: () => {
       refetch();
       setShowVerifyBanner(true);
-      // see login-form — strip a locale prefix from ?next so next-intl's
-      // router.push doesn't double it.
-      const rawNext = searchParams.get("next") ?? "/";
-      const next =
-        rawNext.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
-      router.push(next);
+
+      const isModalEnabled = publicSettings?.settings?.community_modal_enabled ?? true;
+      const primaryGroup =
+        publicSettings?.communityGroups?.find((g) => g.isPrimary) ??
+        publicSettings?.communityGroups?.[0];
+
+      if (isModalEnabled && primaryGroup) {
+        setShowCommunityModal(true);
+      } else {
+        proceedToNext();
+      }
     },
     onError: (err) => {
       if (err instanceof ApiError && err.statusCode === 409) {
@@ -225,6 +241,36 @@ function RegisterFormInner() {
           {t("loginLink")}
         </Link>
       </div>
+
+      {/* Community Welcome Modal */}
+      <CommunityWelcomeDialog
+        open={showCommunityModal}
+        onOpenChange={setShowCommunityModal}
+        primaryGroup={
+          publicSettings?.communityGroups?.find((g) => g.isPrimary) ??
+          publicSettings?.communityGroups?.[0]
+        }
+        secondaryGroups={
+          publicSettings?.communityGroups?.filter((g) => {
+            const primaryId =
+              publicSettings?.communityGroups?.find((x) => x.isPrimary)?.id ??
+              publicSettings?.communityGroups?.[0]?.id;
+            return g.id !== primaryId;
+          }) ?? []
+        }
+        socialLinks={publicSettings?.socialLinks?.filter((l) => l.isActive) ?? []}
+        customTitle={
+          locale === "ar"
+            ? publicSettings?.settings?.community_modal_title_ar
+            : publicSettings?.settings?.community_modal_title_en
+        }
+        customDescription={
+          locale === "ar"
+            ? publicSettings?.settings?.community_modal_desc_ar
+            : publicSettings?.settings?.community_modal_desc_en
+        }
+        onContinue={proceedToNext}
+      />
     </StaggerContainer>
   );
 }

@@ -308,9 +308,9 @@ export function MenuBuilder() {
   return (
     <div className="flex flex-col gap-6">
       {/* Top Header Card */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-border/80 bg-card/60 p-5 backdrop-blur-xl shadow-xs">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-border/80 bg-card/60 p-5 backdrop-blur-xl">
         <div className="flex items-center gap-3.5">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-xs">
+          <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
             <FolderTree className="size-6" />
           </div>
           <div>
@@ -324,7 +324,7 @@ export function MenuBuilder() {
         <Button
           onClick={() => setIsNewMenuModalOpen(true)}
           size="sm"
-          className="rounded-xl font-bold gap-1.5 px-4 shadow-xs"
+          className="rounded-xl font-bold gap-1.5 px-4"
         >
           <Plus className="size-4" />
           <span>{t("createMenu")}</span>
@@ -354,7 +354,7 @@ export function MenuBuilder() {
                   className={cn(
                     "group relative flex items-center gap-3 rounded-2xl border px-4 py-2.5 text-start transition-all cursor-pointer shrink-0 select-none",
                     isSelected
-                      ? "border-primary bg-primary/[0.08] dark:bg-primary/[0.12] shadow-sm ring-1 ring-primary/40"
+                      ? "border-primary bg-primary/[0.08] dark:bg-primary/[0.12] ring-1 ring-primary/40"
                       : "border-border/70 bg-card/60 hover:border-border hover:bg-card text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -362,7 +362,7 @@ export function MenuBuilder() {
                   <span
                     className={cn(
                       "size-2 rounded-full shrink-0",
-                      m.isPublished ? "bg-emerald-500 shadow-xs" : "bg-amber-500",
+                      m.isPublished ? "bg-emerald-500" : "bg-amber-500",
                     )}
                     title={m.isPublished ? t("published") : t("draft")}
                   />
@@ -403,7 +403,7 @@ export function MenuBuilder() {
           action={
             <Button
               onClick={() => setIsNewMenuModalOpen(true)}
-              className="rounded-xl font-bold gap-1.5 shadow-sm"
+              className="rounded-xl font-bold gap-1.5"
             >
               <Plus className="size-4" />
               <span>{t("createMenu")}</span>
@@ -413,7 +413,7 @@ export function MenuBuilder() {
       ) : activeMenu ? (
         <div className="flex flex-col gap-5">
           {/* Menu Settings & Mode Bar */}
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 rounded-3xl border border-border/80 bg-card/60 p-4 sm:p-5 backdrop-blur-xl shadow-xs">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 rounded-3xl border border-border/80 bg-card/60 p-4 sm:p-5 backdrop-blur-xl">
             {/* Inline Menu Settings */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 flex-1">
               {/* Menu Name Field */}
@@ -486,7 +486,7 @@ export function MenuBuilder() {
                   className={cn(
                     "h-7 text-xs font-bold rounded-lg gap-1.5 px-3 transition-all",
                     activeTab === "editor"
-                      ? "bg-background text-foreground shadow-xs border border-border/80"
+                      ? "bg-background text-foreground border border-border/80"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -501,7 +501,7 @@ export function MenuBuilder() {
                   className={cn(
                     "h-7 text-xs font-bold rounded-lg gap-1.5 px-3 transition-all",
                     activeTab === "preview"
-                      ? "bg-background text-foreground shadow-xs border border-border/80"
+                      ? "bg-background text-foreground border border-border/80"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -540,7 +540,7 @@ export function MenuBuilder() {
                 <Button
                   onClick={() => handleOpenAddItem(null)}
                   size="sm"
-                  className="rounded-xl font-bold gap-1.5 px-4 shadow-xs"
+                  className="rounded-xl font-bold gap-1.5 px-4"
                 >
                   <Plus className="size-4" />
                   <span>{t("addRootItem")}</span>
@@ -556,7 +556,7 @@ export function MenuBuilder() {
                     <Button
                       onClick={() => handleOpenAddItem(null)}
                       size="sm"
-                      className="rounded-xl font-bold gap-1.5 shadow-sm"
+                      className="rounded-xl font-bold gap-1.5"
                     >
                       <Plus className="size-4" />
                       <span>{t("addRootItem")}</span>
@@ -578,7 +578,7 @@ export function MenuBuilder() {
                     return (
                       <div
                         key={root.id}
-                        className="group flex flex-col rounded-2xl border border-border/80 bg-card/70 p-3.5 sm:p-4 shadow-xs transition-all hover:border-primary/40 backdrop-blur-sm"
+                        className="group flex flex-col rounded-2xl border border-border/80 bg-card/70 p-3.5 sm:p-4 transition-all hover:border-primary/40 backdrop-blur-sm"
                       >
                         {/* Root Item Row */}
                         <div className="flex items-center justify-between gap-3">
@@ -711,7 +711,7 @@ export function MenuBuilder() {
                               return (
                                 <div
                                   key={sub.id}
-                                  className="flex items-center justify-between gap-2.5 rounded-xl border border-border/60 bg-background/70 p-2.5 shadow-2xs hover:border-primary/30 transition-all text-xs"
+                                  className="flex items-center justify-between gap-2.5 rounded-xl border border-border/60 bg-background/70 p-2.5 hover:border-primary/30 transition-all text-xs"
                                 >
                                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                     {/* Sub-item Order Buttons */}
@@ -809,7 +809,7 @@ export function MenuBuilder() {
         open={isNewMenuModalOpen}
         onOpenChange={(open) => !open && !createMenuMutation.isPending && setIsNewMenuModalOpen(false)}
       >
-        <DialogContent className="max-w-md rounded-3xl p-6 sm:p-7 border border-border/80 shadow-2xl">
+        <DialogContent className="max-w-md rounded-3xl p-6 sm:p-7 border border-border/80">
           <DialogHeader className="text-start pb-2 border-b border-border/60">
             <DialogTitle className="text-lg font-bold font-heading text-foreground">
               {t("createMenu")}

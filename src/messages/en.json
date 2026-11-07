@@ -23,6 +23,7 @@
     "sweets": "Traditional Damietta Sweets",
     "landmarks": "Historical Landmarks",
     "rights": "All rights reserved for Rawaya Domyat platform.",
+    "joinCommunityGroup": "Join our Community",
     "craftedIn": "Crafted with passion in Damietta, Egypt",
     "backToTop": "Back to top",
     "coastalPill1": "Ras El Bar Coast",
@@ -856,7 +857,14 @@
       "clearSearch": "Clear search",
       "copyLink": "Copy link",
       "copied": "Copied!"
-    }
+    },
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "edit": "Edit",
+    "details": "Details",
+    "loading": "Loading..."
   },
   "auth": {
     "login": {
@@ -879,6 +887,16 @@
       "loginLink": "Log in",
       "verifyBanner": "Your account was created — check your email to verify it",
       "namePlaceholder": "Full Name"
+    },
+    "communityModal": {
+      "title": "Welcome to Damietta Community!",
+      "description": "Your account was created successfully! We are thrilled to have you. Join our official Facebook group to connect, share, and stay updated.",
+      "accountCreated": "Account Created Successfully",
+      "primaryGroupDefaultDesc": "An interactive community bringing together Damietta residents and enthusiasts.",
+      "joinNow": "Join Facebook Group Now",
+      "otherCommunities": "Other Communities & Channels",
+      "followUs": "Follow Us",
+      "continueToSite": "Continue to Website"
     },
     "forgotPassword": {
       "title": "Forgot password",
@@ -1155,6 +1173,8 @@
       "users": "Users",
       "auditLog": "Audit Log",
       "menus": "Menus & Navigation",
+      "settings": "Site Settings",
+      "overview": "Overview",
       "panel": "Admin Panel",
       "mainMenu": "Main Menu",
       "mobileMenu": "Admin menu"
@@ -1636,6 +1656,105 @@
       "saveMenu": "Save Menu",
       "noItems": "No items in this menu yet. Click 'Add Top-Level Item' to start.",
       "noMenus": "No menus created yet."
+    },
+    "settings": {
+      "pageTitle": "Site & Community Settings",
+      "pageDescription": "Manage community channels, official social media profiles, and new user onboarding modal",
+      "loading": "Loading settings...",
+      "previewModalBtn": "Preview Welcome Modal",
+      "metrics": {
+        "primaryGroup": "Primary Community",
+        "noneSet": "None Set",
+        "active": "Active",
+        "activeSocials": "Active Social Profiles",
+        "connected": "connected",
+        "welcomeModal": "Welcome Modal",
+        "enabled": "Enabled for Registrations",
+        "disabled": "Disabled"
+      },
+      "tabs": {
+        "community": "Community Groups",
+        "social": "Social Links",
+        "onboarding": "Welcome Onboarding"
+      },
+      "community": {
+        "tabTitle": "Community Groups & Channels",
+        "tabDescription": "Add Facebook groups, WhatsApp communities, and Telegram channels for site members",
+        "addGroupBtn": "Add Community Group",
+        "noGroupsTitle": "No community groups added yet",
+        "noGroupsDesc": "Add your first group to connect users and visitors with your Facebook group or community channels",
+        "addGroupTitle": "Add New Community Group",
+        "editGroupTitle": "Edit Community Group",
+        "dialogDescription": "Specify platform and invite URL, with the option to mark it as the primary onboarding group",
+        "platform": "Platform",
+        "selectPlatform": "Select platform",
+        "platforms": {
+          "facebook": "Facebook Group",
+          "whatsapp": "WhatsApp Community",
+          "telegram": "Telegram Group",
+          "discord": "Discord Server",
+          "other": "Other Platform"
+        },
+        "name": "Group / Channel Name",
+        "namePlaceholder": "e.g. Official Damietta Community",
+        "url": "Invite URL",
+        "description": "Short Description",
+        "descriptionPlaceholder": "Group purpose and description...",
+        "isPrimary": "Primary for Registration Onboarding",
+        "isPrimaryDesc": "Prominently featured in the welcome modal shown to newly registered users",
+        "isActive": "Active Status",
+        "isActiveDesc": "Display this group on the website and footer",
+        "primaryBadge": "Primary",
+        "inactiveBadge": "Inactive",
+        "makePrimary": "Set as Primary",
+        "active": "Active",
+        "hidden": "Hidden",
+        "toggleVisibility": "Toggle visibility",
+        "copyLink": "Copy Link",
+        "visitGroup": "Visit Group",
+        "deleteConfirmTitle": "Delete Community Group",
+        "deleteConfirmDesc": "Are you sure you want to delete \"{name}\"? This action cannot be undone."
+      },
+      "social": {
+        "tabTitle": "Official Social Media Profiles",
+        "tabDescription": "Manage social media profile links displayed in the website footer and onboarding dialog",
+        "saveChanges": "Save Changes",
+        "saved": "Saved successfully!",
+        "visibleInFooter": "Visible in footer",
+        "hidden": "Hidden",
+        "footerPreviewTitle": "Live Footer Social Bar Preview",
+        "noActiveSocials": "Enable platforms and enter URLs to display them here in the footer",
+        "testLink": "Test Link",
+        "platforms": {
+          "facebook": "Facebook Page",
+          "instagram": "Instagram",
+          "x": "X (Twitter)",
+          "youtube": "YouTube",
+          "tiktok": "TikTok",
+          "linkedin": "LinkedIn",
+          "whatsapp": "WhatsApp Business / Channel"
+        }
+      },
+      "onboarding": {
+        "tabTitle": "Welcome Modal Settings",
+        "tabDescription": "Customize the welcome dialog presented to users upon successful registration",
+        "saveChanges": "Save Settings",
+        "saved": "Saved successfully!",
+        "openFullModal": "Preview Full Modal",
+        "livePreviewTitle": "Live Modal Preview",
+        "enableModalTitle": "Enable Community Welcome Modal",
+        "enableModalDesc": "When enabled, a modal opens after registration inviting the user to join the Facebook community",
+        "active": "Active",
+        "disabled": "Disabled",
+        "arabicContent": "Arabic Content",
+        "englishContent": "English Content",
+        "customTitle": "Custom Title (Optional)",
+        "customDescription": "Custom Welcome Text (Optional)",
+        "titleArPlaceholder": "أهلاً بك في مجتمع روائع دمياط!",
+        "titleEnPlaceholder": "Welcome to Damietta Community!",
+        "descArPlaceholder": "تم إنشاء حسابك بنجاح. انضم إلى جروبنا الرسمي...",
+        "descEnPlaceholder": "Your account has been created. Join our official community..."
+      }
     }
   },
   "terms": {

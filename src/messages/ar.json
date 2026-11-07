@@ -23,6 +23,7 @@
     "sweets": "الحلويات الدمياطية التقليدية",
     "landmarks": "المعالم والآثار التاريخية",
     "rights": "جميع الحقوق محفوظة لمنصة روائع دمياط.",
+    "joinCommunityGroup": "انضم إلى مجتمعنا",
     "craftedIn": "صُنعت بشغف في دمياط، مصر",
     "backToTop": "العودة للأعلى",
     "coastalPill1": "ساحل رأس البر",
@@ -856,7 +857,14 @@
       "clearSearch": "مسح البحث",
       "copyLink": "نسخ الرابط",
       "copied": "تم النسخ!"
-    }
+    },
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "saving": "جاري الحفظ...",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "details": "التفاصيل",
+    "loading": "جاري التحميل..."
   },
   "auth": {
     "login": {
@@ -879,6 +887,16 @@
       "loginLink": "تسجيل الدخول",
       "verifyBanner": "تم إنشاء حسابك — يرجى التحقق من بريدك الإلكتروني لتفعيل جميع المزايا",
       "namePlaceholder": "الاسم الكامل"
+    },
+    "communityModal": {
+      "title": "أهلاً بك في مجتمع روائع دمياط!",
+      "description": "تم إنشاء حسابك بنجاح! نحن سعداء بانضمامك إلينا. لا تفوّت الانضمام إلى جروب الفيسبوك الرسمي للتواصل ومتابعة أحدث الفعاليات والأماكن.",
+      "accountCreated": "تم إنشاء الحساب بنجاح",
+      "primaryGroupDefaultDesc": "مجتمع تفاعلي يضم أهالي ومحبي دمياط للمشاركة والنقاش.",
+      "joinNow": "انضم إلى جروب الفيسبوك الآن",
+      "otherCommunities": "مجتمعات وقنوات أخرى",
+      "followUs": "تابعنا على منصاتنا",
+      "continueToSite": "المتابعة إلى الموقع"
     },
     "forgotPassword": {
       "title": "نسيت كلمة المرور",
@@ -1155,6 +1173,8 @@
       "users": "المستخدمون",
       "auditLog": "سجل التدقيق",
       "menus": "القوائم والتنقل",
+      "settings": "الإعدادات والمجتمع",
+      "overview": "نظرة عامة",
       "panel": "لوحة الإدارة",
       "mainMenu": "القائمة الرئيسية",
       "mobileMenu": "قائمة لوحة التحكم"
@@ -1636,6 +1656,105 @@
       "saveMenu": "حفظ القائمة",
       "noItems": "لا توجد عناصر في هذه القائمة بعد. انقر على 'إضافة عنصر رئيسي' للبدء.",
       "noMenus": "لم يتم إنشاء أي قوائم بعد."
+    },
+    "settings": {
+      "pageTitle": "إعدادات الموقع والمجتمع",
+      "pageDescription": "إدارة قنوات ومجموعات التواصل الاجتماعي، الروابط الرسمية، ونافذة الترحيب بالمستخدمين الجدد",
+      "loading": "جاري تحميل الإعدادات...",
+      "previewModalBtn": "معاينة شاشة الترحيب",
+      "metrics": {
+        "primaryGroup": "المجتمع الرئيسي",
+        "noneSet": "لم يتم تعيينه",
+        "active": "مفعل",
+        "activeSocials": "حسابات التواصل النشطة",
+        "connected": "منصة",
+        "welcomeModal": "نافذة الترحيب",
+        "enabled": "مفعلة للمسجلين",
+        "disabled": "معطلة"
+      },
+      "tabs": {
+        "community": "مجموعات المجتمع",
+        "social": "حسابات التواصل",
+        "onboarding": "شاشة الترحيب"
+      },
+      "community": {
+        "tabTitle": "مجموعات وقنوات المجتمع",
+        "tabDescription": "أضف روابط جروبات الفيسبوك، مجتمعات الواتساب، والتليجرام المتاحة لأعضاء الموقع",
+        "addGroupBtn": "إضافة مجتمع جديد",
+        "noGroupsTitle": "لا توجد مجموعات مجتمع حالياً",
+        "noGroupsDesc": "أضف أول مجتمع لربط المستخدمين والزوار بجروب الفيسبوك أو قنوات التواصل الخاصة بك",
+        "addGroupTitle": "إضافة مجموعة جديدة",
+        "editGroupTitle": "تعديل المجموعة",
+        "dialogDescription": "حدد المنصة ورابط الانضمام مع إمكانية تمييزها كالمجتمع الرئيسي للمسجلين الجدد",
+        "platform": "المنصة",
+        "selectPlatform": "اختر المنصة",
+        "platforms": {
+          "facebook": "جروب فيسبوك (Facebook Group)",
+          "whatsapp": "مجتمع واتساب (WhatsApp)",
+          "telegram": "قناة / جروب تليجرام (Telegram)",
+          "discord": "خادم ديسكورد (Discord)",
+          "other": "منصة أخرى"
+        },
+        "name": "اسم المجموعة / القناة",
+        "namePlaceholder": "مثال: جروب روائع دمياط الرسمي",
+        "url": "رابط الانضمام",
+        "description": "وصف مختصر",
+        "descriptionPlaceholder": "وصف المجموعة وهدفها...",
+        "isPrimary": "المجتمع الرئيسي لشاشة الترحيب",
+        "isPrimaryDesc": "يتم إبراز هذا الجروب بشكل أساسي عند تسجيل أي مستخدم جديد للموقع",
+        "isActive": "الحالة (مفعل)",
+        "isActiveDesc": "إظهار المجموعة في الموقع والفوتر",
+        "primaryBadge": "الرئيسي للتسجيل",
+        "inactiveBadge": "معطل",
+        "makePrimary": "تعيين كمجتمع رئيسي",
+        "active": "مفعل",
+        "hidden": "مخفي",
+        "toggleVisibility": "تغيير حالة الظهور",
+        "copyLink": "نسخ الرابط",
+        "visitGroup": "زيارة الرابط",
+        "deleteConfirmTitle": "حذف المجموعة",
+        "deleteConfirmDesc": "هل أنت متأكد من حذف المجموعة \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء."
+      },
+      "social": {
+        "tabTitle": "حسابات التواصل الاجتماعي الرسمية",
+        "tabDescription": "إدارة روابط منصات التواصل التي تظهر في فوتر الموقع وشاشة الترحيب",
+        "saveChanges": "حفظ التغييرات",
+        "saved": "تم الحفظ بنجاح!",
+        "visibleInFooter": "يظهر في الفوتر",
+        "hidden": "مخفي",
+        "footerPreviewTitle": "معاينة شريط التواصل في الفوتر (مباشر)",
+        "noActiveSocials": "قم بتفعيل المنصات وإدخال الروابط لتظهر هنا في الفوتر",
+        "testLink": "اختبار الرابط",
+        "platforms": {
+          "facebook": "صفحة فيسبوك",
+          "instagram": "إنستغرام",
+          "x": "إكس (تويتر)",
+          "youtube": "يوتيوب",
+          "tiktok": "تيك توك",
+          "linkedin": "لينكد إن",
+          "whatsapp": "واتساب للأعمال / قناة"
+        }
+      },
+      "onboarding": {
+        "tabTitle": "إعدادات شاشة الترحيب",
+        "tabDescription": "تخصيص سلوك ونص نافذة الترحيب التي تظهر لكل مستخدم بعد إنشاء حسابه",
+        "saveChanges": "حفظ الإعدادات",
+        "saved": "تم الحفظ بنجاح!",
+        "openFullModal": "معاينة النافذة كاملة",
+        "livePreviewTitle": "معاينة حية لشكل النافذة",
+        "enableModalTitle": "تفعيل شاشة الترحيب ودعوة المجتمع",
+        "enableModalDesc": "عند تفعيلها، ستظهر نافذة ترحيبية للمستخدم فور التسجيل تدعوه للانضمام لجروب الفيسبوك قبل التوجه للموقع",
+        "active": "مفعل",
+        "disabled": "معطل",
+        "arabicContent": "النصوص بالعربية",
+        "englishContent": "النصوص بالإنجليزية",
+        "customTitle": "عنوان مخصص (اختياري)",
+        "customDescription": "نص الترحيب المخصص (اختياري)",
+        "titleArPlaceholder": "أهلاً بك في مجتمع روائع دمياط!",
+        "titleEnPlaceholder": "Welcome to Damietta Community!",
+        "descArPlaceholder": "تم إنشاء حسابك بنجاح. انضم إلى جروبنا الرسمي...",
+        "descEnPlaceholder": "Your account has been created. Join our official community..."
+      }
     }
   },
   "terms": {

@@ -73,7 +73,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
             className={cn(
               "h-7 text-xs font-semibold rounded-lg gap-1.5 px-3 transition-all",
               previewMode === "navbar"
-                ? "bg-background text-foreground shadow-xs border border-border/80"
+                ? "bg-background text-foreground border border-border/80"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -89,7 +89,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
             className={cn(
               "h-7 text-xs font-semibold rounded-lg gap-1.5 px-3 transition-all",
               previewMode === "footer"
-                ? "bg-background text-foreground shadow-xs border border-border/80"
+                ? "bg-background text-foreground border border-border/80"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -100,7 +100,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
       </div>
 
       {/* Preview Stage Container */}
-      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card/80 via-card/50 to-background p-6 sm:p-10 shadow-sm min-h-[340px] flex flex-col justify-center">
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card/80 via-card/50 to-background p-6 sm:p-10 min-h-[340px] flex flex-col justify-center">
         {/* Subtle decorative background watermarks */}
         <div className="absolute top-0 start-1/4 size-72 rounded-full bg-primary/[0.04] blur-3xl pointer-events-none" />
         <Compass className="size-64 absolute -bottom-12 -end-12 text-primary/[0.02] dark:text-primary/[0.04] pointer-events-none" />
@@ -113,7 +113,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
         ) : previewMode === "navbar" ? (
           /* NAVBAR PREVIEW */
           <div className="relative z-10 w-full max-w-4xl mx-auto">
-            <div className="flex items-center justify-between rounded-full border border-border/80 bg-background/90 px-4 sm:px-6 py-2.5 shadow-lg backdrop-blur-2xl">
+            <div className="flex items-center justify-between rounded-full border border-border/80 bg-background/90 px-4 sm:px-6 py-2.5 backdrop-blur-2xl">
               {/* Brand Logo Mockup */}
               <div className="flex items-center gap-2 pe-3 border-e border-border/50 shrink-0">
                 <BrandLogo size="xs" alt="Logo" className="h-7 w-auto" />
@@ -160,7 +160,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
 
                         {/* Dropdown Card */}
                         {isDropdownOpen && (
-                          <div className="absolute top-full start-0 mt-2 z-50 flex flex-col gap-1 min-w-[210px] rounded-2xl border border-border/80 dark:border-white/15 bg-card/95 dark:bg-[#0c1017]/95 p-2 shadow-2xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+                          <div className="absolute top-full start-0 mt-2 z-50 flex flex-col gap-1 min-w-[210px] rounded-2xl border border-border/80 dark:border-white/15 bg-card/95 dark:bg-[#0c1017]/95 p-2 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
                             {item.children?.map((child) => {
                               const childLabel = getItemLabel(child);
                               return (
@@ -211,7 +211,7 @@ export function MenuLivePreview({ menu, locale }: MenuLivePreviewProps) {
           </div>
         ) : (
           /* FOOTER PREVIEW */
-          <div className="relative z-10 w-full max-w-xl mx-auto rounded-3xl border border-border/70 bg-card/90 p-6 shadow-md backdrop-blur-xl">
+          <div className="relative z-10 w-full max-w-xl mx-auto rounded-3xl border border-border/70 bg-card/90 p-6 backdrop-blur-xl">
             <div className="flex items-center gap-2.5 pb-4 border-b border-border/60 mb-4">
               <div className="size-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                 <Anchor className="size-4" />

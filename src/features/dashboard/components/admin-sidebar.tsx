@@ -10,6 +10,7 @@ import {
   Tags,
   Users,
   Menu as MenuIcon,
+  Settings as SettingsIcon,
   ExternalLink,
   ShieldCheck,
   type LucideIcon,
@@ -31,6 +32,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   media: ImageIcon,
   menus: MenuIcon,
   users: Users,
+  settings: SettingsIcon,
   auditLog: ScrollText,
 };
 

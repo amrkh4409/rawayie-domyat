@@ -154,7 +154,7 @@ export function MenuItemDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="max-w-lg rounded-3xl p-6 sm:p-7 border border-border/80 shadow-2xl">
+      <DialogContent className="max-w-lg rounded-3xl p-6 sm:p-7 border border-border/80">
         <DialogHeader className="text-start pb-2 border-b border-border/60">
           <DialogTitle className="text-lg font-bold font-heading text-foreground">
             {item ? t("editItem") : t("addRootItem")}
@@ -171,7 +171,7 @@ export function MenuItemDialog({
               {t("itemPreview")}
             </span>
             <div className="flex items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/90 px-3.5 py-1.5 text-xs font-bold text-foreground shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/90 px-3.5 py-1.5 text-xs font-bold text-foreground">
                 {SelectedIconComp && (
                   <SelectedIconComp className="size-3.5 text-primary shrink-0" />
                 )}
@@ -236,7 +236,7 @@ export function MenuItemDialog({
                   className={cn(
                     "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none",
                     url === preset.url
-                      ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                      ? "bg-primary text-primary-foreground font-bold"
                       : "bg-background text-foreground/80 hover:bg-accent hover:text-foreground border border-border/50",
                   )}
                 >
@@ -345,7 +345,7 @@ export function MenuItemDialog({
                     className={cn(
                       "size-8 rounded-lg flex items-center justify-center transition-all cursor-pointer",
                       isSelected
-                        ? "bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/30"
+                        ? "bg-primary text-primary-foreground ring-2 ring-primary/30"
                         : "bg-background text-muted-foreground hover:text-foreground hover:bg-accent border border-border/40",
                     )}
                     title={ic.name}

@@ -16,6 +16,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { key: "media", href: "/admin/media", minRole: "EDITOR" },
   { key: "menus", href: "/admin/menus", minRole: "ADMIN" },
   { key: "users", href: "/admin/users", minRole: "ADMIN" },
+  { key: "settings", href: "/admin/settings", minRole: "ADMIN" },
   { key: "auditLog", href: "/admin/audit-log", minRole: "SUPER_ADMIN" },
 ];
 
