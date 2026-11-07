@@ -103,44 +103,11 @@ export function buildTwitterShareUrl(data: ShareArticleData): string {
 }
 
 /**
- * Resolves a publicly accessible URL for social crawlers (Facebook, LinkedIn, Twitter).
- * If the current URL is localhost or private IP, substitutes with the production domain
- * to prevent Facebook from redirecting to share_channel/#.
- */
-export function getPublicShareUrl(data: ShareArticleData): string {
-  const defaultDomain =
-    (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_SITE_URL) ||
-    "https://rawayadomyat.com";
-
-  try {
-    const parsed = new URL(data.url);
-    if (
-      parsed.hostname === "localhost" ||
-      parsed.hostname === "127.0.0.1" ||
-      parsed.hostname.startsWith("192.168.")
-    ) {
-      const publicBase = new URL(defaultDomain);
-      parsed.protocol = publicBase.protocol;
-      parsed.host = publicBase.host;
-      return parsed.toString();
-    }
-    return data.url;
-  } catch {
-    if (data.slug) {
-      return `${defaultDomain}${data.locale === "en" ? "/en" : ""}/articles/${data.slug}`;
-    }
-    return defaultDomain;
-  }
-}
-
-/**
  * Facebook web sharer URL.
- * Only accepts a public URL in the `u` parameter.
- * (Localhost URLs cause Facebook to redirect to share_channel/#).
+ * Dynamically uses the current article URL in the standard `u` parameter.
  */
 export function buildFacebookShareUrl(data: ShareArticleData): string {
-  const publicUrl = getPublicShareUrl(data);
-  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}`;
+  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`;
 }
 
 /**
