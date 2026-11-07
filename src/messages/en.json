@@ -33,7 +33,8 @@
     "privacy": "Privacy Policy",
     "cookieSettings": "Cookie Preferences",
     "places": "Places & Maps",
-    "map": "Map"
+    "map": "Map",
+    "whatsNew": "What's New"
   },
   "home": {
     "welcome": "Welcome to Rawayie Domyat",
@@ -44,7 +45,8 @@
       "eyebrow": "Latest article",
       "title": "Rawayie Domyat",
       "subtitle": "An independent editorial platform from the heart of Damietta — stories and insights from the Mediterranean coast",
-      "readMore": "Read more"
+      "readMore": "Read more",
+      "whatsNewAnnouncement": "✨ What's New in Rawayie Domyat — Explore the Interactive Map & Platform Updates ↗"
     },
     "latest": {
       "title": "Latest Articles",
@@ -267,7 +269,16 @@
       "viewSite": "Visit Site",
       "places": "Places & Maps",
       "placeCategories": "Place Categories",
-      "newPlace": "New Place"
+      "newPlace": "New Place",
+      "navLabel": "Studio navigation",
+      "menu": "Studio menu",
+      "newShort": "New",
+      "sections": "Studio sections",
+      "quickLinks": "Quick links",
+      "adminPanel": "Admin dashboard",
+      "appearance": "Theme & language",
+      "verifiedAuthor": "Verified author",
+      "authorFallback": "Author"
     },
     "dashboard": {
       "greeting": "Welcome back, {name}",
@@ -760,6 +771,7 @@
       "articles": "Articles",
       "categories": "Categories",
       "search": "Search",
+      "whatsNew": "What's New",
       "login": "Log in",
       "register": "Sign up",
       "profile": "Profile",
@@ -780,7 +792,17 @@
       "places": "Places & Maps",
       "map": "Map",
       "clearSearch": "Clear search",
-      "back": "Back"
+      "back": "Back",
+      "placesShort": "Places",
+      "closeMenu": "Close menu",
+      "browseCategories": "Browse by category",
+      "account": "Account",
+      "profileDesc": "Manage your account and personal info",
+      "dashboardDesc": "Platform management and metrics",
+      "studioDesc": "Publish articles and manage places",
+      "bookmarksDesc": "Articles saved for later reading",
+      "notificationsDesc": "Live alerts and system updates",
+      "securityDesc": "Password, active sessions & security"
     },
     "pagination": {
       "label": "Pagination",
@@ -1871,6 +1893,7 @@
     "addTransportLine": "Add Transport Line",
     "selectPlaceLocation": "Click anywhere on the map to set the place location",
     "selectTransportStops": "Select the transport stops in order.",
+    "choosePlaceAsStopPlaceholder": "Choose a place to add as a stop...",
     "continue": "Continue",
     "continueToDetails": "Continue to Route Details",
     "editPlace": "Edit Place",
@@ -1958,5 +1981,94 @@
     "linkedPlaceBadge": "Linked Place",
     "linkedPlaceFixed": "Stop is linked to a fixed place and cannot be moved",
     "linkedPlaceNameLocked": "Stop name is linked to the selected place and cannot be changed"
+  },
+  "whatsNew": {
+    "metaTitle": "Immersive 3D Interactive Damietta Map — Rawayie Domyat",
+    "metaDescription": "A cinematic 3D visual journey to explore the Rawayie Domyat interactive map and discover real landmarks and services across the governorate.",
+    "webglFallback": "Your device is displaying the streamlined interactive view for optimal performance.",
+    "loading3D": "Preparing 3D Damietta scene...",
+    "stage1": {
+      "badge": "3D Map Story • Rawayie Domyat",
+      "headline": "Damietta... closer to you than ever.",
+      "supporting": "Discover places and services around you with ease through the Rawayie Domyat interactive map.",
+      "scrollPrompt": "Scroll to begin the 3D journey",
+      "statsPlaces": "Real places & landmarks",
+      "statsCategories": "Service & heritage categories",
+      "statsRegions": "Major geographic regions"
+    },
+    "stage2": {
+      "badge": "Stage 02 • 3D Geographic Exploration",
+      "headline": "Discover your city from a new perspective.",
+      "supporting": "Fly across Damietta Governorate's real geography and explore its signature regions and landmarks.",
+      "presetsLabel": "Geographic Regions",
+      "liveBadge": "Real Geographic Coordinates",
+      "placesInRegion": "registered places",
+      "regions": {
+        "centralDamietta": {
+          "name": "Damietta City & Nile Corniche",
+          "subtitle": "Historic & Commercial Heart",
+          "desc": "Anchored along the eastern branch of the Nile, home to historic mosques, traditional markets, and renowned furniture & confectionery workshops."
+        },
+        "rasElBar": {
+          "name": "Ras El Bar & El-Lesan",
+          "subtitle": "Where the Nile Meets the Mediterranean",
+          "desc": "A peninsular resort where the Nile River meets the Mediterranean Sea around the iconic El-Lesan lighthouse."
+        },
+        "ezbetElBorg": {
+          "name": "Ezbet El Borg",
+          "subtitle": "Shipbuilding & Fishing Fleet Hub",
+          "desc": "Located on the eastern bank of the Nile estuary, renowned for wooden yacht yards and Egypt's largest fishing fleet."
+        },
+        "newDamietta": {
+          "name": "New Damietta & Damietta Port",
+          "subtitle": "Modern Urban Grid & International Port",
+          "desc": "A planned coastal city hosting Damietta University, parks, and the major Mediterranean trade port."
+        },
+        "shata": {
+          "name": "Shata & Damietta Furniture City",
+          "subtitle": "Eastern Gateway & Craft Stronghold",
+          "desc": "Overlooking Lake Manzala and housing Damietta Furniture City alongside master woodworking complexes."
+        }
+      }
+    },
+    "stage3": {
+      "badge": "Stage 03 • From 3D World to Live Map",
+      "headline": "Discover the places yourself.",
+      "supporting": "The interactive map gives you instant access to every verified landmark, service, and transit route in Damietta.",
+      "transitionLabel": "Seamless Handoff to the Live Interactive Map",
+      "interactiveNotice": "The map is fully live and responds directly to touch or mouse interaction",
+      "verifiedStep": "Interaction verified",
+      "step1Badge": "01 • Explore Areas",
+      "step1Title": "Move Freely Across Damietta's Cities & Hubs",
+      "step1Desc": "Pan smoothly across the map or jump with one tap to Central Damietta, Ras El Bar, New Damietta, Ezbet El Borg, or the Port.",
+      "step1Action": "Try Quick Regional Jump",
+      "step2Badge": "02 • Location Markers",
+      "step2Title": "Smart Zoom-Adaptive Location Pins",
+      "step2Desc": "Map pins adapt automatically to your zoom level so key landmarks stand out clearly without visual clutter.",
+      "step2Action": "Toggle 3D Perspective",
+      "step3Badge": "03 • Select a Location",
+      "step3Title": "Select Any Real Landmark on the Map",
+      "step3Desc": "Tap any marker to fly the camera directly to its coordinates with an active highlight ring.",
+      "step3Action": "Select a Real Place",
+      "step4Badge": "04 • Place Details",
+      "step4Title": "Rich Information Drawer & Photo Gallery",
+      "step4Desc": "Browse real photos, verification status, address, phone number, directions, and connected transit routes.",
+      "step4Action": "Open Place Details",
+      "step5Badge": "05 • Search & Categories",
+      "step5Title": "Instant Search & Category Filtering",
+      "step5Desc": "Search by place or route name, or filter the map to isolate Furniture, Restaurants & Sweets, Hospitals, or Tourism.",
+      "step5Action": "Filter by Category",
+      "step6Badge": "06 • Transit Routes",
+      "step6Title": "Live Public Transport Lines & Stops",
+      "step6Desc": "Inspect public transit routes and numbered stops on the map with distance and direction support.",
+      "step6Action": "Reset Map View"
+    },
+    "stage4": {
+      "badge": "Stage 04 • Full Live Experience",
+      "headline": "Try it yourself.",
+      "supporting": "The real interactive map is right here — explore actual places, test search and filters, or launch the full-screen map.",
+      "cta": "Explore Full Map Now",
+      "homeLink": "Back to Home"
+    }
   }
 }

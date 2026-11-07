@@ -33,7 +33,7 @@ export default async function MapPage({ params }: MapPageProps) {
   setRequestLocale(locale);
 
   return (
-    <div className="relative w-full h-[calc(100dvh-4rem)] overflow-hidden bg-background">
+    <div className="relative w-full h-dvh overflow-hidden bg-background">
       <h1 className="sr-only">خريطة دمياط التفاعلية - Interactive Damietta Map</h1>
       <MapContainer className="size-full" />
     </div>

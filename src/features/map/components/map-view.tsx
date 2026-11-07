@@ -6,9 +6,9 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, MapPin } from "lucide-react";
+import { ArrowRight, Check, MapPin } from "lucide-react";
 
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { getAdminPlace } from "@/lib/api/places";
 import {
   DAMIETTA_CENTER,
@@ -96,13 +96,24 @@ type MapMode =
   | "TRANSPORT_DRAWING"
   | "TRANSPORT_EDITING";
 
-interface MapViewProps {
+export type MapShowcaseCommand =
+  | { type: "flyToPreset"; presetKey: string; coords: [number, number]; zoom: number; pitch?: number }
+  | { type: "selectPlace"; placeId: string }
+  | { type: "selectCategory"; categoryId?: string }
+  | { type: "toggle3D"; is3D: boolean }
+  | { type: "setStyle"; style: MapStyleKey }
+  | { type: "resetView" };
+
+export interface MapViewProps {
   places: PlaceFlatView[];
   categories: PlaceCategoryView[];
   selectedCategoryId?: string;
   onSelectCategory: (id?: string) => void;
   totalCount?: number;
   className?: string;
+  showcaseMode?: boolean;
+  externalCommand?: MapShowcaseCommand | null;
+  onUserInteraction?: (type: "pan" | "zoom" | "marker" | "filter" | "search" | "style") => void;
 }
 
 // Safeguard against Mapbox GL v3 bug where _updateProjection is called when this.style is undefined
@@ -316,10 +327,19 @@ export default function MapView({
   onSelectCategory,
   totalCount,
   className,
+  showcaseMode = false,
+  externalCommand,
+  onUserInteraction,
 }: MapViewProps) {
   const t = useTranslations("map");
+  const siteT = useTranslations("site");
   const uiLocale = useLocale();
   const { resolvedTheme } = useTheme();
+
+  const onUserInteractionRef = useRef(onUserInteraction);
+  useEffect(() => {
+    onUserInteractionRef.current = onUserInteraction;
+  }, [onUserInteraction]);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<mapboxgl.Map | null>(null);
@@ -383,6 +403,15 @@ export default function MapView({
   // Selected place state & connected transit routes
   const [selectedPlace, setSelectedPlace] = useState<PlaceFlatView | null>(null);
   const [isRoutesCardOpen, setIsRoutesCardOpen] = useState(true);
+  const [prevSelectedPlaceId, setPrevSelectedPlaceId] = useState<string | null>(null);
+
+  const currentPlaceId = selectedPlace?.id ?? null;
+  if (currentPlaceId !== prevSelectedPlaceId) {
+    setPrevSelectedPlaceId(currentPlaceId);
+    if (selectedPlace) {
+      setIsRoutesCardOpen(true);
+    }
+  }
 
   const { data: selectedPlaceHubRoutes } = useHubRoutes(
     selectedPlace ? selectedPlace.slug || selectedPlace.id : undefined,
@@ -396,12 +425,6 @@ export default function MapView({
   const uniqueConnectedRoutes = Array.from(
     new Map(connectedRoutes.map((r) => [r.id, r])).values(),
   );
-
-  useEffect(() => {
-    if (selectedPlace) {
-      setIsRoutesCardOpen(true);
-    }
-  }, [selectedPlace?.id]);
 
   // Selected transit route state
   const [selectedTransitRouteSlug, setSelectedTransitRouteSlug] = useState<string | null>(null);
@@ -573,10 +596,15 @@ export default function MapView({
       const currentZoom = map.getZoom();
       currentZoomTierRef.current = getZoomTier(currentZoom);
       updateMarkerRepresentations(currentZoom);
+      onUserInteractionRef.current?.("zoom");
     });
 
     map.on("dragstart", () => {
       setIsTrackingUser(false);
+    });
+
+    map.on("dragend", () => {
+      onUserInteractionRef.current?.("pan");
     });
 
     map.on("touchstart", () => {
@@ -973,6 +1001,7 @@ export default function MapView({
         return;
       }
       setSelectedPlace(place);
+      onUserInteractionRef.current?.("marker");
       mapInstanceRef.current?.flyTo({
         center: [place.longitude, place.latitude],
         zoom: Math.max(mapInstanceRef.current?.getZoom() || 14.5, 14.5),
@@ -1526,15 +1555,18 @@ export default function MapView({
     if (!isMapReady) return;
     const paramKey = `${actionParam}-${placeIdParam}`;
     if (handledUrlParamsRef.current === paramKey) return;
+    handledUrlParamsRef.current = paramKey;
 
     if (actionParam === "new") {
-      handledUrlParamsRef.current = paramKey;
-      handleStartAddPlace();
+      queueMicrotask(() => {
+        handleStartAddPlace();
+      });
     } else if (actionParam === "edit" && placeIdParam) {
-      handledUrlParamsRef.current = paramKey;
       const existing = places.find((p) => p.id === placeIdParam);
       if (existing) {
-        handleEditPlace(existing);
+        queueMicrotask(() => {
+          handleEditPlace(existing);
+        });
       } else {
         getAdminPlace(placeIdParam)
           .then((placeData) => {
@@ -1547,7 +1579,7 @@ export default function MapView({
           });
       }
     }
-  }, [isMapReady, actionParam, placeIdParam, places, t, actionParam, placeIdParam]);
+  }, [isMapReady, actionParam, placeIdParam, places, t]);
 
   const handleEditTransitRoute = (route: TransportRouteDetailView) => {
     setSelectedTransitRouteSlug(null);
@@ -1653,6 +1685,28 @@ export default function MapView({
     );
   };
 
+  const handlePreviewPlaceFromTransport = useCallback(
+    (place: PlaceFlatView) => {
+      const map = mapInstanceRef.current;
+      if (!map) return;
+
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+      const isRtl = uiLocale === "ar";
+
+      map.flyTo({
+        center: [place.longitude, place.latitude],
+        zoom: 13.8,
+        duration: 1000,
+        padding: isMobile
+          ? { top: 80, bottom: 260, left: 20, right: 20 }
+          : isRtl
+            ? { top: 60, bottom: 60, right: 460, left: 60 }
+            : { top: 60, bottom: 60, left: 460, right: 60 },
+      });
+    },
+    [uiLocale],
+  );
+
   const handleSavePlace = async (body: CreatePlaceBody) => {
     try {
       if (editingPlace) {
@@ -1726,6 +1780,7 @@ export default function MapView({
     if (!mapInstanceRef.current) return;
     const next3D = !is3D;
     setIs3D(next3D);
+    onUserInteractionRef.current?.("style");
     mapInstanceRef.current.easeTo({
       pitch: next3D ? 55 : 0,
       bearing: next3D ? -20 : 0,
@@ -1739,6 +1794,7 @@ export default function MapView({
     pitch = 0,
   ) => {
     if (!mapInstanceRef.current) return;
+    onUserInteractionRef.current?.("pan");
     mapInstanceRef.current.flyTo({
       center: coords,
       zoom,
@@ -1749,11 +1805,66 @@ export default function MapView({
 
   const handleSelectStyle = (styleKey: MapStyleKey) => {
     setCustomStyle(styleKey);
+    onUserInteractionRef.current?.("style");
   };
 
   const handleSelectPlaceFromSearch = (place: PlaceFlatView) => {
+    onUserInteractionRef.current?.("search");
     handleAttemptSelectPlace(place);
   };
+
+  // Synchronize external showcase commands (if provided)
+  useEffect(() => {
+    if (!isMapReady || !mapInstanceRef.current || !externalCommand) return;
+    const map = mapInstanceRef.current;
+    switch (externalCommand.type) {
+      case "flyToPreset":
+        map.flyTo({
+          center: externalCommand.coords,
+          zoom: externalCommand.zoom,
+          pitch: externalCommand.pitch ?? 0,
+          duration: 1200,
+        });
+        break;
+      case "selectPlace": {
+        const place = places.find((p) => p.id === externalCommand.placeId);
+        if (place) {
+          handleAttemptSelectPlace(place);
+        }
+        break;
+      }
+      case "selectCategory":
+        onSelectCategory(externalCommand.categoryId);
+        break;
+      case "toggle3D":
+        queueMicrotask(() => {
+          setIs3D(externalCommand.is3D);
+        });
+        map.easeTo({
+          pitch: externalCommand.is3D ? 55 : 0,
+          bearing: externalCommand.is3D ? -20 : 0,
+          duration: 800,
+        });
+        break;
+      case "setStyle":
+        queueMicrotask(() => {
+          setCustomStyle(externalCommand.style);
+        });
+        break;
+      case "resetView":
+        map.flyTo({
+          center: DAMIETTA_CENTER,
+          zoom: DEFAULT_MAP_ZOOM,
+          pitch: 0,
+          bearing: 0,
+          duration: 1000,
+        });
+        queueMicrotask(() => {
+          setIs3D(false);
+        });
+        break;
+    }
+  }, [externalCommand, isMapReady, places, handleAttemptSelectPlace, onSelectCategory]);
 
   return (
     <div
@@ -1776,6 +1887,28 @@ export default function MapView({
       ) : mapMode === "PLACE_EDITING" || mapMode === "TRANSPORT_EDITING" ? null : (
         <div className="absolute top-4 start-4 end-4 sm:end-auto sm:start-6 z-30 flex flex-col gap-2.5 max-w-2xl pointer-events-none">
           <div className="flex items-center gap-2">
+            {/* Smart Exit / Back to Site Button (Hidden in showcase mode) */}
+            {!showcaseMode && (
+              <Link
+                href="/"
+                onClick={(e) => {
+                  if (
+                    typeof window !== "undefined" &&
+                    window.history.length > 1 &&
+                    document.referrer.includes(window.location.host)
+                  ) {
+                    e.preventDefault();
+                    router.back();
+                  }
+                }}
+                aria-label={siteT("backToSite")}
+                title={siteT("backToSite")}
+                className="pointer-events-auto flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/20 dark:border-white/10 bg-background/90 dark:bg-card/90 shadow-md backdrop-blur-xl text-foreground hover:bg-accent hover:text-primary transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-95"
+              >
+                <ArrowRight className="size-4.5 rtl:rotate-0 rotate-180 transition-transform" />
+              </Link>
+            )}
+
             <div className="flex-1 pointer-events-auto">
               <MapSearch
                 places={visiblePlaces}
@@ -1787,16 +1920,21 @@ export default function MapView({
                 onClearLocation={handleClearLocationClick}
               />
             </div>
-            <MapAddMenu
-              onSelectAddPlace={handleStartAddPlace}
-              onSelectAddTransportLine={handleStartAddTransportLine}
-            />
+            {!showcaseMode && (
+              <MapAddMenu
+                onSelectAddPlace={handleStartAddPlace}
+                onSelectAddTransportLine={handleStartAddTransportLine}
+              />
+            )}
           </div>
 
           <MapFilters
             categories={categories}
             selectedCategoryId={selectedCategoryId}
-            onSelectCategory={onSelectCategory}
+            onSelectCategory={(id) => {
+              onUserInteractionRef.current?.("filter");
+              onSelectCategory(id);
+            }}
             totalCount={visiblePlaces.length}
           />
         </div>
@@ -1875,6 +2013,7 @@ export default function MapView({
             onRemoveStop={handleRemoveDrawnStop}
             onAddExistingPlaceAsStop={handleAddExistingPlaceAsStop}
             onUpdateStop={handleUpdateDrawnStop}
+            onSelectPlacePreview={handlePreviewPlaceFromTransport}
             onSave={handleSaveTransportRoute}
             onCancel={handleCancelMode}
           />
@@ -1903,7 +2042,7 @@ export default function MapView({
 
       {/* Floating Selected Place Drawer & Separated Available Routes Card */}
       {mapMode === "NORMAL" && !selectedTransitRoute && selectedPlace && (
-        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 flex flex-col lg:flex-row items-start gap-3 w-full sm:w-auto max-w-full sm:max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-4.75rem)] sm:max-h-[calc(100dvh-7.5rem)] overflow-y-auto lg:overflow-visible pr-0 sm:pr-0 scrollbar-thin pointer-events-none">
+        <div className="absolute inset-x-0 bottom-0 sm:inset-x-auto sm:start-6 sm:bottom-auto sm:top-24 z-30 flex flex-col lg:flex-row items-start gap-3 w-full sm:w-auto max-w-full sm:max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-4.75rem)] sm:max-h-[calc(100dvh-7.5rem)] overflow-y-auto lg:overflow-visible pe-0 sm:pe-0 scrollbar-thin pointer-events-none">
           {isNavigating ? (
             <TransportPanel
               destination={selectedPlace}

@@ -1,5 +1,5 @@
 import { PublicFooter } from "@/components/layout/public-footer";
-import { PublicHeader } from "@/components/layout/public-header";
+import { SiteNavbar } from "@/components/layout/navbar/site-navbar";
 
 export default async function PublicLayout({
   children,
@@ -8,7 +8,7 @@ export default async function PublicLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PublicHeader />
+      <SiteNavbar mode="site" />
       <main id="main" tabIndex={-1} className="w-full flex-1">
         {children}
       </main>

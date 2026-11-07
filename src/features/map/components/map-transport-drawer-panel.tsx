@@ -60,6 +60,7 @@ interface MapTransportDrawerPanelProps {
   onRemoveStop: (index: number) => void;
   onAddExistingPlaceAsStop: (place: PlaceFlatView) => void;
   onUpdateStop?: (index: number, updatedStop: Partial<DrawnStop>) => void;
+  onSelectPlacePreview?: (place: PlaceFlatView) => void;
   onSave: (body: CreateTransportRouteBody) => Promise<void>;
   onCancel: () => void;
   className?: string;
@@ -83,6 +84,7 @@ export function MapTransportDrawerPanel({
   onRemoveStop,
   onAddExistingPlaceAsStop,
   onUpdateStop,
+  onSelectPlacePreview,
   onSave,
   onCancel,
   className,
@@ -175,11 +177,22 @@ export function MapTransportDrawerPanel({
     onReorderStops(newStops);
   };
 
+  const handleSelectPlaceChange = (placeId: string) => {
+    setSelectedPlaceIdToAdd(placeId);
+    if (placeId) {
+      const found = availablePlaces.find((p) => p.id === placeId);
+      if (found) {
+        onSelectPlacePreview?.(found);
+      }
+    }
+  };
+
   const handleAddSelectedPlace = () => {
     if (!selectedPlaceIdToAdd) return;
     const found = availablePlaces.find((p) => p.id === selectedPlaceIdToAdd);
     if (found) {
       onAddExistingPlaceAsStop(found);
+      onSelectPlacePreview?.(found);
       setSelectedPlaceIdToAdd("");
     }
   };
@@ -399,10 +412,10 @@ export function MapTransportDrawerPanel({
             <div className="flex items-center gap-1.5">
               <select
                 value={selectedPlaceIdToAdd}
-                onChange={(e) => setSelectedPlaceIdToAdd(e.target.value)}
+                onChange={(e) => handleSelectPlaceChange(e.target.value)}
                 className="h-8 flex-1 rounded-xl border border-white/20 dark:border-white/10 bg-background/60 px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-primary/20 backdrop-blur-md"
               >
-                <option value="">{t("add")}: اختر مكاناً من القائمة...</option>
+                <option value="">{t("choosePlaceAsStopPlaceholder")}</option>
                 {availablePlaces.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}

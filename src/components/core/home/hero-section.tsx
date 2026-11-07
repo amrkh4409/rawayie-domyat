@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { Compass } from "lucide-react";
 
 import Plasma from "@/components/Plasma";
@@ -16,6 +15,7 @@ import { useIsDesktop } from "@/hooks/use-media-query";
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const t = useTranslations("core.home.hero");
+  const homeT = useTranslations("home");
   const siteT = useTranslations("site");
   const prefersReducedMotion = usePrefersReducedMotion();
   const isDesktop = useIsDesktop();
@@ -139,6 +139,15 @@ export function HeroSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full">
         <div className="flex flex-col gap-6 sm:gap-8 items-center text-center">
+          {/* What's New Announcement Pill */}
+          <Link
+            href="/whats-new"
+            className="hero-logo inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary shadow-xs backdrop-blur-xl transition-all duration-300 hover:bg-primary/15 hover:border-primary/50 hover:scale-105 active:scale-95"
+          >
+            <span className="flex size-2 rounded-full bg-primary animate-ping" />
+            <span>{homeT("hero.whatsNewAnnouncement")}</span>
+          </Link>
+
           {/* Logo */}
           <div className="hero-logo px-6 sm:px-12 w-full max-w-xs sm:max-w-sm drop-shadow-xs flex items-center justify-center">
             <BrandLogo size="hero" priority alt={siteT("name")} />

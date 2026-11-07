@@ -1615,5 +1615,44 @@ describe("Map Feature Components", () => {
       const notesInput = screen.getByPlaceholderText("stopNotesPlaceholder") as HTMLInputElement;
       expect(notesInput.disabled).toBe(false);
     });
+
+    it("triggers onSelectPlacePreview on dropdown selection and '+' click with translated placeholder", () => {
+      const handleSelectPreview = vi.fn();
+      const handleAddStop = vi.fn();
+
+      render(
+        <MapTransportDrawerPanel
+          stops={[]}
+          availablePlaces={[mockPlace]}
+          onReorderStops={vi.fn()}
+          onRemoveStop={vi.fn()}
+          onAddExistingPlaceAsStop={handleAddStop}
+          onSelectPlacePreview={handleSelectPreview}
+          onSave={vi.fn()}
+          onCancel={vi.fn()}
+        />,
+      );
+
+      // Verify the placeholder option uses choosePlaceAsStopPlaceholder key
+      const placeholderOption = screen.getByText("choosePlaceAsStopPlaceholder");
+      expect(placeholderOption).toBeDefined();
+
+      // Find the select element
+      const select = screen.getByRole("combobox") as HTMLSelectElement;
+      expect(select.value).toBe("");
+
+      // Select mockPlace from dropdown
+      fireEvent.change(select, { target: { value: mockPlace.id } });
+      expect(handleSelectPreview).toHaveBeenCalledWith(mockPlace);
+
+      // Click the '+' add button
+      const plusButton = select.nextElementSibling as HTMLButtonElement;
+      expect(plusButton).toBeDefined();
+      expect(plusButton.disabled).toBe(false);
+      fireEvent.click(plusButton);
+
+      expect(handleAddStop).toHaveBeenCalledWith(mockPlace);
+      expect(handleSelectPreview).toHaveBeenCalledTimes(2);
+    });
   });
 });

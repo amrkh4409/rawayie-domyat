@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/types/api/enums";
 import { usePlaces } from "@/features/places/hooks/use-places";
 import { usePlaceCategories } from "@/features/places/hooks/use-place-categories";
+import type { MapShowcaseCommand } from "./map-view";
 
 const MapViewClient = dynamic(() => import("./map-view"), {
   ssr: false,
@@ -33,7 +34,23 @@ export function MapSkeleton() {
   );
 }
 
-function MapContainerInner({ className }: { className?: string }) {
+export interface MapContainerProps {
+  className?: string;
+  showcaseMode?: boolean;
+  externalCommand?: MapShowcaseCommand | null;
+  onUserInteraction?: (type: "pan" | "zoom" | "marker" | "filter" | "search" | "style") => void;
+  overrideCategoryId?: string;
+  onSelectCategoryOverride?: (categoryId?: string) => void;
+}
+
+function MapContainerInner({
+  className,
+  showcaseMode = false,
+  externalCommand,
+  onUserInteraction,
+  overrideCategoryId,
+  onSelectCategoryOverride,
+}: MapContainerProps) {
   const uiLocale = useLocale();
   const locale = uiLocale.toUpperCase() as Locale;
 
@@ -41,11 +58,13 @@ function MapContainerInner({ className }: { className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const categoryParam = searchParams.get("category")?.trim() || undefined;
+  const categoryParam = overrideCategoryId !== undefined
+    ? overrideCategoryId
+    : (searchParams.get("category")?.trim() || undefined);
 
   // Fetch categories
   const { data: categoriesData } = usePlaceCategories(locale);
-  const categories = categoriesData?.items || [];
+  const categories = useMemo(() => categoriesData?.items || [], [categoriesData?.items]);
 
   // Match category by slug or id
   const matchedCategory = useMemo(() => {
@@ -61,7 +80,7 @@ function MapContainerInner({ className }: { className?: string }) {
     [categories],
   );
 
-  // If a category is specified in the URL, use its id (if matched) or the param directly
+  // If a category is specified, use its id (if matched) or the param directly
   const queryCategoryId = matchedCategory?.id || categoryParam;
 
   // Fetch places
@@ -80,6 +99,10 @@ function MapContainerInner({ className }: { className?: string }) {
 
   const handleSelectCategory = useCallback(
     (slugOrId?: string) => {
+      if (onSelectCategoryOverride) {
+        onSelectCategoryOverride(slugOrId);
+        return;
+      }
       const params = new URLSearchParams(searchParams.toString());
       if (slugOrId) {
         const target = categories.find(
@@ -92,7 +115,7 @@ function MapContainerInner({ className }: { className?: string }) {
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [categories, pathname, router, searchParams],
+    [categories, pathname, router, searchParams, onSelectCategoryOverride],
   );
 
   return (
@@ -103,15 +126,18 @@ function MapContainerInner({ className }: { className?: string }) {
         selectedCategoryId={matchedCategory?.slug || matchedCategory?.id || categoryParam}
         onSelectCategory={handleSelectCategory}
         totalCount={totalCount}
+        showcaseMode={showcaseMode}
+        externalCommand={externalCommand}
+        onUserInteraction={onUserInteraction}
       />
     </div>
   );
 }
 
-export function MapContainer({ className }: { className?: string }) {
+export function MapContainer(props: MapContainerProps) {
   return (
     <Suspense fallback={<MapSkeleton />}>
-      <MapContainerInner className={className} />
+      <MapContainerInner {...props} />
     </Suspense>
   );
 }

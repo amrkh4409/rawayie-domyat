@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { requireSession } from "@/lib/auth/require-role";
-import { ProfileHeader } from "@/components/layout/profile-header";
+import { SiteNavbar } from "@/components/layout/navbar/site-navbar";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { AccountAside } from "@/features/account/components/account-aside";
 
@@ -15,7 +15,7 @@ export default async function AccountLayout({
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Navbar inside profile / account routes */}
-      <ProfileHeader />
+      <SiteNavbar mode="site" />
 
       <div className="flex-1 w-full overflow-x-hidden">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-8">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { Anchor, Compass } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -30,6 +29,7 @@ export function PublicFooter() {
     { href: "/articles", label: t("articles") },
     { href: "/categories", label: t("categories") },
     { href: "/map", label: t("map") },
+    { href: "/whats-new", label: t("whatsNew") },
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },
   ];

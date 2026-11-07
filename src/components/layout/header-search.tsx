@@ -3,6 +3,7 @@
 import { ArrowLeft, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -12,13 +13,22 @@ import { cn } from "@/lib/utils";
  * - Desktop (>= 640px): sleek expanding inline search pill that preserves layout.
  * - Mobile (< 640px): full-width header takeover bar with back arrow, autofocus,
  *   clear button, and dimmed tap-to-dismiss backdrop to prevent navbar crowding.
+ *
+ * Opt-in props (defaults keep the original behaviour):
+ * - `takeover`: use the full-width takeover bar at every breakpoint.
+ * - `portal`: render the takeover into document.body so it escapes ancestor
+ *   transforms / backdrop-filters (which would otherwise trap `position: fixed`).
  */
 export function HeaderSearch({
   open,
   onOpenChange,
+  takeover = false,
+  portal = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  takeover?: boolean;
+  portal?: boolean;
 }) {
   const t = useTranslations("common");
   const router = useRouter();
@@ -35,9 +45,10 @@ export function HeaderSearch({
     if (!open) return;
 
     const isDesktop =
-      typeof window !== "undefined" && typeof window.matchMedia === "function"
+      !takeover &&
+      (typeof window !== "undefined" && typeof window.matchMedia === "function"
         ? window.matchMedia("(min-width: 640px)").matches
-        : false;
+        : false);
 
     if (isDesktop) {
       desktopInputRef.current?.focus();
@@ -47,7 +58,7 @@ export function HeaderSearch({
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [open]);
+  }, [open, takeover]);
 
   // Handle click-outside on desktop and Escape key on both
   useEffect(() => {
@@ -55,9 +66,10 @@ export function HeaderSearch({
 
     function onPointerDown(event: MouseEvent) {
       const isDesktop =
-        typeof window !== "undefined" && typeof window.matchMedia === "function"
+        !takeover &&
+        (typeof window !== "undefined" && typeof window.matchMedia === "function"
           ? window.matchMedia("(min-width: 640px)").matches
-          : false;
+          : false);
 
       if (
         isDesktop &&
@@ -78,7 +90,7 @@ export function HeaderSearch({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, close]);
+  }, [open, close, takeover]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,6 +101,11 @@ export function HeaderSearch({
     close();
   }
 
+  const renderOverlay = (node: React.ReactNode) =>
+    portal && typeof document !== "undefined"
+      ? createPortal(node, document.body)
+      : node;
+
   return (
     <>
       {/* ── Mobile Trigger Button (< 640px) ─────────────────────────── */}
@@ -98,7 +115,8 @@ export function HeaderSearch({
         aria-label={open ? t("nav.searchClose") : t("nav.searchOpen")}
         aria-expanded={open}
         className={cn(
-          "shrink-0 p-2 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden",
+          "shrink-0 p-2 rounded-full text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          !takeover && "sm:hidden",
           open
             ? "bg-primary text-primary-foreground hover:opacity-90"
             : "bg-accent text-accent-foreground",
@@ -108,8 +126,8 @@ export function HeaderSearch({
       </button>
 
       {/* ── Mobile Full-Width Takeover Bar (< 640px) ───────────────── */}
-      {open ? (
-        <div className="sm:hidden">
+      {open ? renderOverlay(
+        <div className={takeover ? undefined : "sm:hidden"}>
           {/* Tap-to-dismiss dimmed backdrop below header */}
           <div
             role="presentation"
@@ -133,7 +151,10 @@ export function HeaderSearch({
               role="search"
               aria-label={t("nav.search")}
               onSubmit={handleSubmit}
-              className="relative flex flex-1 items-center"
+              className={cn(
+                "relative flex flex-1 items-center",
+                takeover && "mx-auto max-w-2xl",
+              )}
             >
               <Search
                 className="pointer-events-none absolute start-3.5 size-4 text-muted-foreground"
@@ -170,6 +191,7 @@ export function HeaderSearch({
       ) : null}
 
       {/* ── Desktop Trigger & Expanding Form (>= 640px) ─────────────── */}
+      {takeover ? null : (
       <div
         ref={desktopContainerRef}
         className="hidden shrink-0 items-center gap-1.5 sm:flex"
@@ -232,6 +254,7 @@ export function HeaderSearch({
           ) : null}
         </form>
       </div>
+      )}
     </>
   );
 }
