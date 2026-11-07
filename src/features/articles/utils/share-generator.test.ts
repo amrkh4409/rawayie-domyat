@@ -62,11 +62,19 @@ describe("share-generator", () => {
     expect(url).toContain("hashtags=");
   });
 
-  it("builds Facebook share URL and formatted post text", () => {
+  it("builds Facebook share URL with public domain and formatted post text", () => {
     const shareUrl = buildFacebookShareUrl(sampleArticle);
-    expect(shareUrl).toContain("https://www.facebook.com/sharer/sharer.php?");
-    expect(shareUrl).toContain("u=");
-    expect(shareUrl).toContain("quote=");
+    expect(shareUrl).toContain("https://www.facebook.com/sharer/sharer.php?u=");
+    expect(shareUrl).not.toContain("localhost");
+
+    // Test localhost URL mapping to public domain for social scrapers
+    const localArticle: ShareArticleData = {
+      ...sampleArticle,
+      url: "http://localhost:3000/articles/damietta-furniture-history",
+    };
+    const localShareUrl = buildFacebookShareUrl(localArticle);
+    expect(localShareUrl).not.toContain("localhost");
+    expect(localShareUrl).toContain("rawayadomyat.com");
 
     const postText = buildFacebookPostText(sampleArticle);
     expect(postText).toContain("مقال جديد على روائع دمياط");
