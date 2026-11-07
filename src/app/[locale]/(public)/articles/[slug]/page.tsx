@@ -17,6 +17,7 @@ import { FadeInUp, StaggerContainer } from "@/components/shared/gsap-animations"
 import { AuthorCard, AdCard, SocialShareCard, LatestArticlesCard, ArticleInteractionCard } from "./components";
 import { CommentThread } from "@/features/comments/components/comment-thread";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
+import { ArticleQuickShare } from "@/features/articles/components/article-quick-share";
 
 interface ArticleDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -66,6 +67,12 @@ export async function generateMetadata({
       title: article.title ?? undefined,
       description: article.excerpt ?? undefined,
       publishedTime: article.publishedAt ?? undefined,
+      images: [article.cover?.url ?? "/images/article-fallback.webp"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title ?? undefined,
+      description: article.excerpt ?? undefined,
       images: [article.cover?.url ?? "/images/article-fallback.webp"],
     },
   };
@@ -120,6 +127,14 @@ export default async function ArticleDetailPage({
   const backText = t("backToAllIn", {
     categoryName: category ? category.name : t("genericCategory"),
   });
+
+  const shareArticle = {
+    title: article.title ?? "",
+    excerpt: article.excerpt,
+    slug: article.slug,
+    authorName: article.author.name,
+    categoryName: category?.name,
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
@@ -209,12 +224,13 @@ export default async function ArticleDetailPage({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <div className="flex items-center gap-1.5 opacity-90" title={t("viewsLabel")}>
                       <Eye className="size-4 text-primary/60" />
                       <span className="font-medium text-foreground">{article.viewCount}</span>
                     </div>
                     <BookmarkButton articleId={article.id} />
+                    <ArticleQuickShare article={shareArticle} variant="header" />
                   </div>
                 </div>
               </FadeInUp>
@@ -222,7 +238,7 @@ export default async function ArticleDetailPage({
 
             {/* Featured Image */}
             <FadeInUp delay={0.2}>
-              <div className="featured-image-container relative aspect-video w-full bg-accent/20 rounded-3xl mb-12 overflow-hidden border border-border/40 shadow-sm">
+              <div className="featured-image-container relative aspect-video w-full bg-accent/20 rounded-3xl mb-12 overflow-hidden border border-border/40">
                 <Image
                   src={article.cover?.url ?? "/images/article-fallback.webp"}
                   alt={article.cover?.alt ?? article.title ?? ""}
@@ -305,12 +321,15 @@ export default async function ArticleDetailPage({
             />
           )}
 
-          <SocialShareCard />
+          <SocialShareCard article={shareArticle} />
 
           <AdCard label={t("sidebar.promoAd")} />
         </aside>
 
       </div>
+
+      {/* Mobile Floating Quick Share */}
+      <ArticleQuickShare article={shareArticle} variant="floating" />
     </div>
   );
 }
