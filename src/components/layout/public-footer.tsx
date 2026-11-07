@@ -1,18 +1,89 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Anchor, Compass } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Anchor, Compass, ExternalLink } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { CookieTriggerButton } from "@/features/legal/components/cookie-trigger-button";
+import { usePublicMenus } from "@/features/menus/hooks/use-menus";
+import type { LocalizedMenuItem } from "@/types/api/menu";
 import { ScrollToTopButton } from "./scroll-to-top-button";
+
+function FooterNavLink({
+  url,
+  label,
+  target,
+}: {
+  url: string;
+  label: string;
+  target?: string;
+}) {
+  const isExternal =
+    target === "_blank" || url.startsWith("http://") || url.startsWith("https://");
+
+  if (isExternal) {
+    return (
+      <a
+        href={url}
+        target={target || "_blank"}
+        rel="noreferrer"
+        className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1.5 group"
+      >
+        <span className="size-1 rounded-full bg-primary/40 group-hover:bg-primary transition-colors shrink-0" />
+        <span className="truncate">{label}</span>
+        <ExternalLink className="size-3 opacity-60 group-hover:opacity-100 shrink-0" />
+      </a>
+    );
+  }
+
+  return (
+    <Link
+      href={url}
+      className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1.5 group"
+    >
+      <span className="size-1 rounded-full bg-primary/40 group-hover:bg-primary transition-colors shrink-0" />
+      <span className="truncate">{label}</span>
+    </Link>
+  );
+}
+
+function MenuItemTree({ items }: { items: LocalizedMenuItem[] }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {items.map((item) => (
+        <li key={item.id} className="flex flex-col gap-1.5">
+          <FooterNavLink
+            url={item.url}
+            label={item.label}
+            target={item.target}
+          />
+          {item.children && item.children.length > 0 && (
+            <ul className="ms-3 flex flex-col gap-1.5 border-s border-border/40 ps-2.5">
+              {item.children.map((child: LocalizedMenuItem) => (
+                <li key={child.id}>
+                  <FooterNavLink
+                    url={child.url}
+                    label={child.label}
+                    target={child.target}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function PublicFooter() {
   const pathname = usePathname();
+  const locale = useLocale();
   const siteT = useTranslations("site");
   const t = useTranslations("footer");
+  const { data: publicMenus } = usePublicMenus(locale);
 
   const isMapRoute =
     pathname === "/map" ||
@@ -25,7 +96,7 @@ export function PublicFooter() {
     return null;
   }
 
-  const links = [
+  const defaultLinks = [
     { href: "/articles", label: t("articles") },
     { href: "/categories", label: t("categories") },
     { href: "/map", label: t("map") },
@@ -33,6 +104,17 @@ export function PublicFooter() {
     { href: "/terms", label: t("terms") },
     { href: "/privacy", label: t("privacy") },
   ];
+
+  const primaryMenu = publicMenus?.FOOTER_PRIMARY;
+  const secondaryMenu = publicMenus?.FOOTER_SECONDARY;
+
+  const hasPrimary = Boolean(primaryMenu && primaryMenu.items && primaryMenu.items.length > 0);
+  const hasSecondary = Boolean(secondaryMenu && secondaryMenu.items && secondaryMenu.items.length > 0);
+
+  // Dynamic grid spanning depending on presence of primary and secondary menus
+  const brandColSpan = hasSecondary ? "md:col-span-6" : "md:col-span-8";
+  const primaryColSpan = hasSecondary ? "md:col-span-3" : "md:col-span-4";
+  const secondaryColSpan = "md:col-span-3";
 
   // Full editorial footer on all other pages
   return (
@@ -65,7 +147,7 @@ export function PublicFooter() {
         {/* Main Grid */}
         <div className="py-12 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-8 items-start">
           {/* Brand & Description */}
-          <div className="md:col-span-8 flex flex-col gap-4">
+          <div className={`${brandColSpan} flex flex-col gap-4`}>
             <Link href="/" className="inline-block w-fit group">
               <div className="flex items-center gap-3">
                 <BrandLogo
@@ -118,25 +200,33 @@ export function PublicFooter() {
             </div>
           </div>
 
-          {/* Explore Navigation */}
-          <div className="md:col-span-4 flex flex-col gap-3">
+          {/* Primary Navigation / Explore Column */}
+          <div className={`${primaryColSpan} flex flex-col gap-3`}>
             <h3 className="text-sm font-bold font-heading text-foreground mb-1">
-              {t("exploreTitle")}
+              {hasPrimary ? primaryMenu?.name : t("exploreTitle")}
             </h3>
-            <ul className="flex flex-col gap-2">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span className="size-1 rounded-full bg-primary/40 group-hover:bg-primary transition-colors" />
-                    <span>{link.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {hasPrimary ? (
+              <MenuItemTree items={primaryMenu!.items} />
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {defaultLinks.map((link) => (
+                  <li key={link.href}>
+                    <FooterNavLink url={link.href} label={link.label} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+
+          {/* Secondary Footer Menu Column (if published) */}
+          {hasSecondary && (
+            <div className={`${secondaryColSpan} flex flex-col gap-3`}>
+              <h3 className="text-sm font-bold font-heading text-foreground mb-1">
+                {secondaryMenu?.name}
+              </h3>
+              <MenuItemTree items={secondaryMenu!.items} />
+            </div>
+          )}
         </div>
 
         {/* Bottom Bar */}

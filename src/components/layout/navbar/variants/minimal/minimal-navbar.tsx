@@ -12,6 +12,7 @@ import { ArticlesMegaMenu } from "../../parts/articles-mega-menu";
 import { NavBrand } from "../../parts/brand";
 import { MenuToggle } from "../../parts/menu-toggle";
 import { NavActions } from "../../parts/nav-actions";
+import { NavItemDropdown } from "../../parts/nav-item-dropdown";
 import { SkipLink } from "../../parts/skip-link";
 import { useNavbarController } from "../../use-navbar-controller";
 import { useNavbarScroll } from "../../use-navbar-scroll";
@@ -127,6 +128,28 @@ export function MinimalNavbar({ mode = "site" }: MinimalNavbarProps) {
                             cn(
                               "relative inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                               active
+                                ? "bg-primary/10 text-primary font-extrabold"
+                                : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                            )
+                          }
+                        />
+                      </li>
+                    );
+                  }
+
+                  if (item.children && item.children.length > 0) {
+                    return (
+                      <li key={item.key}>
+                        <NavItemDropdown
+                          label={item.label}
+                          active={item.active}
+                          childrenItems={item.children}
+                          tone="minimal"
+                          panelClassName="rounded-2xl border border-border/80 bg-background/98 shadow-2xl backdrop-blur-2xl"
+                          triggerClassName={({ active, open }) =>
+                            cn(
+                              "relative inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                              active || open
                                 ? "bg-primary/10 text-primary font-extrabold"
                                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                             )

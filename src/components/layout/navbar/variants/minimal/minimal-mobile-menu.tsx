@@ -43,6 +43,11 @@ export function MinimalMobileMenu({
   const items = useNavItems(mode);
 
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [openSubMenus, setOpenSubMenus] = useState<Record<string, boolean>>({});
+
+  const toggleSubMenu = (key: string) => {
+    setOpenSubMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const isAdminOrEditor =
     user && ["EDITOR", "ADMIN", "SUPER_ADMIN"].includes(user.role);
@@ -118,6 +123,60 @@ export function MinimalMobileMenu({
                           <span>{t("viewAll")} ({t("nav.articles")})</span>
                           <ArrowUpRight className="size-3 rtl:-scale-x-100" />
                         </Link>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              if (item.children && item.children.length > 0) {
+                const isSubOpen = !!openSubMenus[item.key];
+                return (
+                  <div key={item.key} className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => toggleSubMenu(item.key)}
+                      aria-expanded={isSubOpen}
+                      className={cn(
+                        "flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold transition-colors select-none cursor-pointer",
+                        item.active || isSubOpen
+                          ? "bg-primary/10 text-primary"
+                          : "text-foreground hover:bg-accent",
+                      )}
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon className="size-4 shrink-0 text-primary" />
+                        <span>{item.label}</span>
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "size-3.5 text-muted-foreground transition-transform duration-200",
+                          isSubOpen && "rotate-180 text-primary",
+                        )}
+                      />
+                    </button>
+
+                    {isSubOpen && (
+                      <div className="my-1 ms-4 flex flex-col gap-0.5 border-s-2 border-primary/20 ps-2">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.id}
+                            href={child.href}
+                            target={child.target || "_self"}
+                            onClick={close}
+                            className={cn(
+                              "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+                              child.active
+                                ? "bg-primary/10 text-primary font-bold"
+                                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                            )}
+                          >
+                            <span>{child.label}</span>
+                            {child.target === "_blank" ? (
+                              <ExternalLink className="size-3 opacity-60" />
+                            ) : null}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>

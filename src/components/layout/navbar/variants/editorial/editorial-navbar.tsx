@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { NavMode } from "../../nav-config";
 import { NAV_EASE, dur, gsap } from "../../navbar-motion";
 import { ArticlesMegaMenu } from "../../parts/articles-mega-menu";
+import { NavItemDropdown } from "../../parts/nav-item-dropdown";
 import { NavBrand } from "../../parts/brand";
 import { MenuToggle } from "../../parts/menu-toggle";
 import { NavActions } from "../../parts/nav-actions";
@@ -129,6 +130,20 @@ export function EditorialNavbar({ mode = "site" }: EditorialNavbarProps) {
                   );
                 }
 
+                if (item.children && item.children.length > 0) {
+                  return (
+                    <NavItemDropdown
+                      key={item.key}
+                      label={item.label}
+                      active={item.active}
+                      childrenItems={item.children}
+                      tone="editorial"
+                      panelClassName="rounded-2xl border border-border/80 bg-background/98 shadow-2xl backdrop-blur-2xl"
+                      triggerClassName={({ active }) => linkClass(active)}
+                    />
+                  );
+                }
+
                 return (
                   <Link
                     key={item.key}
@@ -164,17 +179,33 @@ export function EditorialNavbar({ mode = "site" }: EditorialNavbarProps) {
           <div className="flex items-center gap-2 sm:gap-4">
             {/* Desktop Right-half links */}
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation right">
-              {rightLinks.map((item) => (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={item.active ? "page" : undefined}
-                  className={linkClass(item.active)}
-                >
-                  <span>{item.label}</span>
-                  <span className={underlineClass(item.active)} aria-hidden="true" />
-                </Link>
-              ))}
+              {rightLinks.map((item) => {
+                if (item.children && item.children.length > 0) {
+                  return (
+                    <NavItemDropdown
+                      key={item.key}
+                      label={item.label}
+                      active={item.active}
+                      childrenItems={item.children}
+                      tone="editorial"
+                      panelClassName="rounded-2xl border border-border/80 bg-background/98 shadow-2xl backdrop-blur-2xl"
+                      triggerClassName={({ active }) => linkClass(active)}
+                    />
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    className={linkClass(item.active)}
+                  >
+                    <span>{item.label}</span>
+                    <span className={underlineClass(item.active)} aria-hidden="true" />
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="hidden h-4 w-px bg-border/60 lg:block" />

@@ -12,6 +12,7 @@ import { ArticlesMegaMenu } from "../../parts/articles-mega-menu";
 import { NavBrand } from "../../parts/brand";
 import { MenuToggle } from "../../parts/menu-toggle";
 import { NavActions } from "../../parts/nav-actions";
+import { NavItemDropdown } from "../../parts/nav-item-dropdown";
 import { SkipLink } from "../../parts/skip-link";
 import { useNavbarController } from "../../use-navbar-controller";
 import { useNavbarScroll } from "../../use-navbar-scroll";
@@ -120,6 +121,32 @@ export function CapsuleNavbar({ mode = "site" }: CapsuleNavbarProps) {
                         active={isItemActive}
                         tone="glass"
                         panelClassName="rounded-3xl border border-border/80 dark:border-white/15 bg-card/92 dark:bg-[#0c1017]/94 text-foreground dark:text-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.22)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75)] backdrop-blur-3xl backdrop-saturate-150 ring-1 ring-black/5 dark:ring-white/10"
+                        triggerClassName={({ open, active }) =>
+                          cn(
+                            "relative z-10 inline-flex h-8.5 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-colors select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                            active || isItemHovered || open
+                              ? "text-primary"
+                              : "text-foreground/80 hover:text-foreground",
+                          )
+                        }
+                      />
+                    </li>
+                  );
+                }
+
+                if (item.children && item.children.length > 0) {
+                  return (
+                    <li
+                      key={item.key}
+                      data-nav-key={item.key}
+                      onMouseEnter={() => setHoveredKey(item.key)}
+                    >
+                      <NavItemDropdown
+                        label={item.label}
+                        active={isItemActive}
+                        childrenItems={item.children}
+                        tone="glass"
+                        panelClassName="rounded-3xl border border-border/80 dark:border-white/15 bg-card/92 dark:bg-[#0c1017]/94 text-foreground dark:text-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.22)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75)] backdrop-blur-3xl"
                         triggerClassName={({ open, active }) =>
                           cn(
                             "relative z-10 inline-flex h-8.5 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-colors select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/40",

@@ -9,6 +9,7 @@ import {
   ScrollText,
   Tags,
   Users,
+  Menu as MenuIcon,
   ExternalLink,
   ShieldCheck,
   type LucideIcon,
@@ -28,6 +29,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   categories: FolderTree,
   tags: Tags,
   media: ImageIcon,
+  menus: MenuIcon,
   users: Users,
   auditLog: ScrollText,
 };

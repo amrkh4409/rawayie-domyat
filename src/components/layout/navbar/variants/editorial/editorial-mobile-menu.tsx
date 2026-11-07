@@ -38,6 +38,11 @@ export function EditorialMobileMenu({
   const items = useNavItems(mode);
 
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [openSubMenus, setOpenSubMenus] = useState<Record<string, boolean>>({});
+
+  const toggleSubMenu = (key: string) => {
+    setOpenSubMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
   const overlayRef = useRef<HTMLDivElement>(null);
   const isFirstRender = useRef(true);
 
@@ -207,6 +212,71 @@ export function EditorialMobileMenu({
                         </span>
                         <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
                       </Link>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            if (item.children && item.children.length > 0) {
+              const isSubOpen = !!openSubMenus[item.key];
+              return (
+                <div key={item.key} data-editorial-link className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => toggleSubMenu(item.key)}
+                    aria-expanded={isSubOpen}
+                    className="group flex items-baseline justify-between border-b border-border/40 py-3 text-start select-none cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span className="font-mono text-xs font-bold tracking-widest text-primary/60">
+                        {numStr}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-heading text-2xl font-extrabold tracking-tight transition-colors sm:text-3xl",
+                          item.active || isSubOpen
+                            ? "text-primary"
+                            : "text-foreground group-hover:text-primary",
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={cn(
+                        "size-5 text-muted-foreground transition-transform duration-300",
+                        isSubOpen && "rotate-180 text-primary",
+                      )}
+                    />
+                  </button>
+
+                  {isSubOpen && (
+                    <div className="my-3 flex flex-col gap-1 border-s-2 border-primary/40 ps-3 sm:ps-4 ms-2 sm:ms-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      {item.children.map((child, idx) => (
+                        <Link
+                          key={child.id}
+                          href={child.href}
+                          target={child.target || "_self"}
+                          onClick={onClose}
+                          className="group/sub flex items-center justify-between rounded-xl px-3 py-3 text-start transition-all duration-200 hover:bg-accent/60 active:scale-[0.99]"
+                        >
+                          <span className="flex items-center gap-3.5 min-w-0">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-bold text-primary transition-colors group-hover/sub:bg-primary group-hover/sub:text-primary-foreground">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <span className="text-base font-bold text-foreground transition-colors group-hover/sub:text-primary truncate">
+                              {child.label}
+                            </span>
+                          </span>
+
+                          {child.target === "_blank" ? (
+                            <ExternalLink className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-200 group-hover/sub:text-primary" />
+                          ) : (
+                            <ArrowUpRight className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-200 group-hover/sub:text-primary group-hover/sub:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/sub:-translate-x-0.5" />
+                          )}
+                        </Link>
+                      ))}
                     </div>
                   )}
                 </div>
